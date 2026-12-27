@@ -1110,3 +1110,9 @@ body.explore-page .post-header .post-follow { flex: 0 0 auto; }
     body.explore-page .main-column { grid-column: 1; order: 0; min-width: 0; }
     body.explore-page .explore-profile-rail, body.explore-page .community-sidebar { position: static; grid-column: 1; order: 1; width: auto; max-height: none; overflow: visible; }
 }
+
+/* Posts fill the feed column exactly like the Explore header and composer. */
+body.explore-page .main-column .post-feed { width: 100%; max-width: 100%; min-width: 0; justify-items: stretch; }
+body.explore-page .main-column .post-feed > .post-card,
+body.explore-page .main-column .post-feed > .explore-rail-section,
+body.explore-page .main-column .post-feed > .card { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; margin-left: 0; margin-right: 0; }
