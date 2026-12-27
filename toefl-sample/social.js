@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Hide left panel": "Sembunyikan panel kiri", "Show left panel": "Tampilkan panel kiri", "Hide right panel": "Sembunyikan panel kanan", "Show right panel": "Tampilkan panel kanan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -587,13 +587,6 @@ function tickPracticeTimers() {
     if (anyExpired) renderFeed();
 }
 setInterval(tickPracticeTimers, 1000);
-document.querySelectorAll("[data-rail-toggle]").forEach((toggle) => toggle.addEventListener("click", () => {
-    const side = toggle.dataset.railToggle;
-    const collapsed = !document.body.classList.contains(`rail-${side}-collapsed`);
-    document.body.classList.toggle(`rail-${side}-collapsed`, collapsed);
-    toggle.setAttribute("aria-expanded", String(!collapsed));
-    toggle.setAttribute("aria-label", tr(collapsed ? `Show ${side} panel` : `Hide ${side} panel`));
-}));
 function renderFeed() {
     renderSideSections();
     if (syncError && state.uid && !Object.keys(state.posts).length) {
@@ -725,36 +718,52 @@ function courseRowNode(rows) {
     section.append(head, grid);
     return section;
 }
+function partnerLevelLabel(level) {
+    return { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper Intermediate", C1: "Advanced", C2: "Mastery" }[level] || "";
+}
+function partnerMethodIcon(style) {
+    return { "Voice Call": "microphone", "Video Call": "video", "Text Conversation": "message-circle" }[style] || "users";
+}
 function partnerRowNode(rows) {
     const section = element("section", "card explore-rail-section partner-row");
     section.dataset.recommendation = "partner-row";
+    const tag = element("span", "ai-matching-tag");
+    tag.append(icon("target"), element("span", "", tr("AI Matching")));
     const head = element("div", "partner-row-head");
     const copy = element("div");
     const title = element("h2", "", tr("Find Practice Partner"));
     title.prepend(icon("users"));
-    copy.append(title, element("p", "helper", tr("Connect with learners with match your learning goals!")));
+    const subline = element("div", "partner-row-sub");
+    subline.append(element("p", "helper", tr("Connect with online learners matching your English level and target goals")),
+        element("span", "partner-count", tr("{count} matches for you", { count: rows.length })));
+    copy.append(title, subline);
     head.append(copy, button(tr("See All") + " \u2192", "text-button", () => {
         selectContentType("partner");
         $("postFeed").scrollIntoView({ block: "start", behavior: "instant" });
     }));
     const grid = element("div", "partner-row-grid");
-    for (const item of rows) {
+    rows.forEach((item, index) => {
         const card = element("article", "partner-card");
         card.dataset.recommendationId = item.id;
-        const top = element("div", "partner-card-top");
-        top.append(avatar(item.profile));
-        const info = element("div", "partner-card-info");
-        info.append(element("h3", "", item.profile.displayName), element("span", "partner-match", tr("{score}% Match", { score: item.matchingScore })));
-        top.append(info);
-        const skill = (item.practice?.skills || [])[0] || "";
-        const meta = [item.practice?.level || item.profile.level, skill].filter(Boolean).map(value => tr(value)).join(" \u2022 ");
-        const connect = element("a", "partner-connect", tr("Connect"));
+        const badge = element("span", index === 0 ? "partner-badge best" : "partner-badge");
+        badge.append(icon(index === 0 ? "flame" : "target"), element("span", "", tr(index === 0 ? "Best Match" : "Top Match")));
+        const media = element("div", "partner-media");
+        media.append(avatar(item.profile));
+        const score = element("span", "partner-match-pill");
+        score.append(icon("target"), element("span", "", tr("{score}% Match", { score: item.matchingScore })));
+        const level = item.practice?.level || item.profile.level || "";
+        const levelText = [level, tr(partnerLevelLabel(level))].filter(Boolean).join(" \u00b7 ");
+        const style = (item.practice?.styles || [])[0] || "";
+        const method = element("span", "partner-method");
+        if (style) method.append(icon(partnerMethodIcon(style)), element("span", "", tr(style)));
+        const connect = element("a", "partner-connect");
+        connect.append(icon("users"), element("span", "", tr("Connect & Practice")));
         connect.href = `message.html?to=${encodeURIComponent(item.id)}`;
-        connect.setAttribute("aria-label", `${tr("Connect")}: ${item.profile.displayName}`);
-        card.append(top, element("p", "partner-meta", meta), connect);
+        connect.setAttribute("aria-label", `${tr("Connect & Practice")}: ${item.profile.displayName}`);
+        card.append(badge, media, score, element("h3", "", item.profile.displayName), element("p", "partner-level", levelText), method, connect);
         grid.append(card);
-    }
-    section.append(head, grid);
+    });
+    section.append(tag, head, grid);
     return section;
 }
 function recommendationSection(type, rows) {

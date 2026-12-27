@@ -921,27 +921,34 @@ body.explore-page section.card.course-row .helper { color: #e3f0f2; }
 /* Text-only posts use the full card width instead of the 65ch reading cap. */
 .explore-page .post-main:not(:has(> .post-media)) .post-body { max-width: none; }
 
-/* Hide/show buttons for the Explore side panels (desktop only, where the panels are fixed). */
-body.explore-page .rail-toggle { position: fixed; top: 80px; z-index: 30; display: none; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid #dde6ec; border-radius: 8px; background: #fff; color: #0c2254; cursor: pointer; }
-body.explore-page .rail-toggle:hover { border-color: #1a9099; color: #1a9099; }
-body.explore-page .rail-icon-closed { display: none; }
-body.explore-page.rail-left-collapsed .rail-toggle-left .rail-icon-open, body.explore-page.rail-right-collapsed .rail-toggle-right .rail-icon-open { display: none; }
-body.explore-page.rail-left-collapsed .rail-toggle-left .rail-icon-closed, body.explore-page.rail-right-collapsed .rail-toggle-right .rail-icon-closed { display: inline-block; }
-@media (min-width: 1101px) {
-    body.explore-page .rail-toggle { display: inline-flex; }
-    body.explore-page .rail-toggle-left { left: 205px; }
-    body.explore-page .rail-toggle-right { right: 288px; }
-    body.explore-page.rail-left-collapsed .rail-toggle-left { left: 24px; }
-    body.explore-page.rail-right-collapsed .rail-toggle-right { right: 24px; }
-    body.explore-page.rail-left-collapsed .explore-profile-rail { display: none; }
-    body.explore-page.rail-right-collapsed .community-sidebar { display: none; }
-    body.explore-page.rail-left-collapsed .community-layout { padding-left: 24px; }
-    body.explore-page.rail-right-collapsed .community-layout { padding-right: 24px; }
-}
-
-
 /* Each side panel scrolls on its own on desktop, while the feed scrolls normally. */
 @media (min-width: 1101px) {
     body.explore-page .explore-profile-rail { max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
     body.explore-page .community-sidebar { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
 }
+
+/* Practice Partner row, following the approved reference. */
+body.explore-page section.card.partner-row { position: relative; margin-top: 22px; padding: 18px 20px 20px; border: 1px solid #d6eceb; border-left: 4px solid #1a9099; border-radius: 16px; background: linear-gradient(180deg, #edf7f7 0%, #f6fbfb 100%); }
+body.explore-page .ai-matching-tag { position: absolute; top: -13px; left: 18px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; background: linear-gradient(90deg, #0c2254 0%, #1a9099 100%); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+body.explore-page .partner-row-head h2 { font-size: 22px; font-weight: 700; color: #0c2254; gap: 10px; }
+body.explore-page .partner-row-head h2 .ti { font-size: 24px; color: #1a9099; }
+body.explore-page .partner-row-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+body.explore-page .partner-row-sub .helper { margin: 0; font-size: 14px; color: #566589; }
+body.explore-page .partner-count { font-size: 13px; font-weight: 600; color: #14767e; background: #dcf5e4; border-radius: 999px; padding: 3px 10px; }
+body.explore-page .partner-row-head .text-button { height: 40px; padding: 0 16px; border: 1px solid #1a9099; border-radius: 10px; background: #fff; color: #14767e; font-size: 15px; font-weight: 600; }
+body.explore-page .partner-row-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+body.explore-page .partner-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0 14px 14px; border: 1px solid #e1ecee; border-radius: 16px; background: #fff; min-width: 0; box-shadow: 0 1px 2px rgba(12,34,84,.04); }
+body.explore-page .partner-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; height: 24px; padding: 0 10px; border: 1px solid #cfe6e8; border-radius: 999px; background: #fff; color: #3d5a80; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+body.explore-page .partner-badge.best { border-color: #f6d59a; background: #fff6e6; color: #b76a00; }
+body.explore-page .partner-media { position: relative; width: calc(100% + 28px); margin: 0 -14px; padding-top: 22px; height: 112px; background: linear-gradient(180deg, #e3f2f3 0%, #f1f9f9 100%); border-radius: 16px 16px 0 0; display: flex; justify-content: center; }
+body.explore-page .partner-media .avatar { width: 92px; height: 92px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(12,34,84,.12); font-size: 26px; margin-top: 0; }
+body.explore-page .partner-match-pill { position: relative; z-index: 1; margin-top: -18px; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; background: linear-gradient(90deg, #0c2254 0%, #1a9099 100%); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 2px 8px rgba(12,34,84,.18); }
+body.explore-page .partner-card h3 { margin: 10px 0 0; font-size: 17px; font-weight: 700; color: #0c2254; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.explore-page .partner-level { margin: 2px 0 8px; font-size: 14px; color: #566589; text-align: center; }
+body.explore-page .partner-method { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 1px solid #e1ecee; border-radius: 999px; background: #f4f8f9; color: #566589; font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+body.explore-page .partner-method:empty { display: none; }
+body.explore-page .partner-connect { width: 100%; height: 44px; margin-top: auto; border-radius: 10px; background: linear-gradient(90deg, #14767e 0%, #1a9099 100%); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+body.explore-page .partner-connect:hover { filter: brightness(1.05); }
+@media (max-width: 1100px) { body.explore-page .partner-row-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { body.explore-page .partner-row-grid { grid-template-columns: minmax(0, 1fr); } }
+
