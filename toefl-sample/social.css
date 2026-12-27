@@ -1033,3 +1033,23 @@ body.explore-page .post-composer .composer-tools { flex-wrap: wrap; gap: 8px 12p
 body.explore-page .post-composer .composer-tools > button,
 body.explore-page .post-composer .composer-toolbar .graphic-choice,
 body.explore-page .post-composer .composer-toolbar .feature-toggle { font-size: 11px; }
+
+/* Practice Partner row sized down so the cards fit without wrapping or clipping. */
+body.explore-page section.card.partner-row { padding: 14px 16px 16px; }
+body.explore-page .partner-row-head h2 { font-size: 18px; gap: 8px; }
+body.explore-page .partner-row-head h2 .ti { font-size: 20px; }
+body.explore-page .partner-row-sub { gap: 8px; margin-top: 2px; }
+body.explore-page .partner-row-sub .helper { font-size: 12px; }
+body.explore-page .partner-count { font-size: 11px; padding: 2px 8px; }
+body.explore-page .partner-row-head .text-button { height: 32px; padding: 0 12px; font-size: 12px; }
+body.explore-page .partner-row-grid { gap: 12px; margin-top: 16px; }
+body.explore-page .partner-card { padding: 0 10px 10px; border-radius: 12px; }
+body.explore-page .partner-badge { height: 20px; padding: 0 8px; font-size: 9px; gap: 4px; }
+body.explore-page .partner-media { height: 84px; padding-top: 16px; width: calc(100% + 20px); margin: 0 -10px; }
+body.explore-page .partner-media .avatar { width: 64px; height: 64px; font-size: 18px; border-width: 2px; }
+body.explore-page .partner-match-pill { height: 24px; padding: 0 10px; font-size: 11px; gap: 4px; margin-top: -12px; white-space: nowrap; }
+body.explore-page .partner-card h3 { margin-top: 8px; font-size: 13px; }
+body.explore-page .partner-level { font-size: 11px; margin-bottom: 6px; }
+body.explore-page .partner-method { height: 22px; padding: 0 8px; font-size: 10px; margin-bottom: 8px; }
+body.explore-page .partner-connect { height: 32px; font-size: 11px; gap: 5px; border-radius: 8px; white-space: nowrap; overflow: hidden; }
+body.explore-page .partner-connect .ti { font-size: 13px; }
