@@ -1057,3 +1057,12 @@ body.explore-page .partner-connect .ti { font-size: 13px; }
 /* Connect & Practice button text is smaller so the label fits inside the button. */
 body.explore-page .partner-connect { font-size: 10px; font-weight: 600; gap: 4px; padding: 0 6px; }
 body.explore-page .partner-connect .ti { font-size: 12px; }
+
+/* Course cards sized and aligned like the approved reference: left-aligned text, shorter cover, compact button. */
+body.explore-page .course-card { text-align: left; padding: 8px 8px 10px; gap: 4px; }
+body.explore-page .course-media { height: 118px; border-radius: 8px; }
+body.explore-page .course-media-initials { font-size: 26px; }
+body.explore-page .course-card h3 { margin: 6px 2px 0; font-size: 13px; line-height: 1.3; text-align: left; }
+body.explore-page .course-card .course-teacher, body.explore-page .course-card .course-meta { font-size: 11px; line-height: 1.4; text-align: left; margin: 0 2px; }
+body.explore-page .course-card .course-meta { margin-top: 2px; }
+body.explore-page .course-view { height: 32px; margin-top: 8px; font-size: 12px; border-radius: 8px; padding: 0 8px; white-space: nowrap; }
