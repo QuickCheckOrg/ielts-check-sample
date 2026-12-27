@@ -959,3 +959,8 @@ body.explore-page .partner-connect:hover { filter: brightness(1.05); }
     body.explore-page .community-layout > .main-column { grid-column: 1; }
     body.explore-page .community-sidebar { position: static; grid-column: 2; width: auto; max-height: none; overflow: visible; align-self: start; }
 }
+
+/* Left panel cards keep their own height; the panel scrolls instead of squeezing them. */
+@media (min-width: 1101px) {
+    body.explore-page .explore-profile-rail > * { flex-shrink: 0; }
+}
