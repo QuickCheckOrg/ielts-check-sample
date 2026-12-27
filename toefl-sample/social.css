@@ -1026,3 +1026,10 @@ body.explore-page .course-card .course-meta:empty { display: none; }
 body.explore-page .course-view { margin-top: 6px; height: 40px; border-radius: 10px; background: #1a9099; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; }
 body.explore-page .course-view:hover { filter: brightness(1.05); }
 
+
+/* Composer toolbar: smaller text, and the row wraps instead of running past the card edge. */
+body.explore-page .post-composer .composer-toolbar { flex-wrap: wrap; row-gap: 8px; }
+body.explore-page .post-composer .composer-tools { flex-wrap: wrap; gap: 8px 12px; }
+body.explore-page .post-composer .composer-tools > button,
+body.explore-page .post-composer .composer-toolbar .graphic-choice,
+body.explore-page .post-composer .composer-toolbar .feature-toggle { font-size: 11px; }
