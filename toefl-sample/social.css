@@ -885,5 +885,8 @@ body.explore-page .post-composer #postBody { height: auto; min-height: 36px; ove
 .explore-page .practice-timer { font-size: 11px; font-weight: 600; color: #0c2254; background: #f1f4f6; border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
 
 
-/* Find Teacher or Course: green outer card; the course cards inside stay white. */
-body.explore-page section.card.course-row { background: #dcf5e4; border-color: #b9e5c8; }
+/* Find Teacher or Course: teal-slate gradient outer card; the course cards inside stay white. */
+body.explore-page section.card.course-row { background: linear-gradient(90deg, #414f74 0%, #2e4d6b 50%, #5a8f9a 100%); border-color: transparent; }
+body.explore-page section.card.course-row h2,
+body.explore-page section.card.course-row .text-button { color: #fff; }
+body.explore-page section.card.course-row .helper { color: #e3f0f2; }
