@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -559,6 +559,34 @@ $("exploreSearch").addEventListener("input", () => {
     searchQuery = $("exploreSearch").value.trim().toLocaleLowerCase();
     renderFeed();
 });
+function practiceExpired(post, now = Date.now()) {
+    return Boolean(post?.practice && Number.isFinite(post.createdAt) && post.createdAt + post.practice.minutes * 60000 <= now);
+}
+// An expired Open to Practice post leaves the feed for everyone except its creator, who keeps it archived.
+function hiddenPractice(post) {
+    return practiceExpired(post) && post.authorId !== state.uid;
+}
+function formatCountdown(ms) {
+    const seconds = Math.ceil(ms / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const pad = (value) => String(value).padStart(2, "0");
+    return hours ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}` : `${pad(minutes)}:${pad(seconds % 60)}`;
+}
+function tickPracticeTimers() {
+    const now = Date.now();
+    let anyExpired = false;
+    document.querySelectorAll(".practice-timer[data-expires]").forEach((node) => {
+        const left = Number(node.dataset.expires) - now;
+        if (left <= 0) {
+            anyExpired = true;
+            node.textContent = tr("Archived");
+            delete node.dataset.expires;
+        } else node.textContent = formatCountdown(left);
+    });
+    if (anyExpired) renderFeed();
+}
+setInterval(tickPracticeTimers, 1000);
 function renderFeed() {
     renderSideSections();
     if (syncError && state.uid && !Object.keys(state.posts).length) {
@@ -572,6 +600,7 @@ function renderFeed() {
     const likes = Object.fromEntries([...activity].map(([id, value]) => [id, value.likes]));
     let posts = selectPosts(state.posts, { category, groupId, sort: "latest", likes }).filter((post) => !profileAuthor || post.authorId === profileAuthor)
         .filter((post) => !searchQuery || matchesSearch(post))
+        .filter((post) => !hiddenPractice(post))
         .filter((post) => contentType !== "quiz" || post.postType === "quiz")
         .filter((post) => contentType !== "practice" || Boolean(post.practice)).slice(0, 100);
     const recommended = !profileAuthor && category === "all" && !groupId && !searchQuery &&
@@ -582,6 +611,7 @@ function renderFeed() {
             !state.blocks[item.type === "partner" ? item.id : item.course.teacherId]);
         if (contentType === "all") items = toSlotRows(items);
     }
+    items = items.filter(item => item.type !== "post" || !hiddenPractice(state.posts[item.id]));
     if (["posts", "partner", "course"].includes(contentType) && !profileAuthor) items = items.filter(item => item.type === (contentType === "posts" ? "post" : contentType));
     posts = items.filter(item => item.type === "post").map(item => ({ ...state.posts[item.id], id: item.id }));
     const grouped = new Set();
@@ -828,6 +858,13 @@ function makePost(post) {
     copy.append(element("span", "post-audience", tr(post.visibility === "friends" ? "Friends only" : "Public")));
     header.append(avatar(author), copy, element("span", `category-badge category-${post.category}`, tr(CATEGORIES[post.category] || "Post")));
     if (post.practice) header.append(element("span", "practice-badge", `${tr("Open to practice")} · ${post.practice.minutes} ${tr("min")}`));
+    if (post.practice && Number.isFinite(post.createdAt)) {
+        const endsAt = post.createdAt + post.practice.minutes * 60000;
+        const expired = practiceExpired(post);
+        const timer = element("span", "practice-timer", expired ? tr("Archived") : formatCountdown(endsAt - Date.now()));
+        if (!expired) timer.dataset.expires = String(endsAt);
+        header.append(timer);
+    }
     if (state.uid && post.authorId !== state.uid && !state.blocks?.[post.authorId]) {
         const followed = state.follows?.[post.authorId] === true;
         header.append(button(tr(followed ? "Following" : "Follow"), followed ? "secondary-button post-follow" : "primary-button post-follow", () => updateFollow(post.authorId, !followed)));
