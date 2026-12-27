@@ -1095,3 +1095,11 @@ body.explore-page .post-author-name { flex-wrap: nowrap; min-width: 0; }
 body.explore-page .post-author-name a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.explore-page .post-header .practice-timer { min-width: 0; max-width: 100%; }
 body.explore-page .practice-timer-method { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Post header items can shrink and truncate, so a practice post's chips cannot push the card past the feed column. */
+body.explore-page .post-header { min-width: 0; max-width: 100%; }
+body.explore-page .post-header > * { min-width: 0; }
+body.explore-page .post-header .category-badge,
+body.explore-page .post-header .practice-badge,
+body.explore-page .post-header .practice-timer { flex: 0 1 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body.explore-page .post-header .post-follow { flex: 0 0 auto; }
