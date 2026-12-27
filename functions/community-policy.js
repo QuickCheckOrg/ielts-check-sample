@@ -126,6 +126,7 @@ function validatePractice(practice) {
     if (!topics.includes(practice.topic)) throw new TypeError("Choose a practice topic.");
     if (!["voice", "video", "text"].includes(practice.method)) throw new TypeError("Choose a practice method.");
     if (![30, 60].includes(practice.minutes)) throw new TypeError("Choose how long you are available.");
-    return { topic: practice.topic, method: practice.method, minutes: practice.minutes };
+    if (!["any", "A1-A2", "B1-B2", "B1-C1", "C1-C2"].includes(practice.levelTarget)) throw new TypeError("Choose a level target.");
+    return { topic: practice.topic, method: practice.method, minutes: practice.minutes, levelTarget: practice.levelTarget };
 }
 

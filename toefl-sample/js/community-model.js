@@ -55,6 +55,7 @@ export function imageFrameLayout(width, height, settings = {}) {
 }
 
 export const QUIZ_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+export const PRACTICE_LEVELS = ["any", "A1-A2", "B1-B2", "B1-C1", "C1-C2"];
 export const PRACTICE_TOPICS = ["IELTS Speaking", "IELTS Writing", "TOEFL Speaking", "TOEFL Listening", "Daily English", "Business English", "Grammar", "Vocabulary"];
 export function validatePost({ title, body, category, groupId = "", visibility = "public", keywords = [], imageFormat = "auto", imageFit = "contain", imageX = 50, imageY = 50, postLayout = "text", quiz = null, practice = null }, developer = false) {
     if (!Array.isArray(keywords) || keywords.length > 3 || new Set(keywords).size !== keywords.length ||
@@ -79,7 +80,8 @@ export function validatePost({ title, body, category, groupId = "", visibility =
         if (!PRACTICE_TOPICS.includes(practice.topic)) throw new Error("Choose a practice topic.");
         if (!["voice", "video", "text"].includes(practice.method)) throw new Error("Choose a practice method.");
         if (![30, 60].includes(practice.minutes)) throw new Error("Choose how long you are available.");
-        result.practice = { topic: practice.topic, method: practice.method, minutes: practice.minutes };
+        if (!PRACTICE_LEVELS.includes(practice.levelTarget)) throw new Error("Choose a level target.");
+        result.practice = { topic: practice.topic, method: practice.method, minutes: practice.minutes, levelTarget: practice.levelTarget };
     }
     if (!["public", "friends"].includes(visibility)) throw new Error("Choose Public or Friends only.");
     if (!result.title || result.title.length > 120) throw new Error("Enter a post title of 1 to 120 characters.");

@@ -351,7 +351,7 @@
         "postLayout": { ".validate": "newData.val() === 'text' || newData.val() === 'graphic'" },
         "postType": { ".validate": "newData.val() === 'quiz'" },
         "quiz": { ".validate": "newData.hasChildren(['question', 'options', 'correct', 'level'])" },
-        "practice": { ".validate": "newData.hasChildren(['topic', 'method', 'minutes'])" },
+        "practice": { ".validate": "newData.hasChildren(['topic', 'method', 'minutes', 'levelTarget'])", "levelTarget": { ".validate": "newData.val() === 'any' || newData.val() === 'A1-A2' || newData.val() === 'B1-B2' || newData.val() === 'B1-C1' || newData.val() === 'C1-C2'" } },
         "keywords": {
           ".validate": "newData.hasChildren(['0']) && (!newData.child('2').exists() || newData.child('1').exists())",
           "$tag": { ".validate": "($tag === '0' || $tag === '1' || $tag === '2') && newData.isString() && newData.val().matches(/^(IELTS|TOEFL|TOEIC|PTE|Duolingo English Test|Speaking|Listening|Reading|Writing|Grammar|Vocabulary|Pronunciation|English Conversation|Daily English|Academic English|Business English|English for Beginners|English for Intermediate|English for Advanced|English Study Tips|Learning Strategies|English Quiz|English Practice|Mock Test|Exam Preparation|English Resources|English Books|English Movies|English Podcasts|Study Motivation|Learning Progress|Study Partner|Practice Partner|Language Exchange|English Community|Tutor & Teacher|Online Course|Scholarship|Study Abroad|Education & Learning)$/) && ($tag === '0' || newData.val() !== newData.parent().child('0').val()) && ($tag === '1' || newData.val() !== newData.parent().child('1').val()) && ($tag === '2' || newData.val() !== newData.parent().child('2').val())" }

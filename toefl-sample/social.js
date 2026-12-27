@@ -1,6 +1,6 @@
-import { answerQuiz, loadQuizAnswers, sendPracticeRequest, loadPracticeRequests, respondPracticeRequest, subscribeCommunity, subscribePostActivity, savePost, removePost, setPostLike, addComment, deleteComment, reportCommunityContent, setCommunityBlock, setCommunityFollow, loadPrivateMedia, recordExploreInteraction } from "./js/community.js?v=20261226-five-pictures";
+import { answerQuiz, loadQuizAnswers, sendPracticeRequest, loadPracticeRequests, respondPracticeRequest, subscribeCommunity, subscribePostActivity, savePost, removePost, setPostLike, addComment, deleteComment, reportCommunityContent, setCommunityBlock, setCommunityFollow, loadPrivateMedia, recordExploreInteraction } from "./js/community.js?v=20261228-level-target";
 import { getExploreFeed } from "./js/explore-service.js?v=20261104-learning-setup";
-import { GROUPS, CATEGORIES, LEARNING_KEYWORDS, selectPosts, selectPeople, safeMediaURL, relativeTime, imageFrameLayout, imageDisplaySettings, validateMediaFile } from "./js/community-model.js?v=20261110-explore-keywords";
+import { GROUPS, CATEGORIES, LEARNING_KEYWORDS, selectPosts, selectPeople, safeMediaURL, relativeTime, imageFrameLayout, imageDisplaySettings, validateMediaFile } from "./js/community-model.js?v=20261228-level-target";
 import { resolveDisplayName } from "./js/account-menu.js?v=20261030-prefs";
 import { db } from "./js/firebase-config.js";
 import { equalTo, limitToLast, onValue, orderByChild, query, ref } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Live Classes": "Kelas Langsung", "Self-Paced": "Mandiri", "Packages": "Paket", "View Course": "Lihat Kursus", "Open to Practice": "Terbuka untuk Latihan", "Active Practice Invitation": "Undangan Latihan Aktif", "Practice Method": "Metode Latihan", "Topic & Focus": "Topik & Fokus", "Availability": "Ketersediaan", "Active Now": "Aktif Sekarang", "Free for ~{minutes} min": "Gratis sekitar {minutes} menit", "Send Message": "Kirim Pesan", "Next": "Lagi", "Voice Call (1-on-1)": "Panggilan Suara (1-on-1)", "Video Call (1-on-1)": "Panggilan Video (1-on-1)", "Text Conversation": "Percakapan Teks", "{name} is available right now.": "{name} sedang tersedia sekarang.", "Tap to start a live voice session.": "Ketuk untuk memulai sesi suara langsung.", "Tap to start a live video session.": "Ketuk untuk memulai sesi video langsung.", "Tap to start a text conversation.": "Ketuk untuk memulai percakapan teks.", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Level Target": "Target Level", "Live Classes": "Kelas Langsung", "Self-Paced": "Mandiri", "Packages": "Paket", "View Course": "Lihat Kursus", "Open to Practice": "Terbuka untuk Latihan", "Active Practice Invitation": "Undangan Latihan Aktif", "Practice Method": "Metode Latihan", "Topic & Focus": "Topik & Fokus", "Availability": "Ketersediaan", "Active Now": "Aktif Sekarang", "Free for ~{minutes} min": "Gratis sekitar {minutes} menit", "Send Message": "Kirim Pesan", "Next": "Lagi", "Voice Call (1-on-1)": "Panggilan Suara (1-on-1)", "Video Call (1-on-1)": "Panggilan Video (1-on-1)", "Text Conversation": "Percakapan Teks", "{name} is available right now.": "{name} sedang tersedia sekarang.", "Tap to start a live voice session.": "Ketuk untuk memulai sesi suara langsung.", "Tap to start a live video session.": "Ketuk untuk memulai sesi video langsung.", "Tap to start a text conversation.": "Ketuk untuk memulai percakapan teks.", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -559,6 +559,7 @@ $("exploreSearch").addEventListener("input", () => {
     searchQuery = $("exploreSearch").value.trim().toLocaleLowerCase();
     renderFeed();
 });
+const PRACTICE_LEVEL_LABELS = { any: "Any level", "A1-A2": "A1–A2 (Beginner)", "B1-B2": "B1–B2 (Intermediate)", "B1-C1": "B1–C1 (Intermediate to Advanced)", "C1-C2": "C1–C2 (Advanced)" };
 const PRACTICE_METHODS = {
     voice: { icon: "microphone", label: "Voice Call (1-on-1)", session: "Tap to start a live voice session." },
     video: { icon: "video", label: "Video Call (1-on-1)", session: "Tap to start a live video session." },
@@ -1133,7 +1134,11 @@ function makePost(post) {
         availability.append(icon("clock"), element("span", "", `${tr("Active Now")} • ${tr("Free for ~{minutes} min", { minutes: post.practice.minutes })}`));
         const availabilityCell = element("div", "practice-field");
         availabilityCell.append(element("span", "practice-field-label", tr("Availability")), availability);
-        fields.append(methodCell, topicCell, availabilityCell);
+        const levelCell = element("div", "practice-field");
+        const levelValue = element("span", "practice-field-value", PRACTICE_LEVEL_LABELS[post.practice.levelTarget] || "");
+        levelCell.append(element("span", "practice-field-label", tr("Level Target")), levelValue);
+        levelCell.hidden = !post.practice.levelTarget;
+        fields.append(methodCell, topicCell, levelCell, availabilityCell);
         invite.append(inviteHead, fields);
         if (post.authorId === state.uid) {
             const inbox = element("div", "practice-requests");
@@ -1347,7 +1352,7 @@ function readQuiz() {
 }
 function readPractice() {
     if (!$("practiceToggle").checked) return null;
-    return { topic: $("practiceTopic").value, method: $("practiceMethod").value, minutes: Number($("practiceMinutes").value) };
+    return { topic: $("practiceTopic").value, method: $("practiceMethod").value, minutes: Number($("practiceMinutes").value), levelTarget: $("practiceLevel").value };
 }
 function resetComposer() {
     $("postForm").reset();

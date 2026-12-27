@@ -3,7 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/fi
 import { onValue, ref, query, orderByChild, limitToLast, push, set, get, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
-import { validatePost, validateMediaFile, GROUPS } from "./community-model.js?v=20261110-explore-keywords";
+import { validatePost, validateMediaFile, GROUPS } from "./community-model.js?v=20261228-level-target";
 import { compressImageToLimit } from "./image-compress.js?v=20261031-compress";
 
 const postLocations = new Map();
