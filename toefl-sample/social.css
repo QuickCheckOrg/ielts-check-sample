@@ -1008,3 +1008,21 @@ body.explore-page .practice-field-value { white-space: normal; height: auto; min
     body.explore-page .practice-actions { grid-template-columns: minmax(0, 1fr); }
     body.explore-page .post-header .practice-timer { order: 5; }
 }
+
+/* Find Teacher or Course row, following the approved reference. */
+body.explore-page section.card.course-row { background: #fff; border: 1px solid #e3ecf0; border-left: 1px solid #e3ecf0; box-shadow: 0 1px 3px rgba(12,34,84,.06); }
+body.explore-page section.card.course-row .partner-row-head h2 { color: #0c2254; }
+body.explore-page section.card.course-row .partner-row-head h2 .ti { color: #1a9099; }
+body.explore-page section.card.course-row .partner-row-head .helper { color: #566589; }
+body.explore-page section.card.course-row .partner-row-head .text-button { color: #14767e; background: #fff; border: 1px solid #1a9099; }
+body.explore-page .course-card { align-items: stretch; padding: 10px 10px 14px; border-radius: 14px; gap: 6px; }
+body.explore-page .course-media { position: relative; width: 100%; height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #dcefef 0%, #eef6f7 100%); display: flex; align-items: center; justify-content: center; }
+body.explore-page .course-media img { width: 100%; height: 100%; object-fit: cover; }
+body.explore-page .course-media-initials { font-size: 34px; font-weight: 700; color: #1a9099; }
+body.explore-page .course-card h3 { margin: 8px 2px 0; font-size: 16px; font-weight: 700; color: #0c2254; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+body.explore-page .course-card .course-teacher { margin: 0 2px; font-size: 13px; color: #566589; white-space: normal; overflow: visible; text-overflow: clip; }
+body.explore-page .course-card .course-meta { margin: 0 2px; font-size: 13px; color: #566589; }
+body.explore-page .course-card .course-meta:empty { display: none; }
+body.explore-page .course-view { margin-top: 6px; height: 40px; border-radius: 10px; background: #1a9099; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+body.explore-page .course-view:hover { filter: brightness(1.05); }
+

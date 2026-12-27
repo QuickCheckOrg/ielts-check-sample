@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Open to Practice": "Terbuka untuk Latihan", "Active Practice Invitation": "Undangan Latihan Aktif", "Practice Method": "Metode Latihan", "Topic & Focus": "Topik & Fokus", "Availability": "Ketersediaan", "Active Now": "Aktif Sekarang", "Free for ~{minutes} min": "Gratis sekitar {minutes} menit", "Send Message": "Kirim Pesan", "Next": "Lagi", "Voice Call (1-on-1)": "Panggilan Suara (1-on-1)", "Video Call (1-on-1)": "Panggilan Video (1-on-1)", "Text Conversation": "Percakapan Teks", "{name} is available right now.": "{name} sedang tersedia sekarang.", "Tap to start a live voice session.": "Ketuk untuk memulai sesi suara langsung.", "Tap to start a live video session.": "Ketuk untuk memulai sesi video langsung.", "Tap to start a text conversation.": "Ketuk untuk memulai percakapan teks.", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Live Classes": "Kelas Langsung", "Self-Paced": "Mandiri", "Packages": "Paket", "View Course": "Lihat Kursus", "Open to Practice": "Terbuka untuk Latihan", "Active Practice Invitation": "Undangan Latihan Aktif", "Practice Method": "Metode Latihan", "Topic & Focus": "Topik & Fokus", "Availability": "Ketersediaan", "Active Now": "Aktif Sekarang", "Free for ~{minutes} min": "Gratis sekitar {minutes} menit", "Send Message": "Kirim Pesan", "Next": "Lagi", "Voice Call (1-on-1)": "Panggilan Suara (1-on-1)", "Video Call (1-on-1)": "Panggilan Video (1-on-1)", "Text Conversation": "Percakapan Teks", "{name} is available right now.": "{name} sedang tersedia sekarang.", "Tap to start a live voice session.": "Ketuk untuk memulai sesi suara langsung.", "Tap to start a live video session.": "Ketuk untuk memulai sesi video langsung.", "Tap to start a text conversation.": "Ketuk untuk memulai percakapan teks.", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -697,6 +697,7 @@ function toSlotRows(items) {
         return item;
     });
 }
+const TUTOR_TYPE_LABELS = { live: "Live Classes", self: "Self-Paced", package: "Packages" };
 function courseRowNode(rows) {
     const section = element("section", "card explore-rail-section partner-row course-row");
     section.dataset.recommendation = "course-row";
@@ -714,11 +715,24 @@ function courseRowNode(rows) {
         const course = item.course;
         const card = element("article", "partner-card course-card");
         card.dataset.recommendationId = item.id;
-        const link = element("a", "course-view", tr("View course") + " \u2192");
+        const media = element("div", "course-media");
+        const cover = safeMediaURL(course.coverURL);
+        if (cover) {
+            const image = element("img");
+            image.src = cover;
+            image.alt = "";
+            image.loading = "lazy";
+            media.append(image);
+        } else {
+            media.append(element("span", "course-media-initials", (course.title || "").split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()));
+        }
+        const type = TUTOR_TYPE_LABELS[course.type] || "";
+        const meta = [type ? tr(type) : "", course.schedule || ""].filter(Boolean).join(" \u2022 ");
+        const link = element("a", "course-view", tr("View Course") + " \u2192");
         link.href = `tutor-check.html?course=${encodeURIComponent(item.id)}`;
-        link.setAttribute("aria-label", `${tr("View course")}: ${course.title}`);
-        card.append(element("h3", "", course.title), element("p", "partner-meta", course.teacherName || ""),
-            element("p", "course-summary", course.summary || ""), link);
+        link.setAttribute("aria-label", `${tr("View Course")}: ${course.title}`);
+        card.append(media, element("h3", "", course.title), element("p", "partner-meta course-teacher", course.teacherName || ""),
+            element("p", "course-meta", meta), link);
         grid.append(card);
     }
     section.append(head, grid);
