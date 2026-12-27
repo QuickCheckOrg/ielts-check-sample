@@ -1103,3 +1103,10 @@ body.explore-page .post-header .category-badge,
 body.explore-page .post-header .practice-badge,
 body.explore-page .post-header .practice-timer { flex: 0 1 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 body.explore-page .post-header .post-follow { flex: 0 0 auto; }
+
+/* Between tablet and desktop widths the feed takes the full width; both side panels stack below it. */
+@media (max-width: 1100px) {
+    body.explore-page .community-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 12px; }
+    body.explore-page .main-column { grid-column: 1; order: 0; min-width: 0; }
+    body.explore-page .explore-profile-rail, body.explore-page .community-sidebar { position: static; grid-column: 1; order: 1; width: auto; max-height: none; overflow: visible; }
+}
