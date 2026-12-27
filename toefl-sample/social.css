@@ -967,3 +967,26 @@ body.explore-page .partner-connect:hover { filter: brightness(1.05); }
 
 /* Posts on Explore sit closer together. */
 body.explore-page .post-feed { gap: 4px; }
+
+/* Open to Practice post, following the approved reference. */
+body.explore-page .post-card.practice-post { border: 2px solid #35d07f; box-shadow: 0 0 18px rgba(53, 208, 127, .35); }
+body.explore-page .practice-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: #e6f8fc; color: #14767e; font-size: 12px; font-weight: 600; }
+body.explore-page .practice-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22a35a; }
+body.explore-page .practice-timer { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 1px solid #dfe6ec; border-radius: 999px; background: #fff; color: #2d3a50; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.explore-page .practice-timer-method::after { content: " \2022"; color: #8a97a8; }
+body.explore-page .practice-invite { display: grid; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 1px solid #d6eceb; border-left: 4px solid #1a9099; border-radius: 12px; background: #eef8f8; }
+body.explore-page .practice-invite-head { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #0c2254; }
+body.explore-page .practice-invite-head .ti { color: #1a9099; font-size: 18px; }
+body.explore-page .practice-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+body.explore-page .practice-field { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.explore-page .practice-field-label { flex: 0 0 auto; font-size: 13px; color: #566589; }
+body.explore-page .practice-field-value { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 10px; border: 1px solid #dfe6ec; border-radius: 999px; background: #fff; color: #0c2254; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.explore-page .practice-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body.explore-page .practice-actions .practice-now, body.explore-page .practice-actions .practice-message { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; }
+body.explore-page .practice-now { background: #1a9099; border: 1px solid #1a9099; color: #fff; }
+body.explore-page .practice-now:disabled { opacity: .7; }
+body.explore-page .practice-message { border: 1px solid #1a9099; background: #fff; color: #14767e; }
+body.explore-page .practice-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #566589; }
+body.explore-page .practice-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22a35a; flex: 0 0 auto; }
+body.explore-page .practice-invite .practice-requests { margin-top: 4px; }
+body.explore-page .post-keywords { color: #1a9099; font-weight: 600; }

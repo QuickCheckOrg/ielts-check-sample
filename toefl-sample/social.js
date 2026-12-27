@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Open to Practice": "Terbuka untuk Latihan", "Active Practice Invitation": "Undangan Latihan Aktif", "Practice Method": "Metode Latihan", "Topic & Focus": "Topik & Fokus", "Availability": "Ketersediaan", "Active Now": "Aktif Sekarang", "Free for ~{minutes} min": "Gratis sekitar {minutes} menit", "Send Message": "Kirim Pesan", "Next": "Lagi", "Voice Call (1-on-1)": "Panggilan Suara (1-on-1)", "Video Call (1-on-1)": "Panggilan Video (1-on-1)", "Text Conversation": "Percakapan Teks", "{name} is available right now.": "{name} sedang tersedia sekarang.", "Tap to start a live voice session.": "Ketuk untuk memulai sesi suara langsung.", "Tap to start a live video session.": "Ketuk untuk memulai sesi video langsung.", "Tap to start a text conversation.": "Ketuk untuk memulai percakapan teks.", "AI Matching": "Pencocokan AI", "Best Match": "Cocok Terbaik", "Top Match": "Cocok Teratas", "Connect & Practice": "Hubungi & Latihan", "{count} matches for you": "{count} kecocokan untuk Anda", "Connect with online learners matching your English level and target goals": "Terhubung dengan pembelajar online yang sesuai level bahasa Inggris dan target Anda", "Beginner": "Pemula", "Elementary": "Dasar", "Intermediate": "Menengah", "Upper Intermediate": "Menengah Atas", "Advanced": "Mahir", "Mastery": "Penguasaan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -559,6 +559,11 @@ $("exploreSearch").addEventListener("input", () => {
     searchQuery = $("exploreSearch").value.trim().toLocaleLowerCase();
     renderFeed();
 });
+const PRACTICE_METHODS = {
+    voice: { icon: "microphone", label: "Voice Call (1-on-1)", session: "Tap to start a live voice session." },
+    video: { icon: "video", label: "Video Call (1-on-1)", session: "Tap to start a live video session." },
+    text: { icon: "message-circle", label: "Text Conversation", session: "Tap to start a text conversation." }
+};
 function practiceExpired(post, now = Date.now()) {
     return Boolean(post?.practice && Number.isFinite(post.createdAt) && post.createdAt + post.practice.minutes * 60000 <= now);
 }
@@ -578,11 +583,12 @@ function tickPracticeTimers() {
     let anyExpired = false;
     document.querySelectorAll(".practice-timer[data-expires]").forEach((node) => {
         const left = Number(node.dataset.expires) - now;
+        const value = node.querySelector(".practice-timer-value");
         if (left <= 0) {
             anyExpired = true;
-            node.textContent = tr("Archived");
+            value.textContent = tr("Archived");
             delete node.dataset.expires;
-        } else node.textContent = formatCountdown(left);
+        } else value.textContent = `${tr("Next")} ${formatCountdown(left)}`;
     });
     if (anyExpired) renderFeed();
 }
@@ -858,6 +864,7 @@ function buildGallery(post) {
 function makePost(post) {
     const node = element("article", "card post-card");
     node.id = `post-${post.id}`;
+    if (post.practice) node.classList.add("practice-post");
     const header = element("header", "post-header");
     const author = person(post.authorId);
     const copy = element("div", "post-author");
@@ -873,11 +880,12 @@ function makePost(post) {
     copy.append(authorName, time);
     copy.append(element("span", "post-audience", tr(post.visibility === "friends" ? "Friends only" : "Public")));
     header.append(avatar(author), copy, element("span", `category-badge category-${post.category}`, tr(CATEGORIES[post.category] || "Post")));
-    if (post.practice) header.append(element("span", "practice-badge", `${tr("Open to practice")} · ${post.practice.minutes} ${tr("min")}`));
+    if (post.practice) header.append(element("span", "practice-badge", tr("Open to Practice")));
     if (post.practice && Number.isFinite(post.createdAt)) {
         const endsAt = post.createdAt + post.practice.minutes * 60000;
         const expired = practiceExpired(post);
-        const timer = element("span", "practice-timer", expired ? tr("Archived") : formatCountdown(endsAt - Date.now()));
+        const timer = element("span", "practice-timer");
+        timer.append(element("span", "practice-timer-method", tr(PRACTICE_METHODS[post.practice.method]?.label || "")), element("span", "practice-timer-value", expired ? tr("Archived") : `${tr("Next")} ${formatCountdown(endsAt - Date.now())}`));
         if (!expired) timer.dataset.expires = String(endsAt);
         header.append(timer);
     }
@@ -1092,6 +1100,27 @@ function makePost(post) {
         if (state.uid) loadQuizAnswers(post.id).then(renderQuizResults).catch(() => {});
     }
     if (post.practice && state.uid) {
+        const method = PRACTICE_METHODS[post.practice.method] || PRACTICE_METHODS.voice;
+        const invite = element("div", "practice-invite");
+        const inviteHead = element("div", "practice-invite-head");
+        inviteHead.append(icon("broadcast"), element("span", "", tr("Active Practice Invitation")));
+        const fields = element("div", "practice-fields");
+        const field = (label, value, iconName) => {
+            const cell = element("div", "practice-field");
+            cell.append(element("span", "practice-field-label", tr(label)), element("span", "practice-field-value", value));
+            return cell;
+        };
+        const methodValue = element("span", "practice-field-value");
+        methodValue.append(icon(method.icon), element("span", "", tr(method.label)));
+        const methodCell = element("div", "practice-field");
+        methodCell.append(element("span", "practice-field-label", tr("Practice Method")), methodValue);
+        const topicCell = field("Topic & Focus", post.practice.topic);
+        const availability = element("span", "practice-field-value");
+        availability.append(icon("clock"), element("span", "", `${tr("Active Now")} • ${tr("Free for ~{minutes} min", { minutes: post.practice.minutes })}`));
+        const availabilityCell = element("div", "practice-field");
+        availabilityCell.append(element("span", "practice-field-label", tr("Availability")), availability);
+        fields.append(methodCell, topicCell, availabilityCell);
+        invite.append(inviteHead, fields);
         if (post.authorId === state.uid) {
             const inbox = element("div", "practice-requests");
             loadPracticeRequests().then((all) => {
@@ -1118,12 +1147,12 @@ function makePost(post) {
                     return row;
                 }));
             }).catch(() => {});
-            text.append(inbox);
+            invite.append(inbox);
         } else {
-            const row = element("div", "practice-actions");
+            const actions = element("div", "practice-actions");
             const practiceError = element("p", "form-error");
             practiceError.hidden = true;
-            const request = button(tr("Practice Now"), "primary-button practice-now", async () => {
+            const request = button("", "primary-button practice-now", async () => {
                 practiceError.hidden = true;
                 try {
                     await sendPracticeRequest(post.authorId, post.practice);
@@ -1131,11 +1160,16 @@ function makePost(post) {
                     request.disabled = true;
                 } catch (error) { showError(error, practiceError); }
             });
-            const chat = element("a", "secondary-button practice-message", tr("Message"));
+            request.append(icon(method.icon), element("span", "", `${tr("Practice Now")} (${tr(method.label)})`));
+            const chat = element("a", "secondary-button practice-message");
+            chat.append(icon("message-circle"), element("span", "", tr("Send Message")));
             chat.href = `message.html?to=${encodeURIComponent(post.authorId)}`;
-            row.append(request, chat, practiceError);
-            text.append(row);
+            const status = element("p", "practice-status");
+            status.append(element("span", "practice-status-dot"), element("span", "", `${tr("{name} is available right now.", { name: person(post.authorId).displayName })} ${tr(method.session)}`));
+            actions.append(request, chat);
+            invite.append(actions, practiceError, status);
         }
+        text.append(invite);
     }
     if (post.keywords?.length) text.append(element("p", "post-keywords", post.keywords.join(", ")));
     actions.append(like, comments, save, share);
