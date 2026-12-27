@@ -1066,3 +1066,8 @@ body.explore-page .course-card h3 { margin: 6px 2px 0; font-size: 13px; line-hei
 body.explore-page .course-card .course-teacher, body.explore-page .course-card .course-meta { font-size: 11px; line-height: 1.4; text-align: left; margin: 0 2px; }
 body.explore-page .course-card .course-meta { margin-top: 2px; }
 body.explore-page .course-view { height: 32px; margin-top: 8px; font-size: 12px; border-radius: 8px; padding: 0 8px; white-space: nowrap; }
+
+/* Connect & Practice fits its button: smaller label, tighter icon gap and padding. */
+body.explore-page .partner-connect { font-size: 9px; gap: 3px; padding: 0 4px; }
+body.explore-page .partner-connect .ti { font-size: 11px; }
+body.explore-page .partner-connect span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
