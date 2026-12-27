@@ -1116,3 +1116,14 @@ body.explore-page .main-column .post-feed { width: 100%; max-width: 100%; min-wi
 body.explore-page .main-column .post-feed > .post-card,
 body.explore-page .main-column .post-feed > .explore-rail-section,
 body.explore-page .main-column .post-feed > .card { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; margin-left: 0; margin-right: 0; }
+
+/* Post header on one line: smaller avatar, names and chips. */
+body.explore-page .post-header > .avatar { width: 32px; height: 32px; flex: 0 0 auto; font-size: 11px; }
+body.explore-page .post-author-name { font-size: 12px; gap: 5px; }
+body.explore-page .post-author-name .learner-badge { font-size: 10px; padding: 1px 6px; white-space: nowrap; flex: 0 0 auto; }
+body.explore-page .post-author-name a { font-size: 12px; }
+body.explore-page .post-header .category-badge { font-size: 10px; padding: 2px 7px; height: 22px; white-space: nowrap; }
+body.explore-page .post-header .practice-badge { font-size: 10px; padding: 0 7px; height: 22px; gap: 4px; white-space: nowrap; }
+body.explore-page .post-header .practice-timer { font-size: 10px; height: 22px; padding: 0 7px; gap: 4px; }
+body.explore-page .post-header .post-follow { font-size: 11px; height: 26px; min-height: 26px; padding: 0 10px; }
+body.explore-page .post-header .post-follow.primary-button, body.explore-page .post-header .post-follow.secondary-button { font-size: 11px; height: 26px; min-height: 26px; padding: 0 10px; }
