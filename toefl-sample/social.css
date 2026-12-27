@@ -939,3 +939,9 @@ body.explore-page.rail-left-collapsed .rail-toggle-left .rail-icon-closed, body.
     body.explore-page.rail-right-collapsed .community-layout { padding-right: 24px; }
 }
 
+
+/* Each side panel scrolls on its own on desktop, while the feed scrolls normally. */
+@media (min-width: 1101px) {
+    body.explore-page .explore-profile-rail { max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+    body.explore-page .community-sidebar { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+}
