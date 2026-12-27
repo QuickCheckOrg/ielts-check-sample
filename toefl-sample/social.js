@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Hide left panel": "Sembunyikan panel kiri", "Show left panel": "Tampilkan panel kiri", "Hide right panel": "Sembunyikan panel kanan", "Show right panel": "Tampilkan panel kanan", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -587,6 +587,13 @@ function tickPracticeTimers() {
     if (anyExpired) renderFeed();
 }
 setInterval(tickPracticeTimers, 1000);
+document.querySelectorAll("[data-rail-toggle]").forEach((toggle) => toggle.addEventListener("click", () => {
+    const side = toggle.dataset.railToggle;
+    const collapsed = !document.body.classList.contains(`rail-${side}-collapsed`);
+    document.body.classList.toggle(`rail-${side}-collapsed`, collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", tr(collapsed ? `Show ${side} panel` : `Hide ${side} panel`));
+}));
 function renderFeed() {
     renderSideSections();
     if (syncError && state.uid && !Object.keys(state.posts).length) {

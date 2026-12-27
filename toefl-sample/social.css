@@ -918,3 +918,24 @@ body.explore-page section.card.course-row .helper { color: #e3f0f2; }
 .explore-page .quiz-footer-state[hidden] { display: none; }
 .explore-page .quiz-practice-link { margin-left: auto; font-size: 15px; font-weight: 600; color: #1a9099; text-decoration: none; }
 
+/* Text-only posts use the full card width instead of the 65ch reading cap. */
+.explore-page .post-main:not(:has(> .post-media)) .post-body { max-width: none; }
+
+/* Hide/show buttons for the Explore side panels (desktop only, where the panels are fixed). */
+body.explore-page .rail-toggle { position: fixed; top: 80px; z-index: 30; display: none; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid #dde6ec; border-radius: 8px; background: #fff; color: #0c2254; cursor: pointer; }
+body.explore-page .rail-toggle:hover { border-color: #1a9099; color: #1a9099; }
+body.explore-page .rail-icon-closed { display: none; }
+body.explore-page.rail-left-collapsed .rail-toggle-left .rail-icon-open, body.explore-page.rail-right-collapsed .rail-toggle-right .rail-icon-open { display: none; }
+body.explore-page.rail-left-collapsed .rail-toggle-left .rail-icon-closed, body.explore-page.rail-right-collapsed .rail-toggle-right .rail-icon-closed { display: inline-block; }
+@media (min-width: 1101px) {
+    body.explore-page .rail-toggle { display: inline-flex; }
+    body.explore-page .rail-toggle-left { left: 205px; }
+    body.explore-page .rail-toggle-right { right: 288px; }
+    body.explore-page.rail-left-collapsed .rail-toggle-left { left: 24px; }
+    body.explore-page.rail-right-collapsed .rail-toggle-right { right: 24px; }
+    body.explore-page.rail-left-collapsed .explore-profile-rail { display: none; }
+    body.explore-page.rail-right-collapsed .community-sidebar { display: none; }
+    body.explore-page.rail-left-collapsed .community-layout { padding-left: 24px; }
+    body.explore-page.rail-right-collapsed .community-layout { padding-right: 24px; }
+}
+
