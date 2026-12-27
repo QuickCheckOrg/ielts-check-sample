@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -571,7 +571,9 @@ function renderFeed() {
     if (state.loading && !Object.keys(state.posts).length) return;
     const likes = Object.fromEntries([...activity].map(([id, value]) => [id, value.likes]));
     let posts = selectPosts(state.posts, { category, groupId, sort: "latest", likes }).filter((post) => !profileAuthor || post.authorId === profileAuthor)
-        .filter((post) => !searchQuery || matchesSearch(post)).slice(0, 100);
+        .filter((post) => !searchQuery || matchesSearch(post))
+        .filter((post) => contentType !== "quiz" || post.postType === "quiz")
+        .filter((post) => contentType !== "practice" || Boolean(post.practice)).slice(0, 100);
     const recommended = !profileAuthor && category === "all" && !groupId && !searchQuery &&
         (contentType === "all" || ["partner", "course"].includes(contentType)) && exploreData;
     let items = posts.map(post => ({ type: "post", id: post.id }));
@@ -580,7 +582,7 @@ function renderFeed() {
             !state.blocks[item.type === "partner" ? item.id : item.course.teacherId]);
         if (contentType === "all") items = toSlotRows(items);
     }
-    if (contentType !== "all" && !profileAuthor) items = items.filter(item => item.type === (contentType === "posts" ? "post" : contentType));
+    if (["posts", "partner", "course"].includes(contentType) && !profileAuthor) items = items.filter(item => item.type === (contentType === "posts" ? "post" : contentType));
     posts = items.filter(item => item.type === "post").map(item => ({ ...state.posts[item.id], id: item.id }));
     const grouped = new Set();
     const displayItems = items.flatMap(item => {
@@ -1186,7 +1188,13 @@ function updatePublishAvailability() {
     $("postKeywords").querySelectorAll("input").forEach(input =>
         input.disabled = !state.uid || publishing || (!input.checked && composerKeywords.length >= 3));
 }
+function growComposerText() {
+    const box = $("postBody");
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight}px`;
+}
 function updateComposerUI() {
+    growComposerText();
     const body = $("postBody");
     $("composerCount").textContent = `${body.value.length} / ${body.maxLength}`;
     $("composerCount").dataset.limit = body.value.length >= body.maxLength * .9 ? "near" : "";
@@ -1217,6 +1225,7 @@ function readPractice() {
 }
 function resetComposer() {
     $("postForm").reset();
+    growComposerText();
     $("quizFields").hidden = true;
     $("practiceFields").hidden = true;
     editingId = null;
@@ -1236,6 +1245,7 @@ function editPost(post) {
     resetComposer();
     editingId = post.id;
     $("postBody").value = post.body;
+    growComposerText();
     composerCategory = post.category;
     composerGroupId = post.groupId || "";
     $("postVisibility").value = post.visibility || "public";
@@ -1558,10 +1568,6 @@ $("postVisibility").addEventListener("change", () => {
     updateImageFraming();
 });
 $("postSort").addEventListener("change", renderFeed);
-document.querySelectorAll("[data-hashtag]").forEach((chip) => chip.addEventListener("click", () => {
-    $("exploreSearch").value = `#${chip.dataset.hashtag}`;
-    $("exploreSearch").dispatchEvent(new Event("input"));
-}));
 $("clearGroup").addEventListener("click", () => { groupId = ""; renderFilters(); renderFeed(); });
 $("viewPeople").addEventListener("click", () => openPeople("online"));
 $("findBuddy").addEventListener("click", () => openPeople("buddies"));

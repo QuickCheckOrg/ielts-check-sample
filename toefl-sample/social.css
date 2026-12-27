@@ -877,3 +877,7 @@ body.explore-page { --tf-font: "Inter", system-ui, sans-serif; font-family: "Int
 
 /* Quick Quiz and Open to Practice sit on the toolbar row with the other buttons. */
 .explore-page .composer-tools .feature-toggle { white-space: nowrap; flex: 0 0 auto; }
+
+/* The composer text grows with its content instead of staying at one line. */
+body.explore-page .post-composer #postBody { height: auto; min-height: 36px; overflow: hidden; resize: none; }
+
