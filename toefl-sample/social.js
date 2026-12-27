@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "{count} learners answered": "{count} pelajar sudah menjawab", "Quiz completed": "Kuis selesai", "Answered · Result saved to progress": "Sudah dijawab · Hasil disimpan ke kemajuan", "Explanation": "Penjelasan", "Your answer": "Jawaban Anda", "Correct": "Benar", "Archived": "Diarsipkan", "Open to Practice": "Terbuka untuk Latihan", "Quick Quiz": "Kuis Cepat", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -992,63 +992,88 @@ function makePost(post) {
     save.disabled = !state.uid || !exploreData;
     save.replaceChildren(icon("bookmark"), element("span", "action-label", tr(saved ? "Saved" : "Save")));
     if (post.postType === "quiz" && post.quiz) {
+        const quiz = post.quiz;
+        const topic = post.keywords?.[0] || "";
+        const letters = ["A", "B", "C", "D"];
         const quizBox = element("div", "quiz-card");
-        quizBox.append(element("span", "quiz-badge", `${tr("Quick Quiz")} · ${post.quiz.level}`));
+        const top = element("div", "quiz-top");
+        const badge = element("span", "quiz-badge");
+        badge.append(icon("bolt"), element("span", "", tr("Quick Quiz")));
+        const status = element("span", "quiz-status", "");
+        top.append(badge, element("span", "quiz-level", topic ? `${quiz.level} \u00b7 ${topic}` : quiz.level), status);
+        const question = element("p", "quiz-question", quiz.question);
         const choices = element("div", "quiz-choices");
-        const explanation = element("p", "quiz-explanation", post.quiz.explanation || "");
+        const explanation = element("div", "quiz-explanation");
         explanation.hidden = true;
-        const note = element("p", "quiz-note");
-        note.setAttribute("role", "status");
-        const reveal = (chosen) => {
-            quizBox.dataset.answered = "1";
-            choices.querySelectorAll(".quiz-choice").forEach((node, position) => {
-                node.disabled = true;
-                if (position === post.quiz.correct) node.classList.add("correct");
-                else if (position === chosen) node.classList.add("wrong");
+        const explanationCopy = element("div");
+        explanationCopy.append(element("strong", "quiz-explanation-title", tr("Explanation")), element("p", "", quiz.explanation || ""));
+        explanation.append(icon("bulb"), explanationCopy);
+        const footer = element("div", "quiz-footer");
+        const footState = element("span", "quiz-footer-state");
+        footState.append(icon("circle-check"), element("span", "", tr("Answered · Result saved to progress")));
+        footState.hidden = true;
+        const footCount = element("span", "quiz-footer-count", "");
+        footCount.setAttribute("role", "status");
+        footer.append(footState, footCount);
+        quizBox.append(top, question, choices, explanation, footer);
+        text.append(quizBox);
+
+        const rows = quiz.options.map((optionText, index) => {
+            const row = button("", "quiz-choice", async () => {
+                if (quizBox.dataset.answered || !state.uid) return;
+                try {
+                    await answerQuiz(post.id, index, index === quiz.correct);
+                    renderQuizResults(await loadQuizAnswers(post.id));
+                } catch (error) {
+                    console.error("[Community] Quiz answer failed:", error);
+                    footCount.textContent = tr("Could not save your answer.");
+                }
             });
-            explanation.hidden = !explanation.textContent;
-        };
-        const showResults = (answers) => {
+            const fill = element("span", "quiz-fill");
+            const mark = element("span", "quiz-mark", letters[index]);
+            const label = element("span", "quiz-label", optionText);
+            const tags = element("span", "quiz-tags");
+            const pct = element("span", "quiz-pct", "");
+            row.append(fill, mark, label, tags, pct);
+            return { row, fill, mark, tags, pct };
+        });
+        choices.append(...rows.map((entry) => entry.row));
+
+        const renderQuizResults = (answers) => {
             const entries = Object.values(answers || {});
             const total = entries.length;
             const mine = answers?.[state.uid];
-            choices.querySelectorAll(".quiz-choice").forEach((node, position) => {
-                const count = entries.filter(entry => entry.choice === position).length;
-                let share = node.querySelector(".quiz-share");
-                if (!share) { share = element("span", "quiz-share"); node.append(share); }
-                share.textContent = `${total ? Math.round(count / total * 100) : 0}%`;
+            if (!mine && quizBox.dataset.answered !== "1") return;
+            quizBox.dataset.answered = "1";
+            status.textContent = tr("Quiz completed");
+            rows.forEach((entry, position) => {
+                const count = entries.filter((item) => item.choice === position).length;
+                const share = total ? Math.round(count / total * 100) : 0;
+                const isChosen = mine?.choice === position;
+                const isCorrect = position === quiz.correct;
+                entry.row.disabled = true;
+                entry.row.classList.toggle("correct", isCorrect);
+                entry.row.classList.toggle("wrong", isChosen && !isCorrect);
+                entry.fill.style.width = `${share}%`;
+                entry.pct.textContent = `${share}%`;
+                if (isCorrect) entry.mark.replaceChildren(icon("check"));
+                else if (isChosen) entry.mark.replaceChildren(icon("x"));
+                else entry.mark.textContent = letters[position];
+                const tags = [];
+                if (isChosen) tags.push(element("span", "quiz-tag your", tr("Your answer")));
+                if (isCorrect) tags.push(element("span", "quiz-tag correct", tr("Correct")));
+                entry.tags.replaceChildren(...tags);
             });
-            note.textContent = tr("{count} answered", { count: total });
-            if (mine) reveal(mine.choice);
+            explanation.hidden = !quiz.explanation;
+            footState.hidden = !mine;
+            footCount.textContent = tr("{count} learners answered", { count: total });
         };
-        post.quiz.options.forEach((text, index) => {
-            choices.append(button(text, "quiz-choice", async () => {
-                if (quizBox.dataset.answered || !state.uid) return;
-                reveal(index);
-                try {
-                    await answerQuiz(post.id, index, index === post.quiz.correct);
-                    showResults(await loadQuizAnswers(post.id));
-                } catch (error) {
-                    console.error("[Community] Quiz answer failed:", error);
-                    note.textContent = tr("Could not save your answer.");
-                }
-            }));
-        });
-        const quizSave = button("", "quiz-save", async () => {
-            if (!exploreData) return;
-            const enabled = !exploreData.actions[post.id]?.save;
-            await recordExploreInteraction(post.id, "save", enabled);
-            (exploreData.actions[post.id] ||= {}).save = enabled;
-            quizSave.textContent = tr(enabled ? "Saved" : "Save");
-            quizSave.setAttribute("aria-pressed", String(enabled));
-        });
-        const quizSaved = Boolean(exploreData?.actions[post.id]?.save);
-        quizSave.textContent = tr(quizSaved ? "Saved" : "Save");
-        quizSave.setAttribute("aria-pressed", String(quizSaved));
-        quizSave.disabled = !state.uid || !exploreData;
-        quizBox.append(choices, explanation, note, quizSave);
-        text.append(quizBox);
-        if (state.uid) loadQuizAnswers(post.id).then(showResults).catch(() => {});
+
+        const practiceLink = element("a", "quiz-practice-link", `${tr(topic ? "Practice" : "Practice English")}${topic ? ` ${topic}` : ""} \u2192`);
+        practiceLink.href = "daily-practice.html";
+        actions.append(practiceLink);
+
+        if (state.uid) loadQuizAnswers(post.id).then(renderQuizResults).catch(() => {});
     }
     if (post.practice && state.uid) {
         if (post.authorId === state.uid) {
