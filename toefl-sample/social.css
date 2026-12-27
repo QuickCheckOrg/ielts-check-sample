@@ -1085,3 +1085,13 @@ body.explore-page .course-media { height: 96px; }
 body.explore-page .course-card h3 { font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 body.explore-page .course-card .course-teacher, body.explore-page .course-card .course-meta { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.explore-page .course-view { margin-top: auto; }
+
+/* Explore post header stays on one line on normal widths; the name and method shorten with "…" instead of wrapping. */
+@media (min-width: 561px) {
+    body.explore-page .post-header { flex-wrap: nowrap; }
+    body.explore-page .post-author { flex: 1 1 auto; }
+}
+body.explore-page .post-author-name { flex-wrap: nowrap; min-width: 0; }
+body.explore-page .post-author-name a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.explore-page .post-header .practice-timer { min-width: 0; max-width: 100%; }
+body.explore-page .practice-timer-method { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
