@@ -1071,3 +1071,10 @@ body.explore-page .course-view { height: 32px; margin-top: 8px; font-size: 12px;
 body.explore-page .partner-connect { font-size: 9px; gap: 3px; padding: 0 4px; }
 body.explore-page .partner-connect .ti { font-size: 11px; }
 body.explore-page .partner-connect span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Invitation fields stay on one line: smaller text, no wrapping, long values truncate. */
+body.explore-page .practice-invite-head { font-size: 13px; }
+body.explore-page .practice-field { min-width: 0; }
+body.explore-page .practice-field-label { font-size: 11px; }
+body.explore-page .practice-field-value { white-space: nowrap; height: 26px; padding: 0 8px; font-size: 11px; max-width: 100%; }
+body.explore-page .practice-field-value .ti { font-size: 12px; }
