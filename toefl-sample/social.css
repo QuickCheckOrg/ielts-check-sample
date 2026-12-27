@@ -966,4 +966,4 @@ body.explore-page .partner-connect:hover { filter: brightness(1.05); }
 }
 
 /* Posts on Explore sit closer together. */
-body.explore-page .post-feed { gap: 10px; }
+body.explore-page .post-feed { gap: 4px; }
