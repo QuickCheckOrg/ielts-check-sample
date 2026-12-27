@@ -74,6 +74,7 @@ export function validatePost({ title, body, category, groupId = "", visibility =
         result.postType = "quiz";
         result.quiz = { question: quiz.question, options: quiz.options, correct: quiz.correct, explanation: quiz.explanation || "", level: quiz.level };
     }
+    if (quiz && practice) throw new Error("A post can be a Quick Quiz or Open to Practice, not both.");
     if (practice) {
         if (!PRACTICE_TOPICS.includes(practice.topic)) throw new Error("Choose a practice topic.");
         if (!["voice", "video", "text"].includes(practice.method)) throw new Error("Choose a practice method.");

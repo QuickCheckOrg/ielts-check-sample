@@ -65,6 +65,7 @@ function validateCommunityPost(input, uid, postId, isModerator = false) {
     )) throw new TypeError("Private media must be encrypted.");
     const quiz = input.quiz ? validateQuiz(input.quiz) : null;
     const practice = input.practice ? validatePractice(input.practice) : null;
+    if (quiz && practice) throw new TypeError("A post can be a Quick Quiz or Open to Practice, not both.");
     if (quiz && (privatePost || mediaURL)) throw new TypeError("Quick Quiz posts are public and have no attachments.");
     let mediaGallery = null;
     if (input.mediaGallery && typeof input.mediaGallery === "object") {

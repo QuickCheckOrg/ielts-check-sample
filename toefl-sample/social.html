@@ -13,7 +13,7 @@
     <script src="qc-preferences.js?v=20261106-transitions"></script>
     <link rel="stylesheet" href="site-navbar.css?v=20261108-stable-position">
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
-    <link rel="stylesheet" href="social.css?v=20261226-quiz-answers">
+    <link rel="stylesheet" href="social.css?v=20261226-toolbar-row">
 </head>
 <body class="explore-page">
     <script src="site-navbar.js?v=20261107-cart"></script>
@@ -139,7 +139,7 @@
                         </div>
                     </div>
                     <div class="composer-features">
-                        <label class="feature-toggle"><input type="checkbox" id="quizToggle"> <span>Quick Quiz</span></label>
+                        
                         <div id="quizFields" class="feature-fields" hidden>
                             <label class="field-label">Question <input id="quizQuestion" maxlength="300" placeholder="Write one multiple-choice question"></label>
                             <div class="quiz-answer-rows">
@@ -151,7 +151,7 @@
                             <label class="field-label">Explanation <textarea id="quizExplanation" rows="2" maxlength="500" placeholder="Short explanation shown after answering"></textarea></label>
                             <label class="field-label">Difficulty <select id="quizLevel"><option value="A1">A1</option><option value="A2">A2</option><option value="B1" selected>B1</option><option value="B2">B2</option><option value="C1">C1</option><option value="C2">C2</option></select></label>
                         </div>
-                        <label class="feature-toggle"><input type="checkbox" id="practiceToggle"> <span>Open to Practice</span></label>
+                        
                         <div id="practiceFields" class="feature-fields" hidden>
                             <label class="field-label">Topic <select id="practiceTopic"><option>IELTS Speaking</option><option>IELTS Writing</option><option>TOEFL Speaking</option><option>TOEFL Listening</option><option>Daily English</option><option>Business English</option><option>Grammar</option><option>Vocabulary</option></select></label>
                             <label class="field-label">Method <select id="practiceMethod"><option value="voice">Voice Call</option><option value="video">Video Call</option><option value="text">Text Conversation</option></select></label>
@@ -162,11 +162,7 @@
                         <div class="composer-tools">
                             <button type="button" id="attachButton" data-tooltip="Photo or video"><i class="ti ti-photo" aria-hidden="true"></i><span data-i18n="Media">Media</span></button>
                             <button type="button" id="tagTopicButton" aria-controls="postKeywordsPanel" aria-expanded="false"><i class="ti ti-tag" aria-hidden="true"></i><span data-i18n="Tag Topic">Tag Topic</span></button>
-                            <span class="topic-chips" role="group" aria-label="Quick topics">
-                                <button type="button" class="topic-chip" data-quick-topic="IELTS" aria-pressed="false">#IELTS</button>
-                                <button type="button" class="topic-chip" data-quick-topic="Speaking" aria-pressed="false">#Speaking</button>
-                                <button type="button" class="topic-chip" data-quick-topic="Vocabulary" aria-pressed="false">#Vocabulary</button>
-                            </span>
+                            
                             <div class="upload-info">
                                 <button type="button" id="uploadInfoButton" aria-expanded="false" aria-controls="uploadInfoPopup">
                                     <svg class="lucide lucide-info" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -179,7 +175,7 @@
                             </div>
                             <button type="button" data-compose="questions" data-tooltip="Ask a Question"><i class="ti ti-help-circle" aria-hidden="true"></i><span data-i18n="Question">Question</span></button>
                             <button type="button" data-compose="tips" data-tooltip="Share a resource"><i class="ti ti-file-text" aria-hidden="true"></i><span data-i18n="Resource">Resource</span></button>
-                            <label class="graphic-choice"><input type="checkbox" id="postGraphic"> <span data-i18n="Graphic-focused">Graphic-focused</span></label>
+                            <label class="graphic-choice"><input type="checkbox" id="postGraphic"> <span data-i18n="Graphic-focused">Graphic-focused</span></label> <label class="feature-toggle"><input type="checkbox" id="quizToggle"> <span>Quick Quiz</span></label> <label class="feature-toggle"><input type="checkbox" id="practiceToggle"> <span>Open to Practice</span></label>
                         </div>
                         <button class="primary-button" id="publishButton" type="submit" disabled><i class="ti ti-plus" aria-hidden="true"></i><span id="publishLabel" data-i18n="Create Post">Create Post</span></button>
                     </div>
@@ -279,6 +275,6 @@
         <div class="dialog-actions"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button class="primary-button" type="button" id="confirmModeration">Remove reported content</button></div>
     </dialog>
     <p id="liveStatus" class="sr-only" aria-live="polite"></p>
-    <script type="module" src="social.js?v=20261226-quiz-answers"></script>
+    <script type="module" src="social.js?v=20261226-exclusive"></script>
 </body>
 </html>

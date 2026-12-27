@@ -228,6 +228,23 @@ export async function loadQuizAnswers(postId) {
     const snap = await get(ref(db, `community_quiz_answers/${postId}`));
     return snap.val() || {};
 }
+export async function sendPracticeRequest(recipientUid, practice) {
+    const user = requireUser();
+    requireId(recipientUid);
+    if (user.uid === recipientUid) throw new Error("You cannot send a practice request to yourself.");
+    await set(ref(db, `community_practice_requests/${recipientUid}/${user.uid}`), { ...practice, status: "pending", requestedAt: serverTimestamp() });
+}
+export async function loadPracticeRequests() {
+    const user = requireUser();
+    const snap = await get(ref(db, `community_practice_requests/${user.uid}`));
+    return snap.val() || {};
+}
+export async function respondPracticeRequest(requesterUid, status) {
+    const user = requireUser();
+    requireId(requesterUid);
+    if (!["accepted", "declined"].includes(status)) throw new Error("Choose accept or decline.");
+    await set(ref(db, `community_practice_requests/${user.uid}/${requesterUid}/status`), status);
+}
 export async function removePost(id) {
     requireUser();
     requireId(id);

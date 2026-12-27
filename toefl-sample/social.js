@@ -1,4 +1,4 @@
-import { answerQuiz, loadQuizAnswers, subscribeCommunity, subscribePostActivity, savePost, removePost, setPostLike, addComment, deleteComment, reportCommunityContent, setCommunityBlock, setCommunityFollow, loadPrivateMedia, recordExploreInteraction } from "./js/community.js?v=20261226-quiz-answers";
+import { answerQuiz, loadQuizAnswers, sendPracticeRequest, loadPracticeRequests, respondPracticeRequest, subscribeCommunity, subscribePostActivity, savePost, removePost, setPostLike, addComment, deleteComment, reportCommunityContent, setCommunityBlock, setCommunityFollow, loadPrivateMedia, recordExploreInteraction } from "./js/community.js?v=20261226-save-practice";
 import { getExploreFeed } from "./js/explore-service.js?v=20261104-learning-setup";
 import { GROUPS, CATEGORIES, LEARNING_KEYWORDS, selectPosts, selectPeople, safeMediaURL, relativeTime, imageFrameLayout, imageDisplaySettings, validateMediaFile } from "./js/community-model.js?v=20261110-explore-keywords";
 import { resolveDisplayName } from "./js/account-menu.js?v=20261030-prefs";
@@ -8,7 +8,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 
 window.QCPrefs?.addTranslations("id", {
     "All": "Semua", "Posts": "Postingan", "Teacher & Course": "Tutor & Kursus",
-    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
+    "Find Practice Partner": "Cari Teman Latihan", "Connect with learners with match your learning goals!": "Terhubung dengan pelajar yang cocok dengan tujuan belajarmu!", "See All": "Lihat semua", "{score}% Match": "{score}% Cocok", "{count} answered": "{count} sudah menjawab", "Save": "Simpan", "Saved": "Tersimpan", "Practice Now": "Latihan Sekarang", "Request sent": "Permintaan terkirim", "Accept": "Terima", "Decline": "Tolak", "Accepted": "Diterima", "You answered": "Anda sudah menjawab", "Could not save your answer.": "Jawaban Anda tidak bisa disimpan.", "Discover the best teacher or course that matches your learning goals!": "Temukan guru atau kursus terbaik yang sesuai dengan tujuan belajarmu!", "Find Teacher or Course": "Cari Tutor atau Kursus",
     "See all": "Lihat semua", "Connect": "Terhubung",
     "Explore content": "Konten Explore",
     "Connect with learners who share your practice preferences.": "Terhubung dengan pelajar yang memiliki preferensi latihan serupa.",
@@ -995,9 +995,67 @@ function makePost(post) {
                 }
             }));
         });
-        quizBox.append(choices, explanation, note);
+        const quizSave = button("", "quiz-save", async () => {
+            if (!exploreData) return;
+            const enabled = !exploreData.actions[post.id]?.save;
+            await recordExploreInteraction(post.id, "save", enabled);
+            (exploreData.actions[post.id] ||= {}).save = enabled;
+            quizSave.textContent = tr(enabled ? "Saved" : "Save");
+            quizSave.setAttribute("aria-pressed", String(enabled));
+        });
+        const quizSaved = Boolean(exploreData?.actions[post.id]?.save);
+        quizSave.textContent = tr(quizSaved ? "Saved" : "Save");
+        quizSave.setAttribute("aria-pressed", String(quizSaved));
+        quizSave.disabled = !state.uid || !exploreData;
+        quizBox.append(choices, explanation, note, quizSave);
         text.append(quizBox);
         if (state.uid) loadQuizAnswers(post.id).then(showResults).catch(() => {});
+    }
+    if (post.practice && state.uid) {
+        if (post.authorId === state.uid) {
+            const inbox = element("div", "practice-requests");
+            loadPracticeRequests().then((all) => {
+                const matches = Object.entries(all).filter(([, request]) => request.status === "pending" &&
+                    request.topic === post.practice.topic && request.method === post.practice.method);
+                inbox.replaceChildren(...matches.map(([requesterUid, request]) => {
+                    const row = element("div", "practice-request");
+                    const accept = button(tr("Accept"), "primary-button", async () => {
+                        try {
+                            await respondPracticeRequest(requesterUid, "accepted");
+                            const chat = element("a", "secondary-button", tr("Message"));
+                            chat.href = `message.html?to=${encodeURIComponent(requesterUid)}`;
+                            row.replaceChildren(element("span", "practice-request-name", `${tr("Accepted")}: ${person(requesterUid).displayName}`), chat);
+                        } catch (error) { showError(error, inbox); }
+                    });
+                    const decline = button(tr("Decline"), "secondary-button", async () => {
+                        try {
+                            await respondPracticeRequest(requesterUid, "declined");
+                            row.remove();
+                        } catch (error) { showError(error, inbox); }
+                    });
+                    row.append(element("span", "practice-request-name", person(requesterUid).displayName),
+                        element("span", "helper", `${request.topic} · ${request.minutes} ${tr("min")}`), accept, decline);
+                    return row;
+                }));
+            }).catch(() => {});
+            text.append(inbox);
+        } else {
+            const row = element("div", "practice-actions");
+            const practiceError = element("p", "form-error");
+            practiceError.hidden = true;
+            const request = button(tr("Practice Now"), "primary-button practice-now", async () => {
+                practiceError.hidden = true;
+                try {
+                    await sendPracticeRequest(post.authorId, post.practice);
+                    request.textContent = tr("Request sent");
+                    request.disabled = true;
+                } catch (error) { showError(error, practiceError); }
+            });
+            const chat = element("a", "secondary-button practice-message", tr("Message"));
+            chat.href = `message.html?to=${encodeURIComponent(post.authorId)}`;
+            row.append(request, chat, practiceError);
+            text.append(row);
+        }
     }
     if (post.keywords?.length) text.append(element("p", "post-keywords", post.keywords.join(", ")));
     actions.append(like, comments, save, share);
@@ -1657,8 +1715,14 @@ $("mediaInput").addEventListener("change", () => {
     updatePublishAvailability();
     $("composerError").hidden = true;
 });
-$("quizToggle").addEventListener("change", () => { $("quizFields").hidden = !$("quizToggle").checked; });
-$("practiceToggle").addEventListener("change", () => { $("practiceFields").hidden = !$("practiceToggle").checked; });
+$("quizToggle").addEventListener("change", () => {
+    $("quizFields").hidden = !$("quizToggle").checked;
+    if ($("quizToggle").checked) { $("practiceToggle").checked = false; $("practiceFields").hidden = true; }
+});
+$("practiceToggle").addEventListener("change", () => {
+    $("practiceFields").hidden = !$("practiceToggle").checked;
+    if ($("practiceToggle").checked) { $("quizToggle").checked = false; $("quizFields").hidden = true; }
+});
 $("postForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (publishing) return;

@@ -864,4 +864,16 @@ body.explore-page { --tf-font: "Inter", system-ui, sans-serif; font-family: "Int
 .explore-page .quiz-choice { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .explore-page .quiz-share { font-size: 12px; font-weight: 600; color: #5b6b7d; }
 .explore-page .quiz-note { margin: 0; font-size: 12px; color: #5b6b7d; }
+/* ---- Quiz Save, Practice Now and the owner's request inbox ---- */
+.explore-page .quiz-save { justify-self: start; height: 28px; padding: 0 12px; border: 1px solid #dfe6ec; border-radius: 8px; background: #fff; color: #2d3a50; font-size: 12px; font-weight: 600; }
+.explore-page .quiz-save[aria-pressed="true"] { background: #e6f8fc; border-color: #1a9099; color: #0c2254; }
+.explore-page .practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.explore-page .practice-actions .practice-now, .explore-page .practice-actions .practice-message { height: 30px; padding: 0 14px; border-radius: 8px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; }
+.explore-page .practice-requests { display: grid; gap: 8px; margin-top: 8px; }
+.explore-page .practice-request { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e3e9ed; border-radius: 10px; background: #fff; }
+.explore-page .practice-request-name { font-size: 13px; font-weight: 600; color: #0c2254; }
+.explore-page .practice-request .helper { font-size: 12px; color: #5b6b7d; margin: 0; }
 
+
+/* Quick Quiz and Open to Practice sit on the toolbar row with the other buttons. */
+.explore-page .composer-tools .feature-toggle { white-space: nowrap; flex: 0 0 auto; }

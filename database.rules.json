@@ -407,6 +407,17 @@
         }
       }
     },
+    "community_practice_requests": {
+      "$recipient": {
+        "$requester": {
+          ".read": "auth != null && (auth.uid === $recipient || auth.uid === $requester)",
+          ".write": "auth != null && auth.uid !== $recipient && ((auth.uid === $requester && !data.exists()) || (auth.uid === $recipient && data.exists()))",
+          ".validate": "(newData.hasChildren(['topic', 'method', 'minutes', 'status', 'requestedAt']) && (data.exists() ? newData.child('requestedAt').val() === data.child('requestedAt').val() : newData.child('requestedAt').val() === now))",
+          "status": { ".validate": "newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'declined'" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "community_private_posts": {
       "$author": {
         ".read": "auth != null && (auth.uid === $author || (root.child('message_contacts').child($author).child(auth.uid).child('status').val() === 'connected' && root.child('message_contacts').child(auth.uid).child($author).child('status').val() === 'connected' && !root.child('community_blocks').child($author).child(auth.uid).exists() && !root.child('community_blocks').child(auth.uid).child($author).exists()))",
