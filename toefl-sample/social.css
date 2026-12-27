@@ -1053,3 +1053,7 @@ body.explore-page .partner-level { font-size: 11px; margin-bottom: 6px; }
 body.explore-page .partner-method { height: 22px; padding: 0 8px; font-size: 10px; margin-bottom: 8px; }
 body.explore-page .partner-connect { height: 32px; font-size: 11px; gap: 5px; border-radius: 8px; white-space: nowrap; overflow: hidden; }
 body.explore-page .partner-connect .ti { font-size: 13px; }
+
+/* Connect & Practice button text is smaller so the label fits inside the button. */
+body.explore-page .partner-connect { font-size: 10px; font-weight: 600; gap: 4px; padding: 0 6px; }
+body.explore-page .partner-connect .ti { font-size: 12px; }
