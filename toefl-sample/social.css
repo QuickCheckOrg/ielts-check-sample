@@ -990,3 +990,21 @@ body.explore-page .practice-status { display: flex; align-items: center; gap: 8p
 body.explore-page .practice-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22a35a; flex: 0 0 auto; }
 body.explore-page .practice-invite .practice-requests { margin-top: 4px; }
 body.explore-page .post-keywords { color: #1a9099; font-weight: 600; }
+
+/* Explore posts stay tidy on narrow screens: header badges wrap onto their own line and invitation fields stack. */
+body.explore-page .post-header { flex-wrap: wrap; align-items: flex-start; row-gap: 8px; }
+body.explore-page .post-author { flex: 1 1 180px; min-width: 0; }
+body.explore-page .post-author-name { flex-wrap: wrap; }
+body.explore-page .post-header .category-badge,
+body.explore-page .post-header .practice-badge,
+body.explore-page .post-header .practice-timer,
+body.explore-page .post-header .post-follow { flex: 0 0 auto; white-space: nowrap; }
+body.explore-page .practice-timer-method { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+body.explore-page .practice-field-value { white-space: normal; height: auto; min-height: 28px; padding: 4px 10px; }
+@media (max-width: 720px) {
+    body.explore-page .practice-fields { grid-template-columns: minmax(0, 1fr); }
+    body.explore-page .practice-field { flex-wrap: wrap; }
+    body.explore-page .practice-field-value { max-width: 100%; }
+    body.explore-page .practice-actions { grid-template-columns: minmax(0, 1fr); }
+    body.explore-page .post-header .practice-timer { order: 5; }
+}
