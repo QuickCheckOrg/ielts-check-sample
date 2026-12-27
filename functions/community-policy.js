@@ -71,7 +71,7 @@ function validateCommunityPost(input, uid, postId, isModerator = false) {
     if (input.mediaGallery && typeof input.mediaGallery === "object") {
         if (privatePost || mediaType !== "image") throw new TypeError("Multiple pictures need a public picture post.");
         const keys = Object.keys(input.mediaGallery);
-        if (keys.length > 3 || keys.some(key => !["1", "2", "3"].includes(key))) throw new TypeError("Choose up to 4 pictures.");
+        if (keys.length > 4 || keys.some(key => !["1", "2", "3", "4"].includes(key))) throw new TypeError("Choose up to 5 pictures.");
         mediaGallery = {};
         for (const key of keys) {
             const item = input.mediaGallery[key] || {};

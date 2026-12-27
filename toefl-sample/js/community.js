@@ -157,7 +157,7 @@ export async function savePost(input, file, developer, editingId = null, extraFi
     }
     const extras = [];
     if (extraFiles.length) {
-        if (post.visibility === "friends" || extraFiles.length > 3) throw new Error("Choose up to 4 pictures on a public post.");
+        if (post.visibility === "friends" || extraFiles.length > 4) throw new Error("Choose up to 5 pictures on a public post.");
         for (const extra of extraFiles) {
             if (validateMediaFile(extra) !== "image") throw new Error("Choose pictures only for multiple attachments.");
             let result;

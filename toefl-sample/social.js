@@ -1,4 +1,4 @@
-import { answerQuiz, loadQuizAnswers, sendPracticeRequest, loadPracticeRequests, respondPracticeRequest, subscribeCommunity, subscribePostActivity, savePost, removePost, setPostLike, addComment, deleteComment, reportCommunityContent, setCommunityBlock, setCommunityFollow, loadPrivateMedia, recordExploreInteraction } from "./js/community.js?v=20261226-save-practice";
+import { answerQuiz, loadQuizAnswers, sendPracticeRequest, loadPracticeRequests, respondPracticeRequest, subscribeCommunity, subscribePostActivity, savePost, removePost, setPostLike, addComment, deleteComment, reportCommunityContent, setCommunityBlock, setCommunityFollow, loadPrivateMedia, recordExploreInteraction } from "./js/community.js?v=20261226-five-pictures";
 import { getExploreFeed } from "./js/explore-service.js?v=20261104-learning-setup";
 import { GROUPS, CATEGORIES, LEARNING_KEYWORDS, selectPosts, selectPeople, safeMediaURL, relativeTime, imageFrameLayout, imageDisplaySettings, validateMediaFile } from "./js/community-model.js?v=20261110-explore-keywords";
 import { resolveDisplayName } from "./js/account-menu.js?v=20261030-prefs";
@@ -797,7 +797,7 @@ function unclampText(body) {
 function buildGallery(post) {
     if (post.visibility === "friends" || post.mediaType !== "image" || !post.mediaGallery) return null;
     const urls = [post.mediaURL, ...Object.keys(post.mediaGallery).sort().map((key) => post.mediaGallery[key]?.mediaURL)]
-        .map(safeMediaURL).filter(Boolean).slice(0, 4);
+        .map(safeMediaURL).filter(Boolean).slice(0, 5);
     if (urls.length < 2) return null;
     const gallery = element("div", `post-gallery count-${urls.length}`);
     urls.forEach((url) => {
@@ -1165,7 +1165,7 @@ function checkExtraFiles(selectedFiles, mediaKind) {
     const extras = selectedFiles.slice(1);
     if (!extras.length) return [];
     if (mediaKind !== "image" || $("postVisibility").value === "friends") throw new Error("Multiple attachments must be pictures on a public post.");
-    if (selectedFiles.length > 4) throw new Error("Choose up to 4 pictures.");
+    if (selectedFiles.length > 5) throw new Error("Choose up to 5 pictures.");
     for (const extra of extras) if (validateMediaFile(extra) !== "image") throw new Error("Choose pictures only for multiple attachments.");
     return extras;
 }

@@ -782,6 +782,8 @@ body.explore-page { --tf-font: "Inter", system-ui, sans-serif; font-family: "Int
 .explore-page .post-gallery.count-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
 .explore-page .post-gallery.count-3 .post-gallery-item:first-child { grid-row: 1 / span 2; }
 .explore-page .post-gallery.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.explore-page .post-gallery.count-5 { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.explore-page .post-gallery.count-5 .post-gallery-item:first-child { grid-column: 1 / span 2; }
 .explore-page .extra-preview { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #e3e9ed; }
 
 /* Tighter rows: the filter chips sit closer to the Following/Global switch and the composer. */
