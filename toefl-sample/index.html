@@ -4254,7 +4254,11 @@ body {
         .partner-card .partner-explore:hover { background: #0f6068; }
         .partner-card .partner-legacy { display: none; }
         .partner-card #partnerDirectorySetting { display: none !important; }
-        body .dashboard-summary > .partner-card { background: #fff; min-height: 0; height: auto; align-self: start; }
+        body .dashboard-summary > .partner-card { background: #fff; min-height: 0; height: 100%; align-self: stretch; display: flex; flex-direction: column; }
+        .partner-card .partner-card__inner { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+        .partner-card .partner-card__face.partner-card-front { flex: 1 1 auto; min-height: 0; }
+        .partner-card .partner-content { flex: 1 1 auto; min-height: 0; }
+        .partner-card .partner-orbit { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding-right: 4px; }
         .partner-card .partner-discord-link { display: none; }
         .partner-card .partner-carousel, .partner-card .partner-arrow { display: none; }
         .partner-card { overflow: hidden; }
@@ -5343,7 +5347,7 @@ body {
                 partnerOrbit.append(emptyMessage);
                 return;
             }
-            partnerProfiles.filter((profile) => profile.isOnline !== false).slice(0, 3).forEach((profile) => partnerOrbit.append(createPartnerRow(profile)));
+            partnerProfiles.filter((profile) => profile.isOnline !== false).forEach((profile) => partnerOrbit.append(createPartnerRow(profile)));
         }
 
         let partnerPhotoViewerTrigger = null;
