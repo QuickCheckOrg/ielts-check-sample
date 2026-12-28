@@ -4245,6 +4245,16 @@ body {
         .partner-card .partner-row-connect { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #3f8f94; color: #fff; font: 600 12px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
         .partner-card .partner-row-connect:hover { background: #33787c; }
         .partner-card .partner-row-connect { justify-self: end; justify-content: center; width: 104px; }
+        .partner-card .partner-row-item { padding: 10px 12px; border: 1px solid #e1e8ee; border-radius: 12px; background: #fff; grid-template-columns: 44px minmax(0, 1fr) auto; }
+        .partner-card .partner-row-avatar { width: 44px; height: 44px; }
+        .partner-card .partner-row-name { font: 600 14px Inter, sans-serif; }
+        .partner-card .partner-row-copy { gap: 6px; }
+        .partner-card .partner-row-tags { flex-wrap: wrap; overflow: visible; }
+        .partner-card .partner-row-tags span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 0; border-radius: 999px; background: #eef2f5; color: #4b5563; font: 500 11px Inter, sans-serif; }
+        .partner-card .partner-row-tags span i { font-size: 12px; }
+        .partner-card .partner-row-connect { width: auto; min-width: 96px; height: 30px; padding: 0 12px; border: 1px solid #bfdfe0; border-radius: 8px; background: #fff; color: #14767e; font: 600 12px Inter, sans-serif; }
+        .partner-card .partner-row-connect:hover { background: #eef9f8; }
+        .partner-card .partner-row-connect i { font-size: 14px; }
         .partner-card .partner-search-wrap { max-width: none; margin: 4px 0 0; }
         .partner-card .partner-search { min-height: 38px; padding: 0 12px; border: 1px solid #dfe7ec; border-radius: 12px; background: #f8fafb; color: #64748b; }
         .partner-card .partner-search .ti-arrow-right { display: none; }
@@ -5317,14 +5327,20 @@ body {
             tags.className = "partner-row-tags";
             const levelCode = String(profile.level || "").match(/^[ABC][12]$/)?.[0];
             if (levelCode) tags.append(Object.assign(document.createElement("span"), { textContent: `${levelCode} · ${CEFR_LABELS[levelCode]}` }));
-            (profile.styles || []).slice(0, 1).forEach((style) => tags.append(Object.assign(document.createElement("span"), { textContent: qcT(style) })));
+            const modeIcons = { "Voice Call": "microphone", "Video Call": "video", "Text Conversation": "message", "One-on-One Practice": "user" };
+            (profile.styles || []).slice(0, 1).forEach((style) => {
+                const chip = document.createElement("span");
+                if (modeIcons[style]) chip.innerHTML = `<i class="ti ti-${modeIcons[style]}" aria-hidden="true"></i>`;
+                chip.append(qcT(style));
+                tags.append(chip);
+            });
             copy.append(name, tags);
 
             const connect = document.createElement("button");
             connect.type = "button";
             connect.className = "partner-row-connect";
             connect.setAttribute("aria-label", qcT("Connect with {name}", { name: profile.name }));
-            connect.innerHTML = '<i class="ti ti-users" aria-hidden="true"></i><span></span>';
+            connect.innerHTML = '<i class="ti ti-message-circle" aria-hidden="true"></i><span></span>';
             connect.querySelector("span").textContent = qcT("Connect");
             connect.addEventListener("click", () => {
                 selectPartner(profile.id);
