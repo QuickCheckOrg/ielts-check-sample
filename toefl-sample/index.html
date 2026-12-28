@@ -4329,6 +4329,41 @@ body {
         body .dashboard-widget .strike-reward .ti-gift { font-size: 20px; }
         @media (max-width: 720px) { body .dashboard-widget .widget-user-test { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     </style>
+    <style id="partner-card-reference-ui">
+        .partner-card { border-radius: 22px; }
+        .partner-card .partner-card__face.partner-card-front { padding: 0; }
+        .partner-card .partner-content { padding: 20px 20px 18px; gap: 14px; position: relative; }
+        .partner-card .partner-deco { position: absolute; top: 0; right: 0; width: 46%; height: 150px; pointer-events: none; border-radius: 0 22px 0 0; background: radial-gradient(circle at 70% 30%, #bfe9e6 0 34%, transparent 35%), linear-gradient(160deg, transparent 40%, #d9f1ee 41%, #b7e4df 100%); opacity: .95; }
+        .partner-card .partner-deco i { position: absolute; display: block; width: 46px; height: 34px; border-radius: 12px; background: #15596a; }
+        .partner-card .partner-deco i:first-child { top: 46px; right: 58px; }
+        .partner-card .partner-deco i:last-child { top: 62px; right: 22px; background: #fff; box-shadow: 0 2px 6px rgba(12, 44, 42, .12); }
+        .partner-card .partner-head { position: relative; z-index: 1; }
+        .partner-card .partner-head-icon { font-size: 34px; color: #0f8f8a; }
+        .partner-card h2 { font: 800 22px/1.15 "Plus Jakarta Sans", sans-serif; color: #0c2254; }
+        .partner-card .partner-card-intro { font-size: 13px; color: #5b6b82; max-width: 60%; }
+        .partner-card .partner-recommended-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 1; margin-top: 6px; }
+        .partner-card .partner-recommended-title { display: flex; align-items: center; gap: 8px; font: 700 16px "Plus Jakarta Sans", sans-serif; color: #0c2254; }
+        .partner-card .partner-recommended-title .ti { color: #0c3d6b; font-size: 18px; }
+        .partner-card .partner-see-all { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; background: #dff5f1; color: #0f7a74; font: 700 12px "Plus Jakarta Sans", sans-serif; text-decoration: none; }
+        .partner-card .partner-orbit { gap: 10px; max-height: 300px; }
+        .partner-card .partner-row-item { padding: 10px 12px; border: 1px solid #e8eef3; border-radius: 16px; box-shadow: 0 3px 10px rgba(12, 44, 84, .05); grid-template-columns: 52px minmax(0, 1fr) auto 28px; gap: 12px; }
+        .partner-card .partner-row-avatar { width: 52px; height: 52px; }
+        .partner-card .partner-row-presence { width: 12px; height: 12px; border: 2px solid #fff; background: #22c55e; }
+        .partner-card .partner-row-name { font: 700 15px "Plus Jakarta Sans", sans-serif; color: #0c2254; }
+        .partner-card .partner-row-tags { gap: 10px; align-items: center; }
+        .partner-card .partner-row-tags span { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #5b6b82; font: 500 12px "Plus Jakarta Sans", sans-serif; }
+        .partner-card .partner-row-tags span i { font-size: 13px; color: #6b7b92; }
+        .partner-card .partner-row-tags .partner-row-level { padding-left: 10px; border-left: 1px solid #d7dfe8; }
+        .partner-card .partner-row-connect { width: auto; min-width: 118px; height: 40px; padding: 0 16px; border: 1.6px solid #0f8f8a; border-radius: 999px; background: #fff; color: #0f7a74; font: 700 14px "Plus Jakarta Sans", sans-serif; }
+        .partner-card .partner-row-connect i { font-size: 18px; }
+        .partner-card .partner-row-connect:hover { background: #eef9f8; }
+        .partner-card .partner-row-chevron { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #eceff4; color: #5b6b82; }
+        .partner-card .partner-row-chevron i { font-size: 16px; }
+        .partner-card .partner-search { min-height: 44px; border-radius: 999px; border: 1px solid #dfe5ec; background: #fff; box-shadow: none; }
+        .partner-card .partner-search i { color: #6b7b92; font-size: 18px; }
+        .partner-card .partner-explore { height: 48px; border-radius: 999px; background: linear-gradient(90deg, #0f8f8a, #0c3d6b); font: 700 15px "Plus Jakarta Sans", sans-serif; }
+        .partner-card .partner-explore:hover { background: linear-gradient(90deg, #0c7f7a, #0a3459); }
+    </style>
     <style id="qc-dashboard-dark">
         html[data-theme="dark"] { --text: #e3eef0; --muted: #93a9b0; --text-muted: #93a9b0; --blue-900: #e3eef0; --bg-widget: #0f1a1d; background: #0c1517; }
         html[data-theme="dark"] body,
@@ -4565,6 +4600,7 @@ body {
                             <div class="partner-card__inner">
                             <div class="partner-card__face partner-card-front" id="partnerCardFront">
                             <div class="partner-content">
+                                <span class="partner-deco" aria-hidden="true"><i></i><i></i></span>
                                 <div class="partner-head">
                                     <i class="ti ti-users partner-head-icon" aria-hidden="true"></i>
                                     <div class="partner-head-copy">
@@ -4587,7 +4623,7 @@ body {
                                     <span data-i18n>Show my name, country, level and photo to signed-in learners. Listed automatically; uncheck to hide my profile.</span>
                                 </label>
                                 <p class="partner-directory-message" id="partnerDirectoryMessage" role="status" aria-live="polite" hidden></p>
-                                <h3 class="partner-recommended-title" data-i18n>Recommended Partners</h3>
+                                <div class="partner-recommended-head"><h3 class="partner-recommended-title"><i class="ti ti-star-filled" aria-hidden="true"></i><span data-i18n>Recommended Partners</span></h3><a class="partner-see-all" href="social.html#community"><span data-i18n>See All</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
                                 <div class="partner-orbit" id="partnerOrbit" role="list" aria-label="Recommended study partners" data-i18n-attr="aria-label"></div>
                                 <div class="partner-search-wrap">
                                     <label class="partner-search">
@@ -5361,14 +5397,11 @@ body {
             const tags = document.createElement("div");
             tags.className = "partner-row-tags";
             const levelCode = String(profile.level || "").match(/^[ABC][12]$/)?.[0];
-            if (levelCode) tags.append(Object.assign(document.createElement("span"), { textContent: `${levelCode} · ${CEFR_LABELS[levelCode]}` }));
-            const modeIcons = { "Voice Call": "microphone", "Video Call": "video", "Text Conversation": "message", "One-on-One Practice": "user" };
-            (profile.styles || []).slice(0, 1).forEach((style) => {
-                const chip = document.createElement("span");
-                if (modeIcons[style]) chip.innerHTML = `<i class="ti ti-${modeIcons[style]}" aria-hidden="true"></i>`;
-                chip.append(qcT(style));
-                tags.append(chip);
-            });
+            const country = profile.country && profile.country !== qcT("Country not shared") ? profile.country : "";
+            if (country) tags.append(Object.assign(document.createElement("span"), { className: "partner-row-country", innerHTML: '<i class="ti ti-map-pin" aria-hidden="true"></i>' }));
+            if (country) tags.lastChild.append(country);
+            if (levelCode) tags.append(Object.assign(document.createElement("span"), { className: "partner-row-level", innerHTML: '<i class="ti ti-chart-bar" aria-hidden="true"></i>' }));
+            if (levelCode) tags.lastChild.append(levelCode);
             copy.append(name, tags);
 
             const connect = document.createElement("button");
@@ -5383,7 +5416,11 @@ body {
                 if (!partnerMatchButton.disabled) partnerMatchButton.click();
             });
 
-            row.append(avatar, copy, connect);
+            const chevron = document.createElement("span");
+            chevron.className = "partner-row-chevron";
+            chevron.setAttribute("aria-hidden", "true");
+            chevron.innerHTML = '<i class="ti ti-chevron-right"></i>';
+            row.append(avatar, copy, connect, chevron);
             return row;
         }
 
