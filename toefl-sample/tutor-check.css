@@ -627,7 +627,7 @@ html[data-theme="dark"] .course-card { border-color:var(--market-line); }
 html[data-theme="dark"] .course-save { border-color:var(--market-line); background:var(--market-surface); color:var(--market-ink); }
 html[data-theme="dark"] .course-cover--fallback { background:radial-gradient(circle at 88% 14%,#30486c 0 17%,transparent 18%),linear-gradient(125deg,#1d3150,#263853 70%); color:var(--market-ink); }
 html[data-theme="dark"] .course-cover--fallback .ti { color:#a5c6ff; }
-body.tutor-page.qcnav:not(.qcnav-collapsed) { --qcnav-w:235px; }
+body.tutor-page.qcnav:not(.qcnav-collapsed) { --qcnav-w:190px; }
 body.tutor-page.qcnav.qcnav-collapsed { --qcnav-w:76px; }
 .tutor-page .qcnav-market-actions { display:flex; align-items:center; gap:4px; flex:none; }
 .tutor-page .qcnav-market-actions :is(a,button) {
@@ -672,7 +672,7 @@ html[data-theme="dark"] .purchase-panel .secondary:hover:not(:disabled) { backgr
 
 .marketplace-browsing .browse-layout { display:block; }
 .marketplace-browsing .browse-content { width:100%; }
-body.tutor-page.qcnav.marketplace-browsing,body.tutor-page.qcnav.marketplace-browsing.qcnav-collapsed { --qcnav-w:235px; }
+body.tutor-page.qcnav.marketplace-browsing,body.tutor-page.qcnav.marketplace-browsing.qcnav-collapsed { --qcnav-w:190px; }
 body.marketplace-browsing .qcnav-sidebar,body.marketplace-browsing.qcnav-collapsed .qcnav-sidebar { position:fixed; top:var(--qcnav-top-height,64px); bottom:0; width:var(--qcnav-w); max-height:none; overflow-y:auto; padding:14px 14px 24px; border:0; background:transparent; box-shadow:none; }
 body.marketplace-browsing.qcnav-collapsed .qcnav-sidebar .qcnav-label { display:block; }
 body.marketplace-browsing.qcnav-collapsed .qcnav-sidebar .qcnav-item { justify-content:flex-start; gap:12px; padding:11px 12px; }

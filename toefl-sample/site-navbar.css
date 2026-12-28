@@ -22,7 +22,7 @@ body[data-qc-role="teacher"] :is(.qcnav-upgrade, .tutor-promotion) { display: no
 }
 
 body.qcnav {
-  --qcnav-w: 235px;
+  --qcnav-w: 190px;
   padding-top: var(--qcnav-top-height, 64px);
   padding-left: var(--qcnav-w);
 }
@@ -170,7 +170,7 @@ body.qcnav.qcnav-collapsed { --qcnav-w: 76px; }
 
 /* ---------- sidebar ---------- */
 .qcnav-sidebar {
-  position: fixed; top: var(--qcnav-top-height, 64px); left: 0; bottom: 0; z-index: 40; width: 235px;
+  position: fixed; top: var(--qcnav-top-height, 64px); left: 0; bottom: 0; z-index: 40; width: 190px;
   display: flex; flex-direction: column; overflow-y: auto;
   background: #fff; border-right: 1px solid var(--qc-line); padding: 22px 14px;
 }
