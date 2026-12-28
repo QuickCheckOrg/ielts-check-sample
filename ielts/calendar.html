@@ -186,8 +186,8 @@
           ? '<a class="plan-tile ' + task.type + (done ? " is-done" : "") + '" href="' + hrefFor(task, key) +
             '"' + (task.type === "mock" ? ' target="_top"' : '') + ' title="' + label + (task.type === "practice" ? " · " + IELTS.SKILL_LABEL[task.skill] : "") + '">' +
             (task.type === "mock" ? "Mock Test" : "") + "</a>"
-          : '<span class="plan-tile ' + task.type + ' is-locked" aria-disabled="true" title="Opens on days 1–5 of each month">' +
-            (task.type === "mock" ? "Mock Test" : "") + "</span>";
+          : '<button type="button" class="plan-tile ' + task.type + ' is-locked" data-test-locked="ielts" title="Locked">' +
+            (task.type === "mock" ? "Mock Test" : "") + "</button>";
         var pencil = task.type === "practice" ? PENCIL : "";
         return '<div class="' + cls + '">' + pencil + '<span class="plan-num plan-tile-num">' + date.getDate() + "</span>" + tile + "</div>";
       }
@@ -211,7 +211,7 @@
           return '<div class="plan-row"><b>' + date.toLocaleString("en-US", { day: "numeric", month: "short" }) +
             "</b><span>" + label + "</span>" +
             (isDone(key, task) ? '<span class="plan-meta">✓ Done</span>' :
-              !testOpen("ielts", date.getDate()) ? '<span class="plan-meta">Locked</span>' :
+              !testOpen("ielts", date.getDate()) ? '<button type="button" class="plan-btn is-locked" data-test-locked="ielts">Locked</button>' :
               '<a class="plan-btn" href="' + hrefFor(task, key) + '"' + (task.type === "mock" ? ' target="_top"' : '') + '>Open</a>') + "</div>";
         }).join("");
       }

@@ -6025,6 +6025,9 @@ body {
         }
 
         function renderTaskQueue(data, setDate, isRealDate, unlockedDates) {
+            if (isRealDate && Number(setDate.slice(-2)) > 0 && typeof window.qcTestOpen === "function" && !window.qcTestOpen("toefl", Number(setDate.slice(-2)))) {
+                return `<button class="task-queue is-locked" type="button" data-test-locked="toefl" aria-label="${qcT("Test locked")}"><i class="ti ti-lock" aria-hidden="true"></i></button>`;
+            }
             if (!shouldShowCalendarTasks(setDate, isRealDate, unlockedDates)) return "";
             const sections = [
                 { id: "listening", label: "Listening", icon: "mock-listening.png" },
