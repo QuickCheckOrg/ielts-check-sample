@@ -4207,6 +4207,49 @@ body {
     <script src="card-calendar.js" defer></script>
     <script src="card-strike.js" defer></script>
 
+    <style id="partner-card-reference">
+        .partner-card { height: auto; min-height: 0; overflow: visible; background: #fff; border: 1px solid #e3ecf0; border-radius: 22px; box-shadow: 0 10px 28px rgba(12, 34, 84, .14); color: #0c2254; }
+        .partner-card .partner-card__inner { position: relative; inset: auto; width: 100%; height: auto; }
+        .partner-card .partner-card__face.partner-card-front { position: relative; inset: auto; padding: 20px 18px 18px; background: #fff; }
+        .partner-card .partner-card-front::before, .partner-card .partner-card-front::after { content: none; display: none; }
+        .partner-card .partner-content { display: flex; flex-direction: column; gap: 12px; margin: 0; width: 100%; justify-items: stretch; }
+        .partner-card .partner-head { display: flex; align-items: flex-start; gap: 12px; text-align: left; }
+        .partner-card .partner-head-icon { font-size: 26px; color: #1a9099; margin-top: 2px; }
+        .partner-card .partner-head-copy { min-width: 0; }
+        .partner-card h2 { margin: 0; font: 700 18px/1.2 Inter, sans-serif; color: #0c2254; text-align: left; }
+        .partner-card .partner-card-intro { margin: 3px 0 0; font: 400 12px/1.4 Inter, sans-serif; color: #566589; text-align: left; }
+        .partner-card .partner-online-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #e8f7ee; color: #1f7a4d; font: 600 12px Inter, sans-serif; }
+        .partner-card .partner-online-pill .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+        .partner-card .partner-status { margin: 0; text-align: left; font: 400 12px Inter, sans-serif; color: #566589; }
+        .partner-card .partner-status .status-dot { display: none; }
+        .partner-card .partner-status[hidden] { display: none; }
+        .partner-card .partner-directory-optin { font-size: 11px; color: #566589; }
+        .partner-card .partner-recommended-title { margin: 6px 0 0; font: 700 14px Inter, sans-serif; color: #0c2254; text-align: left; }
+        .partner-card .partner-orbit { display: grid; gap: 10px; min-height: 0; isolation: auto; }
+        .partner-card .partner-orbit::before { display: none; }
+        .partner-card .partner-directory-empty { margin: 0; font: 400 12px Inter, sans-serif; color: #566589; text-align: left; }
+        .partner-card .partner-row-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+        .partner-card .partner-row-avatar { position: relative; display: grid; width: 40px; height: 40px; place-items: center; overflow: visible; border-radius: 50%; background: #e6f5f5; color: #0b897e; font: 700 13px Outfit, sans-serif; }
+        .partner-card .partner-row-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .partner-card .partner-row-presence { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; border: 2px solid #fff; }
+        .partner-card .partner-row-presence.is-online { background: #22c55e; }
+        .partner-card .partner-row-copy { display: grid; gap: 4px; min-width: 0; text-align: left; }
+        .partner-card .partner-row-name { overflow: hidden; color: #0c2254; font: 700 13px Inter, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+        .partner-card .partner-row-tags { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+        .partner-card .partner-row-tags span { padding: 2px 8px; border: 1px solid #d8e4ea; border-radius: 999px; color: #4b5d78; font: 400 10px Inter, sans-serif; white-space: nowrap; }
+        .partner-card .partner-row-connect { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #3f8f94; color: #fff; font: 600 12px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+        .partner-card .partner-row-connect:hover { background: #33787c; }
+        .partner-card .partner-search-wrap { max-width: none; margin: 4px 0 0; }
+        .partner-card .partner-search { min-height: 38px; padding: 0 12px; border: 1px solid #dfe7ec; border-radius: 12px; background: #f8fafb; color: #64748b; }
+        .partner-card .partner-search .ti-arrow-right { display: none; }
+        .partner-card .partner-search input { font: 400 12px Inter, sans-serif; color: #334155; }
+        .partner-card .partner-search-result { border-radius: 12px; }
+        .partner-card .partner-explore { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; background: #14767e; color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
+        .partner-card .partner-explore:hover { background: #0f6068; }
+        .partner-card .partner-legacy { display: none; }
+        .partner-card .partner-discord-link { display: none; }
+        .partner-card .partner-carousel, .partner-card .partner-arrow { display: none; }
+    </style>
     <style id="qc-dashboard-dark">
         html[data-theme="dark"] { --text: #e3eef0; --muted: #93a9b0; --text-muted: #93a9b0; --blue-900: #e3eef0; --bg-widget: #0f1a1d; background: #0c1517; }
         html[data-theme="dark"] body,
@@ -4442,47 +4485,38 @@ body {
                             <div class="partner-card__inner">
                             <div class="partner-card__face partner-card-front" id="partnerCardFront">
                             <div class="partner-content">
-                                <h2 data-i18n>Find your English partner</h2>
-                                <p class="partner-card-intro" data-i18n>Practice English with friendly faces around the world.</p>
-                                <div class="partner-status-row">
-                                    <p class="partner-status"><span class="status-dot"></span><span id="partnerDirectoryStatus">Loading member directory…</span></p>
-                                    <button class="you-have-50-connection-parent" id="showPartnerNetwork" type="button" aria-label="View learner network" aria-expanded="false" aria-controls="partnerCardBack" data-i18n-attr="aria-label">
-                                        <span class="you-have-50-container"><span class="connection"><span class="connection2" data-i18n>Explore network</span></span></span>
-                                        <i class="ti ti-arrow-right arrow-right-icon" aria-hidden="true"></i>
-                                    </button>
+                                <div class="partner-head">
+                                    <i class="ti ti-users partner-head-icon" aria-hidden="true"></i>
+                                    <div class="partner-head-copy">
+                                        <h2 data-i18n>Find English Partner</h2>
+                                        <p class="partner-card-intro" data-i18n>Connect &amp; practice with learners matching your goals</p>
+                                    </div>
                                 </div>
+                                <div class="partner-online-pill"><span class="status-dot" aria-hidden="true"></span><span id="partnerOnlineCount">0</span><span data-i18n>Online Now</span></div>
+                                <p class="partner-status"><span class="status-dot"></span><span id="partnerDirectoryStatus">Loading member directory…</span></p>
                                 <label class="partner-directory-optin" id="partnerDirectorySetting" hidden>
                                     <input id="partnerDirectoryOptIn" type="checkbox">
                                     <span data-i18n>Show my name, country, level and photo to signed-in learners. Listed automatically; uncheck to hide my profile.</span>
                                 </label>
                                 <p class="partner-directory-message" id="partnerDirectoryMessage" role="status" aria-live="polite" hidden></p>
-                                <div class="partner-carousel">
-                                    <div class="partner-discovery">
-                                        <div class="partner-controls">
-                                            <button class="partner-arrow" id="previousPartner" type="button" aria-label="Previous suggested partners" data-i18n-attr="aria-label"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
-                                            <div class="partner-orbit" id="partnerOrbit" role="group" aria-label="Online study partners" data-i18n-attr="aria-label"></div>
-                                            <button class="partner-arrow" id="nextPartner" type="button" aria-label="Next suggested partners" data-i18n-attr="aria-label"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
-                                        </div>
-                                        <div class="partner-selected" id="partnerSelected" aria-live="polite">
-                                            <span class="partner-selected-icon" aria-hidden="true">✦</span>
-                                            <span class="partner-selected-copy"><b data-i18n>Choose a study partner</b><small data-i18n>Members choose what to share</small></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button class="partner-match" id="partnerMatchButton" type="button" disabled>Choose a partner</button>
+                                <h3 class="partner-recommended-title" data-i18n>Recommended Partners</h3>
+                                <div class="partner-orbit" id="partnerOrbit" role="list" aria-label="Recommended study partners" data-i18n-attr="aria-label"></div>
                                 <div class="partner-search-wrap">
                                     <label class="partner-search">
                                         <i class="ti ti-search" aria-hidden="true"></i>
-                                        <input id="partnerSearch" type="search" placeholder="Search online learners" autocomplete="off" aria-label="Search online study partners by name, country or level" data-i18n-attr="placeholder,aria-label">
-                                        <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                                        <input id="partnerSearch" type="search" placeholder="Search partners or #topics…" autocomplete="off" aria-label="Search online study partners by name, country or level" data-i18n-attr="placeholder,aria-label">
                                     </label>
                                     <div class="partner-search-result" id="partnerSearchResult" aria-live="polite"></div>
                                 </div>
+                                <button class="partner-explore" id="showPartnerNetwork" type="button" aria-label="View learner network" aria-expanded="false" aria-controls="partnerCardBack" data-i18n-attr="aria-label">
+                                    <span data-i18n>Explore Partner Network</span>
+                                    <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                                </button>
+                                <div class="partner-legacy" hidden>
+                                    <div class="partner-selected" id="partnerSelected" aria-live="polite"></div>
+                                    <button class="partner-match" id="partnerMatchButton" type="button" disabled>Choose a partner</button>
+                                </div>
                             </div>
-                            <a class="partner-discord-link" href="https://discord.gg/APnzhYPFT8" target="_blank" rel="noopener noreferrer">
-                                <span data-i18n>Talk with Your Friends Here</span>
-                                <img src="../asset/icon/discord.png" alt="Join Discord" data-i18n-attr="alt">
-                            </a>
                             </div>
                             <section class="partner-card__face partner-card-back" id="partnerCardBack" aria-label="Your global network" aria-hidden="true" inert data-i18n-attr="aria-label">
                                 <div class="network-card-heading">
@@ -4995,8 +5029,7 @@ body {
         const partnerOrbit = document.getElementById("partnerOrbit");
         const partnerSelected = document.getElementById("partnerSelected");
         const partnerMatchButton = document.getElementById("partnerMatchButton");
-        const previousPartnerButton = document.getElementById("previousPartner");
-        const nextPartnerButton = document.getElementById("nextPartner");
+        const partnerOnlineCount = document.getElementById("partnerOnlineCount");
 
         let partnerProfiles = [];
         let partnerDirectoryProfiles = [];
@@ -5194,56 +5227,60 @@ body {
             }
         };
 
-        function createPartnerAvatar(profile, slot) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = `partner-avatar partner-avatar-${slot}`;
-            button.dataset.profileId = profile.id;
-            button.dataset.initials = profile.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2);
-            const statusText = typeof profile.isOnline === "boolean"
-                ? (profile.isOnline ? qcT("Online") : qcT("Offline"))
-                : "";
-            button.setAttribute("aria-label", qcT("Select {name}, {country}, {level} English level{status}", { name: profile.name, country: profile.country, level: profile.level, status: statusText ? `, ${statusText}` : "" }));
-            button.setAttribute("aria-pressed", String(profile.id === selectedPartnerId));
-            button.title = `${profile.flag} ${profile.country} · ${profile.level}`;
-            if (profile.id === selectedPartnerId) button.classList.add("is-selected");
+        function createPartnerRow(profile) {
+            const row = document.createElement("div");
+            row.className = "partner-row-item";
+            row.setAttribute("role", "listitem");
+            const initials = profile.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2);
 
-            const image = document.createElement("img");
-            image.alt = "";
+            const avatar = document.createElement("span");
+            avatar.className = "partner-row-avatar";
+            avatar.textContent = initials;
             if (profile.photo) {
+                const image = document.createElement("img");
                 image.src = profile.photo;
-                image.alt = qcT("{name}'s profile photo", { name: profile.name });
+                image.alt = "";
                 image.loading = "lazy";
-                image.addEventListener("error", () => {
-                    image.remove();
-                    button.classList.add("partner-avatar--fallback");
-                }, { once: true });
-            } else {
-                button.classList.add("partner-avatar--fallback");
-            }
-
-            if (profile.photo) button.append(image);
-            if (profile.flag) {
-                const flag = document.createElement("span");
-                flag.className = "nationality-badge";
-                flag.textContent = profile.flag;
-                flag.setAttribute("aria-hidden", "true");
-                button.append(flag);
+                image.addEventListener("error", () => image.remove(), { once: true });
+                avatar.append(image);
             }
             if (typeof profile.isOnline === "boolean") {
                 const presence = document.createElement("span");
-                presence.className = `partner-avatar-presence${profile.isOnline ? " is-online" : ""}`;
+                presence.className = `partner-row-presence${profile.isOnline ? " is-online" : ""}`;
                 presence.setAttribute("aria-hidden", "true");
-                button.append(presence);
+                avatar.append(presence);
             }
-            button.addEventListener("click", () => selectPartner(profile.id));
-            return button;
+
+            const copy = document.createElement("div");
+            copy.className = "partner-row-copy";
+            const name = document.createElement("strong");
+            name.className = "partner-row-name";
+            name.textContent = profile.name;
+            const tags = document.createElement("div");
+            tags.className = "partner-row-tags";
+            if (profile.level) tags.append(Object.assign(document.createElement("span"), { textContent: profile.level }));
+            if (profile.country) tags.append(Object.assign(document.createElement("span"), { textContent: `${profile.flag || ""} ${profile.country}`.trim() }));
+            copy.append(name, tags);
+
+            const connect = document.createElement("button");
+            connect.type = "button";
+            connect.className = "partner-row-connect";
+            connect.setAttribute("aria-label", qcT("Connect with {name}", { name: profile.name }));
+            connect.innerHTML = '<i class="ti ti-users" aria-hidden="true"></i><span></span>';
+            connect.querySelector("span").textContent = qcT("Connect");
+            connect.addEventListener("click", () => {
+                selectPartner(profile.id);
+                renderPartnerAction();
+                if (!partnerMatchButton.disabled) partnerMatchButton.click();
+            });
+
+            row.append(avatar, copy, connect);
+            return row;
         }
 
         function renderPartnerOrbit() {
             partnerOrbit.replaceChildren();
-            previousPartnerButton.hidden = !partnerProfiles.length;
-            nextPartnerButton.hidden = !partnerProfiles.length;
+            partnerOnlineCount.textContent = String(partnerProfiles.filter((profile) => profile.isOnline).length);
             if (!partnerProfiles.length) {
                 const emptyMessage = document.createElement("p");
                 emptyMessage.className = "partner-directory-empty";
@@ -5251,45 +5288,9 @@ body {
                     ? qcT("No other learners online right now. Check back soon.")
                     : qcT("Sign in to see study partners.");
                 partnerOrbit.append(emptyMessage);
-                previousPartnerButton.disabled = true;
-                nextPartnerButton.disabled = true;
                 return;
             }
-            previousPartnerButton.disabled = partnerProfiles.length < 2;
-            nextPartnerButton.disabled = partnerProfiles.length < 2;
-            const track = document.createElement("div");
-            track.className = `partner-track${partnerProfiles.length > 1 ? " is-moving" : ""}`;
-            const cycleSlots = 5;
-            track.style.setProperty("--partner-loop-duration", `${cycleSlots * 4}s`);
-            const motionStyle = document.createElement("style");
-            const stops = [
-                [0, -60, 22, .55, 0, 1],
-                [.5, -40, 18, .6, 1, 1],
-                [1.5, -20, 7, .8, 1, 2],
-                [2.5, 0, -6, 1, 1, 3],
-                [3.5, 20, 7, .8, 1, 2],
-                [4.5, 40, 18, .6, 1, 1],
-                [5, 60, 22, .55, 0, 1]
-            ];
-            motionStyle.textContent = `@keyframes partner-arc-right {${stops.map(([step, x, y, scale, opacity, depth]) =>
-                `${step / cycleSlots * 100}% { transform: translateX(${x}cqw) translateY(${y}px) scale(${scale}); opacity: ${opacity}; z-index: ${depth}; }`
-            ).join("")}${cycleSlots > 5 ? "100% { transform: translateX(60cqw) translateY(22px) scale(.55); opacity: 0; z-index: 1; }" : ""}}`;
-            track.append(motionStyle);
-            const visibleProfiles = Array.from({ length: Math.min(5, partnerProfiles.length) }, (_, slot) => {
-                return partnerProfiles[(partnerOffset + slot) % partnerProfiles.length];
-            });
-            visibleProfiles.forEach((profile, index) => {
-                const slot = visibleProfiles.length === 1 ? 2 : index % 5;
-                const avatar = createPartnerAvatar(profile, slot);
-                avatar.style.setProperty("--partner-x", `${(slot - 2) * 20}cqw`);
-                avatar.style.setProperty("--partner-y", `${[18, 7, -6, 7, 18][slot]}px`);
-                avatar.style.setProperty("--partner-scale", String([.6, .8, 1, .8, .6][slot]));
-                avatar.style.setProperty("--partner-depth", String([1, 2, 3, 2, 1][slot]));
-                avatar.style.setProperty("--partner-delay", `${-(index + .5) * 4}s`);
-                track.append(avatar);
-            });
-            partnerOrbit.append(track);
-
+            partnerProfiles.slice(0, 3).forEach((profile) => partnerOrbit.append(createPartnerRow(profile)));
         }
 
         let partnerPhotoViewerTrigger = null;
@@ -5493,16 +5494,6 @@ body {
         }
 
         partnerSearch.addEventListener("input", () => renderPartnerSearch(partnerSearch.value));
-        previousPartnerButton.addEventListener("click", () => {
-            if (partnerProfiles.length < 2) return;
-            partnerOffset = (partnerOffset - 1 + partnerProfiles.length) % partnerProfiles.length;
-            renderPartnerOrbit();
-        });
-        nextPartnerButton.addEventListener("click", () => {
-            if (partnerProfiles.length < 2) return;
-            partnerOffset = (partnerOffset + 1) % partnerProfiles.length;
-            renderPartnerOrbit();
-        });
         partnerMatchButton.addEventListener("click", async () => {
             if (!selectedPartnerId || partnerActionBusy) return;
             const peerId = selectedPartnerId;
