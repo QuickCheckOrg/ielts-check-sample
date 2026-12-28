@@ -1131,7 +1131,7 @@ function makePost(post) {
         methodCell.append(element("span", "practice-field-label", tr("Practice Method")), methodValue);
         const topicCell = field("Topic & Focus", post.practice.topic);
         const availability = element("span", "practice-field-value");
-        availability.append(icon("clock"), element("span", "", `${tr("Active Now")} • ${tr("Free for ~{minutes} min", { minutes: post.practice.minutes })}`));
+        availability.append(icon("clock"), element("span", "", tr("Free for ~{minutes} min", { minutes: post.practice.minutes })));
         const availabilityCell = element("div", "practice-field");
         availabilityCell.append(element("span", "practice-field-label", tr("Availability")), availability);
         const levelCell = element("div", "practice-field");
