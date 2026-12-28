@@ -93,6 +93,8 @@
 
   <script type="module">
     import { IELTS } from "./js/ielts-store.js";
+  import { testOpen, onAccessChange } from "../toefl-sample/js/test-access.js";
+  onAccessChange(() => window.dispatchEvent(new Event("qc-test-access-changed")));
     (async function () {
       var DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
       var ICON = { listening: "🎧", reading: "📖", writing: "📝", speaking: "💬" };
@@ -180,9 +182,12 @@
         var task = taskFor(date);
         var done = isDone(key, task);
         var label = task.type === "mock" ? "Mock Test" : "Practice";
-        var tile = '<a class="plan-tile ' + task.type + (done ? " is-done" : "") + '" href="' + hrefFor(task, key) +
-          '"' + (task.type === "mock" ? ' target="_top"' : '') + ' title="' + label + (task.type === "practice" ? " · " + IELTS.SKILL_LABEL[task.skill] : "") + '">' +
-          (task.type === "mock" ? "Mock Test" : "") + "</a>";
+        var tile = testOpen("ielts", date.getDate())
+          ? '<a class="plan-tile ' + task.type + (done ? " is-done" : "") + '" href="' + hrefFor(task, key) +
+            '"' + (task.type === "mock" ? ' target="_top"' : '') + ' title="' + label + (task.type === "practice" ? " · " + IELTS.SKILL_LABEL[task.skill] : "") + '">' +
+            (task.type === "mock" ? "Mock Test" : "") + "</a>"
+          : '<span class="plan-tile ' + task.type + ' is-locked" aria-disabled="true" title="Opens on days 1–5 of each month">' +
+            (task.type === "mock" ? "Mock Test" : "") + "</span>";
         var pencil = task.type === "practice" ? PENCIL : "";
         return '<div class="' + cls + '">' + pencil + '<span class="plan-num plan-tile-num">' + date.getDate() + "</span>" + tile + "</div>";
       }
@@ -206,6 +211,7 @@
           return '<div class="plan-row"><b>' + date.toLocaleString("en-US", { day: "numeric", month: "short" }) +
             "</b><span>" + label + "</span>" +
             (isDone(key, task) ? '<span class="plan-meta">✓ Done</span>' :
+              !testOpen("ielts", date.getDate()) ? '<span class="plan-meta">Locked</span>' :
               '<a class="plan-btn" href="' + hrefFor(task, key) + '"' + (task.type === "mock" ? ' target="_top"' : '') + '>Open</a>') + "</div>";
         }).join("");
       }
@@ -237,6 +243,7 @@
       document.getElementById("ePrev").onclick = function () { document.getElementById("prevBtn").click(); };
       document.getElementById("eNext").onclick = function () { document.getElementById("nextBtn").click(); };
       // Draw the calendar at once (it uses the built-in sets); redraw when the saved bank and results arrive.
+      window.addEventListener("qc-test-access-changed", function () { render(); });
       render();
       IELTS.ready().then(function () {
         document.querySelectorAll("[data-developer-only]").forEach(function (el) { el.hidden = !IELTS.isDeveloper(); });
