@@ -4229,7 +4229,7 @@ body {
         .partner-card .partner-orbit { display: grid; gap: 10px; min-height: 0; isolation: auto; }
         .partner-card .partner-orbit::before { display: none; }
         .partner-card .partner-directory-empty { margin: 0; font: 400 12px Inter, sans-serif; color: #566589; text-align: left; }
-        .partner-card .partner-row-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+        .partner-card .partner-row-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) 104px; align-items: center; gap: 10px; }
         .partner-card .partner-row-avatar { position: relative; display: grid; width: 40px; height: 40px; place-items: center; overflow: visible; border-radius: 50%; background: #e6f5f5; color: #0b897e; font: 700 13px Outfit, sans-serif; }
         .partner-card .partner-row-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
         .partner-card .partner-row-presence { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; border: 2px solid #fff; }
@@ -4238,8 +4238,13 @@ body {
         .partner-card .partner-row-name { overflow: hidden; color: #0c2254; font: 700 13px Inter, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
         .partner-card .partner-row-tags { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
         .partner-card .partner-row-tags span { padding: 2px 8px; border: 1px solid #d8e4ea; border-radius: 999px; color: #4b5d78; font: 400 10px Inter, sans-serif; white-space: nowrap; }
+        .partner-card .partner-row-state { display: inline-flex; align-items: center; gap: 5px; font: 600 10px Inter, sans-serif; color: #1f7a4d; }
+        .partner-card .partner-row-state.is-offline { color: #8a9bb0; }
+        .partner-card .partner-row-state-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+        .partner-card .partner-row-state.is-offline .partner-row-state-dot { background: #cbd5e1; }
         .partner-card .partner-row-connect { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #3f8f94; color: #fff; font: 600 12px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
         .partner-card .partner-row-connect:hover { background: #33787c; }
+        .partner-card .partner-row-connect { justify-self: end; justify-content: center; width: 104px; }
         .partner-card .partner-search-wrap { max-width: none; margin: 4px 0 0; }
         .partner-card .partner-search { min-height: 38px; padding: 0 12px; border: 1px solid #dfe7ec; border-radius: 12px; background: #f8fafb; color: #64748b; }
         .partner-card .partner-search .ti-arrow-right { display: none; }
@@ -4248,6 +4253,8 @@ body {
         .partner-card .partner-explore { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; background: #14767e; color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
         .partner-card .partner-explore:hover { background: #0f6068; }
         .partner-card .partner-legacy { display: none; }
+        .partner-card #partnerDirectorySetting { display: none !important; }
+        body .dashboard-summary > .partner-card { background: #fff; min-height: 0; height: auto; align-self: start; }
         .partner-card .partner-discord-link { display: none; }
         .partner-card .partner-carousel, .partner-card .partner-arrow { display: none; }
         .partner-card { overflow: hidden; }
@@ -5302,7 +5309,11 @@ body {
             tags.className = "partner-row-tags";
             if (profile.level && profile.level !== qcT("Not set")) tags.append(Object.assign(document.createElement("span"), { textContent: profile.level }));
             if (profile.country && profile.country !== qcT("Country not shared")) tags.append(Object.assign(document.createElement("span"), { textContent: `${profile.flag || ""} ${profile.country}`.trim() }));
-            copy.append(name, tags);
+            const state = document.createElement("span");
+            state.className = `partner-row-state${profile.isOnline === false ? " is-offline" : " is-online"}`;
+            state.innerHTML = '<span class="partner-row-state-dot" aria-hidden="true"></span><span></span>';
+            state.querySelector("span:last-child").textContent = profile.isOnline === false ? qcT("Offline") : qcT("Online");
+            copy.append(name, tags, state);
 
             const connect = document.createElement("button");
             connect.type = "button";
@@ -5332,7 +5343,7 @@ body {
                 partnerOrbit.append(emptyMessage);
                 return;
             }
-            partnerProfiles.slice(0, 3).forEach((profile) => partnerOrbit.append(createPartnerRow(profile)));
+            partnerProfiles.filter((profile) => profile.isOnline !== false).slice(0, 3).forEach((profile) => partnerOrbit.append(createPartnerRow(profile)));
         }
 
         let partnerPhotoViewerTrigger = null;
