@@ -4364,6 +4364,13 @@ body {
         .partner-card .partner-explore { height: 48px; border-radius: 999px; background: linear-gradient(90deg, #0f8f8a, #0c3d6b); font: 700 15px "Plus Jakarta Sans", sans-serif; }
         .partner-card .partner-explore:hover { background: linear-gradient(90deg, #0c7f7a, #0a3459); }
     </style>
+    <style id="locked-day-design">
+        .dashboard-day:has(.task-queue.is-locked) { position: relative; background: #eef2f5; }
+        .task-queue.is-locked { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+        .task-queue.is-locked .lock-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, .12); color: #2f3e4e; }
+        .task-queue.is-locked .lock-caption { font: 500 12px Inter, sans-serif; color: #5b6b82; }
+        .task-queue.is-locked .lock-faint { position: absolute; top: 34%; left: 10px; font: 600 11px Inter, sans-serif; color: rgba(15, 122, 116, .28); }
+    </style>
     <style id="welcome-card-up">
         body .dashboard-summary > .dashboard-widget { grid-row: 1 !important; }
     </style>
@@ -6029,7 +6036,8 @@ body {
 
         function renderTaskQueue(data, setDate, isRealDate, unlockedDates) {
             if (isRealDate && Number(setDate.slice(-2)) > 0 && typeof window.qcTestOpen === "function" && !window.qcTestOpen("toefl", Number(setDate.slice(-2)))) {
-                return `<button class="task-queue is-locked" type="button" data-test-locked="toefl" aria-label="${qcT("Test locked")}"><i class="ti ti-lock" aria-hidden="true"></i></button>`;
+                const mockDay = isMockTestDay(Number(setDate.slice(-2)));
+                return `<button class="task-queue is-locked" type="button" data-test-locked="toefl" aria-label="${qcT("Test locked")}">${mockDay ? `<span class="lock-faint">${qcT("Mock Test")}</span>` : ""}<span class="lock-badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>${mockDay ? `<span class="lock-caption">${qcT("Locked")}</span>` : ""}</button>`;
             }
             if (!shouldShowCalendarTasks(setDate, isRealDate, unlockedDates)) return "";
             const sections = [

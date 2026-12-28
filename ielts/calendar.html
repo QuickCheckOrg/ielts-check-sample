@@ -11,6 +11,13 @@
   <link rel="stylesheet" href="css/ielts.css">
   <link rel="stylesheet" href="css/calendar-plan.css">
   <style>.is-embedded .topbar, .is-embedded #modeSwitch { display: none !important; } .is-embedded .plan-page, .is-embedded body, .is-embedded .plan-shell, .is-embedded .plan-main, .is-embedded .plan-side { background: #fff !important; } .is-embedded .wrap { padding-top: 0; } .is-embedded .plan-shell { border: 0; border-radius: 16px; box-shadow: none; }</style>
+  <style id="locked-day-design">
+    .plan-cell:has(.plan-tile.is-locked) { position: relative; background: #eef2f5; }
+    .plan-tile.is-locked { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #2f3e4e; cursor: pointer; }
+    .plan-tile.is-locked .lock-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, .12); color: #2f3e4e; }
+    .plan-tile.is-locked .lock-caption { font: 500 12px Inter, sans-serif; color: #5b6b82; }
+    .plan-tile.is-locked .lock-faint { position: absolute; top: 34%; left: 10px; font: 600 11px Inter, sans-serif; color: rgba(15, 122, 116, .28); }
+  </style>
 </head>
 <body class="plan-page">
   <script>if (window.top !== window.self) document.documentElement.classList.add("is-embedded");</script>
@@ -95,6 +102,7 @@
     import { IELTS } from "./js/ielts-store.js";
   import { testOpen, onAccessChange } from "../toefl-sample/js/test-access.js";
   onAccessChange(() => window.dispatchEvent(new Event("qc-test-access-changed")));
+  const LOCK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
     (async function () {
       var DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
       var ICON = { listening: "🎧", reading: "📖", writing: "📝", speaking: "💬" };
@@ -187,7 +195,9 @@
             '"' + (task.type === "mock" ? ' target="_top"' : '') + ' title="' + label + (task.type === "practice" ? " · " + IELTS.SKILL_LABEL[task.skill] : "") + '">' +
             (task.type === "mock" ? "Mock Test" : "") + "</a>"
           : '<button type="button" class="plan-tile ' + task.type + ' is-locked" data-test-locked="ielts" title="Locked">' +
-            (task.type === "mock" ? "Mock Test" : "") + "</button>";
+            (task.type === "mock" ? '<span class="lock-faint">Mock Test</span>' : "") +
+            '<span class="lock-badge">' + LOCK_SVG + "</span>" +
+            (task.type === "mock" ? '<span class="lock-caption">Locked</span>' : "") + "</button>";
         var pencil = task.type === "practice" ? PENCIL : "";
         return '<div class="' + cls + '">' + pencil + '<span class="plan-num plan-tile-num">' + date.getDate() + "</span>" + tile + "</div>";
       }
