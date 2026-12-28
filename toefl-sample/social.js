@@ -589,7 +589,7 @@ function tickPracticeTimers() {
             anyExpired = true;
             value.textContent = tr("Archived");
             delete node.dataset.expires;
-        } else value.textContent = `${tr("Next")} ${formatCountdown(left)}`;
+        } else value.textContent = formatCountdown(left);
     });
     if (anyExpired) renderFeed();
 }
@@ -888,19 +888,20 @@ function makePost(post) {
     authorLink.href = `profile.html?uid=${encodeURIComponent(post.authorId)}`;
     if (embeddedProfile) authorLink.target = "_top";
     authorName.append(authorLink);
-    authorName.append(element("span", "learner-badge", author.level ? tr("Level {level}", { level: author.level }) : tr("English learner")));
+    if (!post.practice) authorName.append(element("span", "learner-badge", author.level ? tr("Level {level}", { level: author.level }) : tr("English learner")));
     const time = element("time", "post-time", relativeTime(post.createdAt, Date.now(), locale()));
     if (Number.isFinite(post.createdAt)) time.dateTime = new Date(post.createdAt).toISOString();
     if (post.updatedAt) time.append(document.createTextNode(` (${tr("edited")})`));
     copy.append(authorName, time);
     copy.append(element("span", "post-audience", tr(post.visibility === "friends" ? "Friends only" : "Public")));
-    header.append(avatar(author), copy, element("span", `category-badge category-${post.category}`, tr(CATEGORIES[post.category] || "Post")));
+    header.append(avatar(author), copy);
+    if (!post.practice) header.append(element("span", `category-badge category-${post.category}`, tr(CATEGORIES[post.category] || "Post")));
     if (post.practice) header.append(element("span", "practice-badge", tr("Open to Practice")));
     if (post.practice && Number.isFinite(post.createdAt)) {
         const endsAt = post.createdAt + post.practice.minutes * 60000;
         const expired = practiceExpired(post);
         const timer = element("span", "practice-timer");
-        timer.append(element("span", "practice-timer-method", tr(PRACTICE_METHODS[post.practice.method]?.label || "")), element("span", "practice-timer-value", expired ? tr("Archived") : `${tr("Next")} ${formatCountdown(endsAt - Date.now())}`));
+        timer.append(element("span", "practice-timer-value", expired ? tr("Archived") : formatCountdown(endsAt - Date.now())));
         if (!expired) timer.dataset.expires = String(endsAt);
         header.append(timer);
     }
