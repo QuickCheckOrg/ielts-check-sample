@@ -5242,6 +5242,7 @@ body {
                     flag: country.flag,
                     photo: typeof data.photoURL === "string" ? data.photoURL : "",
                     level: typeof data.level === "string" && data.level.trim() ? data.level.trim() : qcT("Not set"),
+                    styles: Array.isArray(data.styles) ? data.styles.filter((style) => typeof style === "string") : [],
                     isOnline: Boolean(isOnline)
                 };
             });
@@ -5281,6 +5282,7 @@ body {
             }
         };
 
+        const CEFR_LABELS = { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper Intermediate", C1: "Advanced", C2: "Proficient" };
         function createPartnerRow(profile) {
             const row = document.createElement("div");
             row.className = "partner-row-item";
@@ -5312,13 +5314,10 @@ body {
             name.textContent = profile.name;
             const tags = document.createElement("div");
             tags.className = "partner-row-tags";
-            if (profile.level && profile.level !== qcT("Not set")) tags.append(Object.assign(document.createElement("span"), { textContent: profile.level }));
-            if (profile.country && profile.country !== qcT("Country not shared")) tags.append(Object.assign(document.createElement("span"), { textContent: `${profile.flag || ""} ${profile.country}`.trim() }));
-            const state = document.createElement("span");
-            state.className = `partner-row-state${profile.isOnline === false ? " is-offline" : " is-online"}`;
-            state.innerHTML = '<span class="partner-row-state-dot" aria-hidden="true"></span><span></span>';
-            state.querySelector("span:last-child").textContent = profile.isOnline === false ? qcT("Offline") : qcT("Online");
-            copy.append(name, tags, state);
+            const levelCode = String(profile.level || "").match(/^[ABC][12]$/)?.[0];
+            if (levelCode) tags.append(Object.assign(document.createElement("span"), { textContent: `${levelCode} · ${CEFR_LABELS[levelCode]}` }));
+            (profile.styles || []).slice(0, 1).forEach((style) => tags.append(Object.assign(document.createElement("span"), { textContent: qcT(style) })));
+            copy.append(name, tags);
 
             const connect = document.createElement("button");
             connect.type = "button";

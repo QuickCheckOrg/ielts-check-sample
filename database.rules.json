@@ -510,6 +510,12 @@
         "photoURL": {
           ".validate": "newData.isString() && newData.val().length <= 2048"
         },
+        "styles": {
+          ".validate": "!newData.child('4').exists()",
+          "$index": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          }
+        },
         "presence": {
           "$connectionId": {
             ".validate": "newData.isBoolean()"

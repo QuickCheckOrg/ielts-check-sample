@@ -1,6 +1,6 @@
 import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { onDisconnect, onValue, push, ref, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { get, onDisconnect, onValue, push, ref, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 let currentUser = null;
 let generation = 0;
@@ -18,14 +18,24 @@ function reportError(error) {
     }));
 }
 
-export function createPartnerProfile(user, data) {
+export function createPartnerProfile(user, data, styles = []) {
     const fullName = `${data.first_name || data.firstName || ""} ${data.last_name || data.lastName || ""}`.trim();
     return {
         displayName: String(fullName || user.displayName || "Learner").slice(0, 80),
         nationality: String(data.nationality || data.country || "").slice(0, 60),
         level: String(data.cefrLevel || data.cefr_level || "").slice(0, 16),
-        photoURL: String(user.photoURL || data.photoURL || "").slice(0, 2048)
+        photoURL: String(user.photoURL || data.photoURL || "").slice(0, 2048),
+        styles: styles.slice(0, 4).map((style) => String(style).slice(0, 40))
     };
+}
+
+async function loadLearningStyles(uid) {
+    try {
+        const value = (await get(ref(db, `explore_preferences/${uid}/styles`))).val();
+        return Array.isArray(value) ? value.filter((style) => typeof style === "string") : [];
+    } catch (error) {
+        return [];
+    }
 }
 
 function stopPresence() {
@@ -71,11 +81,13 @@ onAuthStateChanged(auth, (user) => {
     lastProfile = "";
     if (!user) return;
 
-    stopProfile = onValue(ref(db, `users/${user.uid}`), (snapshot) => {
+    stopProfile = onValue(ref(db, `users/${user.uid}`), async (snapshot) => {
         if (generation !== version) return;
         const data = snapshot.val() || {};
         visible = data.partnerDirectoryHidden !== true;
-        const profile = visible ? createPartnerProfile(user, data) : null;
+        const styles = visible ? await loadLearningStyles(user.uid) : [];
+        if (generation !== version) return;
+        const profile = visible ? createPartnerProfile(user, data, styles) : null;
         const signature = JSON.stringify(profile);
         window.dispatchEvent(new CustomEvent("toefl-partner-visibility", {
             detail: { uid: user.uid, visible }
