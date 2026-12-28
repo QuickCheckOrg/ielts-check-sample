@@ -1010,7 +1010,7 @@ body.explore-page .practice-field-value { white-space: normal; height: auto; min
 }
 
 /* Find Teacher or Course row, following the approved reference. */
-body.explore-page section.card.course-row { background: #fff; border: 1px solid #e3ecf0; border-left: 1px solid #e3ecf0; box-shadow: 0 1px 3px rgba(12,34,84,.06); }
+body.explore-page section.card.course-row { border: 1px solid #d6eceb; border-left: 4px solid #1a9099; background: linear-gradient(180deg, #edf7f7 0%, #f6fbfb 100%); box-shadow: none; }
 body.explore-page section.card.course-row .partner-row-head h2 { color: #0c2254; }
 body.explore-page section.card.course-row .partner-row-head h2 .ti { color: #1a9099; }
 body.explore-page section.card.course-row .partner-row-head .helper { color: #566589; }

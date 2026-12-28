@@ -778,9 +778,9 @@ function partnerRowNode(rows) {
         const method = element("span", "partner-method");
         if (style) method.append(icon(partnerMethodIcon(style)), element("span", "", tr(style)));
         const connect = element("a", "partner-connect");
-        connect.append(icon("users"), element("span", "", tr("Connect & Practice")));
+        connect.append(icon("users"), element("span", "", tr("Connect")));
         connect.href = `message.html?to=${encodeURIComponent(item.id)}`;
-        connect.setAttribute("aria-label", `${tr("Connect & Practice")}: ${item.profile.displayName}`);
+        connect.setAttribute("aria-label", `${tr("Connect")}: ${item.profile.displayName}`);
         card.append(badge, media, score, element("h3", "", item.profile.displayName), element("p", "partner-level", levelText), method, connect);
         grid.append(card);
     });
