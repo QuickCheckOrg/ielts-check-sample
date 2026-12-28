@@ -417,3 +417,13 @@ html[data-theme="dark"] :is(.skeleton, .acct-skeleton)::after { background: line
   .qcnav-item .qcnav-ico svg, .qcnav-item .qcnav-ico i { width: 18px; height: 18px; font-size: 18px; }
   .qcnav-divider { margin: 10px 6px; }
 }
+
+/* Collapsed desktop sidebar: compact icon buttons with less space around each one. */
+@media (min-width: 1024px) {
+  body.qcnav-collapsed .qcnav-sidebar { width: 60px; padding: 12px 6px; }
+  body.qcnav-collapsed .qcnav-sidebar-top { margin: 0 0 10px; }
+  body.qcnav-collapsed .qcnav-item { min-height: 0; padding: 7px 0; margin: 1px 0; gap: 0; border-radius: 9px; }
+  body.qcnav-collapsed .qcnav-item .qcnav-ico { width: 18px; }
+  body.qcnav-collapsed .qcnav-item .qcnav-ico svg, body.qcnav-collapsed .qcnav-item .qcnav-ico i { width: 18px; height: 18px; font-size: 18px; }
+  body.qcnav-collapsed .qcnav-divider { margin: 6px 6px; }
+}
