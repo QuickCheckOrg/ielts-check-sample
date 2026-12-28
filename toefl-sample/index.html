@@ -4299,6 +4299,36 @@ body {
         }
         body .shell .page-content::before, body .shell .page-content::after { content: none !important; background: none !important; }
     </style>
+    <style id="dashboard-redesign">
+        body .dashboard-widget .widget-summary { gap: 14px; padding: 22px; border-radius: 22px; background: #fff; border: 1px solid #dbe9e7; box-shadow: 0 10px 26px rgba(15, 61, 58, .08); }
+        body .dashboard-widget .widget-header { align-items: center; gap: 16px; }
+        body .dashboard-widget .user-info { gap: 14px; }
+        body .dashboard-widget .welcome-title { font: 800 26px/1.15 "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
+        body .dashboard-widget .subtitle { color: #4d6b67; font-size: 14px; }
+        body .dashboard-widget .widget-user-test { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; order: 3; }
+        body .dashboard-widget .preview-mock-test, body .dashboard-widget .preview-practice-test, body .dashboard-widget .preview-total-activity, body .dashboard-widget .preview-study-time { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 14px 16px; border-radius: 999px; border: 0; }
+        body .dashboard-widget .preview-mock-test { background: #1f5673; color: #fff; }
+        body .dashboard-widget .preview-practice-test { background: #e6f5f3; color: #0c2c2a; }
+        body .dashboard-widget .preview-total-activity { background: #dcf7e4; color: #0c2c2a; }
+        body .dashboard-widget .preview-study-time { background: #e2ecfb; color: #0c2c2a; }
+        body .dashboard-widget .preview-mock-test > .ti, body .dashboard-widget .preview-practice-test > .ti, body .dashboard-widget .preview-total-activity > .ti, body .dashboard-widget .preview-study-time > .ti { font-size: 26px; }
+        body .dashboard-widget .preview-mock-test > .ti { color: #fff; }
+        body .dashboard-widget .preview-practice-test > .ti { color: #14807a; }
+        body .dashboard-widget .preview-total-activity > .ti { color: #1f9d4a; }
+        body .dashboard-widget .preview-study-time > .ti { color: #2d63c8; }
+        body .dashboard-widget .preview-content strong { display: block; font: 800 22px/1 "Plus Jakarta Sans", sans-serif; }
+        body .dashboard-widget .preview-content span { font-size: 12px; opacity: .85; }
+        body .dashboard-widget .preview-mock-test::after, body .dashboard-widget .preview-practice-test::after, body .dashboard-widget .preview-total-activity::after, body .dashboard-widget .preview-study-time::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translateY(-50%) rotate(45deg); opacity: .6; }
+        body .dashboard-widget .score-summary { border-radius: 18px; border: 1px solid #dbe9e7; background: #fff; padding: 18px; }
+        body .dashboard-widget .score-summary__heading h2 { font: 700 17px "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
+        body .dashboard-widget .score-summary__value { font: 800 44px/1 "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
+        body .dashboard-widget .strike-card { border-radius: 18px; border: 1px solid #dbe9e7; background: #fff; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+        body .dashboard-widget .strike-card .card-header .title { font: 700 17px "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
+        body .dashboard-widget .strike-reward { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #dcf7e4; color: #15803d; font: 600 13px "Plus Jakarta Sans", sans-serif; margin-top: auto; }
+        body .dashboard-widget .strike-reward > span { flex: 1 1 auto; }
+        body .dashboard-widget .strike-reward .ti-gift { font-size: 20px; }
+        @media (max-width: 720px) { body .dashboard-widget .widget-user-test { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
     <style id="qc-dashboard-dark">
         html[data-theme="dark"] { --text: #e3eef0; --muted: #93a9b0; --text-muted: #93a9b0; --blue-900: #e3eef0; --bg-widget: #0f1a1d; background: #0c1517; }
         html[data-theme="dark"] body,
@@ -4527,6 +4557,7 @@ body {
                                 <div class="days-grid" id="strike-days" aria-live="polite">
                                     <p class="strike-empty" data-i18n>Loading your weekly activity…</p>
                                 </div>
+                                <div class="strike-reward"><i class="ti ti-gift" aria-hidden="true"></i><span data-i18n>Keep your streak going for bigger rewards!</span><i class="ti ti-chevron-right" aria-hidden="true"></i></div>
                             </section>
                         </div>
                     </div>

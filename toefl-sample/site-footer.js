@@ -5,7 +5,7 @@
 
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = "site-footer.css?v=20261030-prefs";
+  stylesheet.href = "site-footer.css?v=20261228-footer-82";
   document.head.appendChild(stylesheet);
 
   const footer = document.createElement("footer");

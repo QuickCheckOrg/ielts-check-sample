@@ -317,3 +317,5 @@
 }
 
 html[data-theme="dark"] .qcsite-footer { background: #0f2a2c; border-top: 1px solid #22343a; }
+/* Dashboard footer is drawn at 82% so its logo, links and badges sit at a compact size. */
+.qcsite-footer--dashboard { zoom: 0.82; }
