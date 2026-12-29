@@ -3579,7 +3579,7 @@ body {
             height: 100%;
             border-radius: inherit;
             background: linear-gradient(90deg, #21b69f, #53d8c4);
-            transition: width 220ms ease;
+            transition: width 220ms cubic-bezier(0.23, 1, 0.32, 1);
         }
 
         .score-goal__marker {
@@ -4375,6 +4375,9 @@ body {
     </style>
     <style id="switch-cta-right">
         body .month-panel .planner-toefl-action .exam-switch { margin-left: auto !important; }
+    </style>
+    <style id="home-motion-polish">
+        @media (prefers-reduced-motion: reduce) { .planner-toefl-action *, .dashboard-widget *, .month-panel * { transition-duration: 1ms !important; } }
     </style>
     <style id="ielts-switch-right">
         body .month-panel .planner-toefl-action.is-ielts { width: 100% !important; }
