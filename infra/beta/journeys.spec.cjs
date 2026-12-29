@@ -680,7 +680,7 @@ test("navigation follows the account role across home, marketplace and Explore",
     await signIn(page);
     await page.goto("/toefl-sample/social.html");
     await expect.poll(topLinks).toEqual([
-        ["Home", "tutor-check.html?studio=1", null], ["Marketplace", "tutor-check.html", null],
+        ["Home", "tutor-check.html?studio=1", null], ["Academy", "tutor-check.html", null],
         ["Explore", "social.html#community", "page"]
     ]);
     await expect(page.locator(".qcnav-brand")).toHaveAttribute("href", "tutor-check.html?studio=1");
@@ -706,7 +706,7 @@ test("navigation follows the account role across home, marketplace and Explore",
     });
     await page.goto("/toefl-sample/social.html");
     await expect.poll(topLinks).toEqual([
-        ["Home", "index.html", null], ["Marketplace", "tutor-check.html", null],
+        ["Home", "index.html", null], ["Academy", "tutor-check.html", null],
         ["Explore", "social.html#community", "page"]
     ]);
     await expect(page.locator("#qcnavTeacherSidebar")).toHaveCount(0);
@@ -715,7 +715,7 @@ test("navigation follows the account role across home, marketplace and Explore",
     if (mobile) await expect(page.locator(".qcnav-dock:not(.qcnav-dock-teacher)")).toBeVisible();
     await page.goto("/toefl-sample/tutor-check.html");
     await expect.poll(topLinks).toEqual([
-        ["Home", "index.html", null], ["Marketplace", "tutor-check.html", "page"],
+        ["Home", "index.html", null], ["Academy", "tutor-check.html", "page"],
         ["Explore", "social.html#community", null]
     ]);
     await page.locator("#classesTab").click();
@@ -725,7 +725,7 @@ test("navigation follows the account role across home, marketplace and Explore",
     await expect(page.locator("#catalog")).toBeHidden();
     await expect(page.locator(".qcnav-sidebar")).toBeHidden();
     await expect.poll(topLinks).toEqual([
-        ["Home", "index.html", null], ["Marketplace", "tutor-check.html", "page"],
+        ["Home", "index.html", null], ["Academy", "tutor-check.html", "page"],
         ["Explore", "social.html#community", null]
     ]);
     await page.goBack();
@@ -773,11 +773,11 @@ test("page transitions keep the shell stable and marketplace views restore focus
     await page.keyboard.press("Enter");
     await expect(page.locator("#coursePage")).toBeVisible();
     await expect(page.locator(".qcnav-sidebar")).toBeHidden();
-    await expect(page).toHaveTitle("Beta listening course | Marketplace | Quick Check");
+    await expect(page).toHaveTitle("Beta listening course | Academy | Quick Check");
     await expect(page.locator("#coursePage .detail-title")).toBeFocused();
     await page.goBack();
     await expect(page.locator("#browseLayout")).toBeVisible();
-    await expect(page).toHaveTitle("Marketplace | Quick Check");
+    await expect(page).toHaveTitle("Academy | Quick Check");
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(300);
 });
 

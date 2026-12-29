@@ -9,7 +9,7 @@ export const TUTOR_TYPES = { live: "Live Classes", self: "Self-Paced", package: 
 export function courseFaq(input, { draft = false } = {}) {
     if (input.faqCustomized !== true) return [
         { question: "How do I join this course?", answer: "Choose Book a Class to send an enrollment request. The teacher will follow up about the schedule." },
-        { question: "Do I pay on this page?", answer: "No. This marketplace does not process payments. Confirm payment and class arrangements directly with the teacher." },
+        { question: "Do I pay on this page?", answer: "No. The Academy does not process payments. Confirm payment and class arrangements directly with the teacher." },
         { question: "Where can I see the schedule?", answer: input.schedule || "The teacher has not added schedule details yet." }
     ];
     const source = input.faq ?? {};

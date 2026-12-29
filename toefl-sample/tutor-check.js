@@ -1,7 +1,7 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq } from "./js/tutor-model.js?v=20261229-market";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq } from "./js/tutor-model.js?v=20261229-academy";
 import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261109-course-faq";
 
 const $ = id => document.getElementById(id);
@@ -588,7 +588,8 @@ function syncMarketplaceNavigation() {
         homeLink.href = teacher ? "tutor-check.html?studio=1" : "index.html";
         currentLink(homeLink, studio);
     }
-    currentLink($("browseTab"), !studio && !classesShown);
+    currentLink($("browseTab"), !studio);
+    $("classesTab").hidden = teacher;
     currentLink($("classesTab"), classesShown);
     const teacherLinks = $("qcnavMarketplaceTeacherSidebar");
     if (teacherLinks) {
@@ -1013,7 +1014,7 @@ function userHasFocus() {
     return Boolean(active && active !== document.body);
 }
 function revealView(view, heading, title, moveFocus) {
-    document.title = `${title ? `${title} | ` : ""}Marketplace | Quick Check`;
+    document.title = `${title ? `${title} | ` : ""}Academy | Quick Check`;
     if (!reduceMotion.matches) {
         view.classList.remove("view-enter");
         void view.offsetWidth;
@@ -1046,7 +1047,7 @@ function showCourse(id, scroll = true) {
     renderDetail();
     if (scroll) $("coursePage").scrollIntoView({ block: "start" });
     if (changing) revealView($("coursePage"), $("coursePage").querySelector(".detail-title") || $("backToCatalog"), courses[id]?.title, moveFocus);
-    else document.title = `${courses[id]?.title ? `${courses[id].title} | ` : ""}Marketplace | Quick Check`;
+    else document.title = `${courses[id]?.title ? `${courses[id].title} | ` : ""}Academy | Quick Check`;
     const course = courses[id];
     if (course) {
         detailProfileStop = watchTeachingProfile(course.teacherId, profile => {
@@ -1076,7 +1077,7 @@ function showCatalog(scroll = true) {
     syncMarketplaceNavigation();
     if (scroll) $("browseLayout").scrollIntoView({ block: "start" });
     if (wasHidden) revealView($("browseLayout"), $("marketplaceHeading"), "", moveFocus);
-    else document.title = "Marketplace | Quick Check";
+    else document.title = "Academy | Quick Check";
 }
 function setStudioView(show, updateHistory = true, scroll = true) {
     if (!$("courseEditor").hidden) return requestEditorExit(() => setStudioView(show, updateHistory, scroll));
@@ -1133,7 +1134,7 @@ function showClasses(updateHistory = true, scroll = true) {
     renderClasses();
     if (scroll) $("browseLayout").scrollIntoView({ block: "start" });
     if (wasHidden) revealView($("myClasses"), $("myClassesTitle"), "My classes", moveFocus);
-    else document.title = "My classes | Marketplace | Quick Check";
+    else document.title = "My classes | Academy | Quick Check";
 }
 function renderDetail(target = $("courseDetail"), editorCourse = null) {
     if (!editorCourse && !$("courseEditor").hidden) return;
@@ -2512,10 +2513,14 @@ $("resetFilters").addEventListener("click", resetFilters);
 $("cartButton").addEventListener("click", () => { if (requireLogin()) { $("cartError").hidden = true; $("cartStatus").textContent = ""; renderCart(); openDialog("cartDialog"); } });
 // Delegated, because the navbar redraws these links when the account role changes.
 document.querySelector(".qcnav-links").addEventListener("click", event => {
-    const tab = event.target.closest("#browseTab,#classesTab");
-    if (!tab || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    if (!event.target.closest("#browseTab") || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
     event.preventDefault();
-    if (tab.id === "browseTab") return openCatalog();
+    openCatalog();
+});
+$("classesTab").addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    $("qcnavAccountBtn").click(); // closes the menu this link sits in
     if (classesView && !$("browseLayout").hidden) return;
     showClasses(true, false);
     window.scrollTo(0, 0);
@@ -2614,7 +2619,7 @@ const authStop = onAuthStateChanged(auth, user => {
         requests: guarded(data => { requests = data; requestsReady = true; if (!$("coursePage").hidden) renderDetail(); }),
         inbox: guarded(data => { inbox = data; if (!$("coursePage").hidden) renderDetail(); }),
         drafts: guarded(data => { drafts = data; })
-    }, err => { if (current === version) error(`Your marketplace account could not sync. Refresh to retry. ${err.message}`); });
+    }, err => { if (current === version) error(`Your Academy account could not sync. Refresh to retry. ${err.message}`); });
 });
 window.addEventListener("pagehide", () => {
     editorProfileStop();

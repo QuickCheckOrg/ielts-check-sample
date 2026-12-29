@@ -39,28 +39,15 @@
   const homeIcon = `<svg class="lucide qcnav-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="qcnav-home-body" d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="qcnav-home-line" d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path class="qcnav-home-door" d="M12 14v3.5" stroke="#12465a" stroke-width="3"/></svg>`;
   const link = (href, icon, label, active, extra = "") => `<a class="qcnav-link${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}>${icon === "house" ? homeIcon : `<i data-lucide="${icon}"></i>`}<span data-i18n>${label}</span></a>`;
   const homeHref = (role) => role === "teacher" ? "tutor-check.html?studio=1" : "index.html";
-  // The marketplace has its own two-row header: search on top, these tabs below.
-  const marketplaceLinks = (role) => role === "teacher"
-    ? link(homeHref(role), "house", "Home", marketplaceStudioPage, ' id="qcnavHomeLink"')
-      + link("social.html#community", "compass", "Explore", false)
-      + link("tutor-check.html?studio=1#ownCourses", "book-open", "My Courses", false)
-      + link("tutor-check.html", "store", "Marketplace", !marketplaceStudioPage, ' id="browseTab"')
-      + link("tutor-check.html?studio=1#teacherInbox", "users-round", "Students", false)
-      + messagesLink
-    : link(homeHref(role), "house", "Home", false, ' id="qcnavHomeLink"')
-      + link("social.html#community", "compass", "Explore", false)
-      + link("section 1.html", "book-open-check", "Practice", false)
-      + link("tutor-check.html", "store", "Marketplace", true, ' id="browseTab"')
-      + `<a class="qcnav-link" href="tutor-check.html?classes=1" id="classesTab"><i data-lucide="graduation-cap"></i><span data-i18n>My Classes</span><span id="classesCount" class="market-tab-count" hidden></span></a>`
-      + messagesLink;
-  const messagesLink = `<a class="qcnav-link" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`;
-  const topLinks = (role) => marketplacePage ? marketplaceLinks(role) : role === "teacher"
-    ? link(homeHref(role), "house", "Home", marketplaceStudioPage, ' id="qcnavHomeLink"')
-      + link("social.html#community", "globe", "Explore", pageKey === "social")
-      + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !marketplaceStudioPage)
-    : link(homeHref(role), "house", "Home", pageKey === "dashboard", ' id="qcnavHomeLink"')
-      + link("social.html#community", "globe", "Explore", pageKey === "social")
-      + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage);
+  // Same three links on every page; the marketplace script needs the id to switch views without reloading.
+  const topLinks = (role) => link(homeHref(role), "house", "Home", role === "teacher" ? marketplaceStudioPage : pageKey === "dashboard", ' id="qcnavHomeLink"')
+    + link("social.html#community", "globe", "Explore", pageKey === "social")
+    + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !(role === "teacher" && marketplaceStudioPage), marketplacePage ? ' id="browseTab"' : "");
+  // The marketplace has no student sidebar, so these two live in its account menu.
+  const marketplaceAccountLinks = marketplacePage
+    ? `<a class="qcnav-account-item" href="tutor-check.html?classes=1" id="classesTab"><i data-lucide="book-open"></i><span data-i18n>My Classes</span><span id="classesCount" class="market-tab-count" hidden></span></a>
+        <a class="qcnav-account-item" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`
+    : "";
   const marketplaceCart = marketplacePage
     ? `<button id="cartButton" class="qcnav-icon-btn mkt-cart" type="button" aria-label="Cart"><i data-lucide="shopping-cart"></i><span id="cartCount" class="qcnav-badge" hidden>0</span></button>`
     : "";
@@ -78,7 +65,7 @@
          ${sideItem("tutor-check.html?studio=1#ownCourses", "book-open", "My Courses", false)}
          ${sideItem("tutor-check.html?studio=1&create=1", "circle-plus", "Create Course", false)}
          ${sideItem("tutor-check.html?studio=1#teacherInbox", "users-round", "Students", false)}
-         ${sideItem("tutor-check.html", "shopping-bag", "Marketplace", false)}
+         ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
          <div class="qcnav-divider"></div>
          <div class="qcnav-label" data-i18n>Community</div>
          ${sideItem("message.html", "message-circle", "Messages", pageKey === "message")}
@@ -88,7 +75,7 @@
          ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}
        </nav>`;
   const studentSidebar = `${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
-       ${sideItem("tutor-check.html", "shopping-bag", "Marketplace", false)}
+       ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
        <div class="qcnav-divider"></div>
        <a class="qcnav-item${cls("today")}" href="study-plan.html"${cur("today")}><span class="qcnav-ico">${calendarIcon}</span><span class="qcnav-text" data-qcnav-today>${todayLabel}</span></a>
        <div class="qcnav-divider"></div>
@@ -115,7 +102,7 @@
          <div class="qcnav-label" data-i18n>Study</div>
          <a class="qcnav-item" href="MyProgress.html"><span class="qcnav-ico"><i data-lucide="chart-line"></i></span><span class="qcnav-text" data-i18n>Progress</span></a>
          <a class="qcnav-item" href="study-plan.html"><span class="qcnav-ico"><i data-lucide="calendar-days"></i></span><span class="qcnav-text" data-i18n>Calendar</span></a>
-         <a class="qcnav-item active" href="tutor-check.html" aria-current="page"><span class="qcnav-ico"><i data-lucide="shopping-bag"></i></span><span class="qcnav-text" data-i18n>Marketplace</span></a>
+         <a class="qcnav-item active" href="tutor-check.html" aria-current="page"><span class="qcnav-ico"><i data-lucide="shopping-bag"></i></span><span class="qcnav-text" data-i18n>Academy</span></a>
          <a class="qcnav-item" href="material-preview.html"><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text" data-i18n>Study Materials</span></a>
          <div class="qcnav-divider"></div>
          <div class="qcnav-label" data-i18n>Community</div>
@@ -150,7 +137,7 @@
     social: { label: "Social", items: [
       { label: "Messages", icon: "message-circle", href: "message.html" },
       { label: "Explore", icon: "globe", href: "social.html#community" },
-      { label: "Marketplace", icon: "shopping-bag", href: "tutor-check.html" }
+      { label: "Academy", icon: "shopping-bag", href: "tutor-check.html" }
     ] }
   };
   const R = 120;
@@ -227,6 +214,7 @@
         </div>
         <div class="qcnav-account-sep" role="presentation"></div>
         <a class="qcnav-account-item" href="profile.html" data-account-signed-in hidden><i data-lucide="user-round"></i><span data-i18n>Profile</span></a>
+        ${marketplaceAccountLinks}
         <a class="qcnav-account-item" href="mailto:support@quickcheck.id"><i data-lucide="headset"></i><span data-i18n>Support</span></a>
         <div class="qcnav-account-sep" role="presentation"></div>
         <button class="qcnav-account-item" type="button" data-account-logout data-account-signed-in hidden><i data-lucide="log-out"></i><span data-i18n>Log out</span></button>

@@ -185,7 +185,7 @@ export function createTeacherProfile(onChange) {
         document.querySelector(".profile-page").classList.toggle("teacher-profile", isTeacher);
         document.body.classList.toggle("teacher-profile-view", isTeacher);
         $("profileBack").href = isTeacher ? "tutor-check.html" : "social.html";
-        $("profileBack").textContent = tr(isTeacher ? "← Marketplace" : "← Explore");
+        $("profileBack").textContent = tr(isTeacher ? "← Academy" : "← Explore");
         if (!isTeacher) {
             if (bioCard.parentElement !== bioParent) bioParent.prepend(bioCard);
             $("communityProfileLayout").hidden = false;

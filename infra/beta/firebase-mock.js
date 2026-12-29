@@ -26,7 +26,7 @@ export const httpsCallable = (_, name) => async input => {
         const course = data.tutor_courses?.[courseId], requestId = `${courseId}_${current?.uid}`;
         if (!course?.published || course.archived) throw new Error("This course is no longer open for enrollment.");
         if (course.teacherId === current?.uid) throw new Error("You cannot enroll in your own course.");
-        if (data.tutor_requests?.[requestId]) throw new Error("You already requested this course. Check My classes in the Marketplace.");
+        if (data.tutor_requests?.[requestId]) throw new Error("You already requested this course. Check My classes in the Academy.");
         const now = Date.now();
         const agreement = enrollmentAgreement(course, input.agreement, now);
         if (localStorage.getItem("beta-deny-write") === "true" || localStorage.getItem("beta-deny-write-path") === `tutor_requests/${requestId}`) {
