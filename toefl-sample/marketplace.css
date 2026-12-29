@@ -224,3 +224,68 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
     .course-card,.tutor-page .mkt-btn { transition:none; }
     .course-card:hover { transform:none; }
 }
+
+/* ---------- compact desktop sizes ---------- */
+@media (min-width:1024px) {
+    body.tutor-page { --qcnav-top-height:96px; }
+    .tutor-page .qcnav-topbar { grid-template-rows:54px 42px; column-gap:14px; }
+    .tutor-page .qcnav-brand img { height:50px; }
+    .mkt-categories-btn,.mkt-search { height:34px; min-height:34px; }
+    .tutor-page .mkt-categories-btn { gap:8px; padding:0 12px; font-size:13px; }
+    .tutor-page .mkt-search :is(select,input) { font-size:13px; }
+    .tutor-page .mkt-search button { width:38px; }
+    .mkt-search { max-width:560px; }
+    .tutor-page .qcnav-actions .lucide { width:18px; height:18px; }
+    .tutor-page .qcnav-avatar { width:30px; height:30px; }
+    .tutor-page .qcnav-links { align-self:start; }
+    .tutor-page .qcnav-links > .qcnav-link:not(#_) { min-height:28px; gap:7px; padding:0 14px; font-size:13px; }
+    .tutor-page .qcnav-links .lucide { width:16px; height:16px; }
+    .tutor-page .qcnav-links > .qcnav-link.active:not(#_)::after { top:calc(50% - 10px); left:26px; width:6px; height:6px; }
+
+    body.marketplace-browsing .marketplace { padding-top:16px; }
+    .browse-layout { grid-template-columns:210px minmax(0,1fr); gap:14px 20px; }
+
+    .mkt-hero { grid-template-columns:minmax(0,74fr) minmax(0,26fr); border-radius:12px; }
+    .mkt-hero__art { width:26%; }
+    .mkt-hero__copy { padding:16px 26px; }
+    .mkt-hero__eyebrow { margin-bottom:4px; font-size:12px; }
+    .mkt-hero h2 { margin-bottom:4px; font-size:clamp(21px,1.9vw,28px); }
+    .mkt-hero__lead { max-width:none; margin-bottom:12px; font-size:13px; }
+    .mkt-hero__actions { gap:10px; }
+    .mkt-hero__actions .ti { font-size:16px; }
+    .tutor-page .mkt-hero .mkt-btn { min-height:34px; padding:0 16px; font-size:13px; }
+    .mkt-hero__note { margin-top:10px; font-size:12px; }
+
+    .mkt-chips__row { grid-template-columns:repeat(8,auto); gap:8px; }
+    .tutor-page .mkt-chips__row button { flex-direction:row; gap:6px; min-height:34px; padding:0 6px; font-size:12px; white-space:nowrap; }
+    .mkt-chips__emoji { font-size:14px; }
+
+    .filter-panel { padding:0 13px 6px; }
+    .filter-heading { min-height:42px; }
+    .filter-heading h2 { font-size:15px; }
+    .tutor-page .filter-heading button { min-height:30px; font-size:13px; }
+    .filter-panel fieldset { padding:9px 0; }
+    .filter-panel legend { margin-bottom:3px; font-size:13px; }
+    .filter-panel label { min-height:26px; gap:8px; font-size:13px; }
+    .filter-total { font-size:12px; }
+    .tutor-page .filter-panel :is([type="checkbox"],[type="radio"]) { width:14px; height:14px; }
+    .tutor-page .teacher-filter select { min-height:32px; font-size:13px; }
+    .tutor-page .price-inputs input { height:30px; font-size:12px; }
+
+    .mkt-section__head { min-height:32px; margin-bottom:8px; }
+    .mkt-section__head h2 { font-size:17px; }
+    .mkt-tools #resultCount { font-size:12px; }
+    .sort-control { height:32px; font-size:13px; }
+    .tutor-page .sort-control select { font-size:13px; }
+    .tutor-page .mkt-see-all { min-height:32px; font-size:13px; }
+    .course-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .course-artwork { aspect-ratio:2.2; }
+    .course-badge { top:8px; left:8px; padding:2px 8px; }
+    .course-content { gap:3px; padding:9px 11px 11px; }
+    .course-card h3 { font-size:14px; }
+    .course-byline,.course-meta,.course-rating { font-size:12px; }
+    .course-card .course-price { font-size:14px; }
+    .course-card .course-price del { font-size:12px; }
+    .tutor-page .course-view { min-height:32px; font-size:13px; }
+    .skeleton { min-height:270px; }
+}
