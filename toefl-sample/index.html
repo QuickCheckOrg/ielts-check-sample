@@ -4364,6 +4364,15 @@ body {
         .partner-card .partner-explore { height: 48px; border-radius: 999px; background: linear-gradient(90deg, #0f8f8a, #0c3d6b); font: 700 15px "Plus Jakarta Sans", sans-serif; }
         .partner-card .partner-explore:hover { background: linear-gradient(90deg, #0c7f7a, #0a3459); }
     </style>
+    <style id="dashboard-reference-match">
+        body .dashboard-widget .score-summary { background: #fff; border: 1px solid #d6eceb; border-radius: 18px; box-shadow: 0 6px 18px rgba(15, 122, 116, .06); }
+        body .dashboard-widget .score-goal { display: flex; align-items: center; gap: 10px; }
+        body .dashboard-widget .score-goal > span:first-child::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; background: #0f7a74; vertical-align: -2px; }
+        body .dashboard-widget .score-goal__track { flex: 1; }
+        body .dashboard-widget .strike-card { background: #fff; border: 1px solid #d6eceb; border-radius: 18px; box-shadow: 0 6px 18px rgba(15, 122, 116, .06); }
+        body .dashboard-widget .strike-card .day-card, body .dashboard-widget .strike-card [class*="day"] { background: #fff !important; border: 1px solid #e3efee !important; border-radius: 14px !important; }
+        body .dashboard-widget .strike-card [class*="day"] button, body .dashboard-widget .strike-card [class*="day"] .none { background: transparent !important; color: #8a9aa8 !important; box-shadow: none !important; }
+    </style>
     <style id="calendar-header-tight">
         body .month-panel .calendar-head { min-height: 0 !important; height: auto !important; padding-top: 8px !important; padding-bottom: 8px !important; align-items: flex-start !important; }
         body .month-panel .calendar-layout-shell > .calendar-head > div:first-child { gap: 0 !important; }
