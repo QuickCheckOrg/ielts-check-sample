@@ -4382,9 +4382,17 @@ body {
         body .month-panel .planner-toefl-action .exam-switch { margin: 0 !important; flex: 0 0 auto !important; width: auto !important; }
         @media (min-width: 901px) {
             body .month-panel .planner-toefl-action { position: absolute !important; top: 37px; right: 37px; left: auto; margin: 0 !important; z-index: 2; }
-            body .month-panel .planner-toefl-action.is-ielts { top: 46px; right: 193px; }
         }
         @media (max-width: 900px) { body .month-panel .planner-toefl-action { flex-wrap: wrap; } }
+        /* One header for both exams: IELTS swaps the text and colours, never the layout. */
+        body .month-panel:not(.is-ielts) .exam-ielts-only, body .month-panel.is-ielts .exam-toefl-only { display: none !important; }
+        body .month-panel .planner-toefl-action .toefl-101-trigger { display: inline-flex; align-items: center; justify-content: center; min-width: 128px; box-sizing: border-box; text-decoration: none; }
+        body .month-panel.is-ielts .calendar-head-title h2 { color: #a31a2d; }
+        body .month-panel.is-ielts .calendar-legend__mock { background: #a31a2d; }
+        body .month-panel.is-ielts .calendar-legend__recommended { background: #f6c9d1; }
+        body .month-panel.is-ielts .planner-toefl-action .toefl-101-trigger { border-color: #a31a2d; color: #a31a2d; }
+        body .month-panel.is-ielts .planner-toefl-action .toefl-101-trigger:hover { background: #fdf1f3; box-shadow: 0 5px 12px rgba(163, 26, 45, .14); }
+        html[data-theme="dark"] body .month-panel.is-ielts .calendar-head-title h2 { color: #f08a9b; }
     </style>
     <style id="home-motion-polish">
         @media (prefers-reduced-motion: reduce) { .planner-toefl-action *, .dashboard-widget *, .month-panel * { transition-duration: 1ms !important; } }
@@ -4736,12 +4744,15 @@ body {
                     <div class="calendar-head" aria-label="Calendar navigation" data-i18n-attr="aria-label">
                         <div>
                             <div class="calendar-head-title">
-                                <h2 id="monthPlannerHeading">This month</h2>
-                                <p data-i18n>Mock test every 4th day · Practice on the following 3 days</p>
+                                <h2 class="exam-toefl-only" id="monthPlannerHeading">This month</h2>
+                                <p class="exam-toefl-only" data-i18n>Mock test every 4th day · Practice on the following 3 days</p>
+                                <h2 class="exam-ielts-only" id="ieltsPlannerHeading">This month</h2>
+                                <p class="exam-ielts-only" data-i18n>Mock test every 5th day · Practice on the following 4 days</p>
                             </div>
                             <div class="calendar-legend" aria-label="Study plan legend" data-i18n-attr="aria-label">
                                 <span><i class="calendar-legend__mock" aria-hidden="true"></i><span data-i18n>Mock test</span></span>
-                                <span><i class="calendar-legend__recommended" aria-hidden="true"></i><span data-i18n>Recommended study plan</span></span>
+                                <span class="exam-toefl-only"><i class="calendar-legend__recommended" aria-hidden="true"></i><span data-i18n>Recommended study plan</span></span>
+                                <span class="exam-ielts-only"><i class="calendar-legend__recommended" aria-hidden="true"></i><span data-i18n>Practice test</span></span>
                             </div>
                             <div class="planner-toefl-action">
                                 <div class="calendar-heading-label">
@@ -4754,7 +4765,8 @@ body {
                                 <a id="examIelts" href="../ielts/calendar.html" style="padding:6px 14px;border-radius:999px;color:#3f6f68;font-size:13px;font-weight:600;text-decoration:none;">IELTS</a>
                                 </span>
                                 </nav>
-                                <button class="toefl-101-trigger" type="button" data-open-toefl101 aria-haspopup="dialog" aria-controls="toefl101Modal" aria-expanded="false"><i icon-lucide="info" aria-hidden="true"></i><span data-i18n>What is TOEFL 101?</span></button>
+                                <button class="toefl-101-trigger exam-toefl-only" type="button" data-open-toefl101 aria-haspopup="dialog" aria-controls="toefl101Modal" aria-expanded="false"><i icon-lucide="info" aria-hidden="true"></i><span data-i18n>What is TOEFL 101?</span></button>
+                                <a class="toefl-101-trigger exam-ielts-only" href="../ielts/index.html"><span data-i18n>What is IELTS?</span></a>
                             </div>
                         </div>
                     </div>
@@ -4787,18 +4799,13 @@ body {
                         if (!shell || !frame || !toeflLink || !ieltsLink) return;
                         function showExam(exam) {
                             var ielts = exam === 'ielts';
-                            shell.querySelectorAll('.calendar-main-layout, .calendar-head-title > :not(.exam-switch), .calendar-legend, .planner-toefl-action .toefl-101-trigger, .planner-toefl-action .calendar-heading-label').forEach(function (el) {
-                                el.style.display = ielts ? 'none' : '';
-                            });
+                            var main = shell.querySelector('.calendar-main-layout');
+                            if (main) main.style.display = ielts ? 'none' : '';
                             frame.style.display = ielts ? 'block' : 'none';
-                            var actionRow = shell.querySelector('.planner-toefl-action');
-                            if (actionRow) actionRow.classList.toggle('is-ielts', ielts);
-                            var head = shell.querySelector('.calendar-head');
-                            if (head) {
-                                head.style.minHeight = ielts ? '0' : '';
-                                head.style.paddingBottom = ielts ? '0' : '';
-                                head.style.borderBottom = ielts ? '0' : '';
-                            }
+                            var panel = shell.closest('.month-panel');
+                            panel.classList.toggle('is-ielts', ielts);
+                            panel.setAttribute('aria-labelledby', ielts ? 'ieltsPlannerHeading' : 'monthPlannerHeading');
+                            document.querySelectorAll('[data-guide-exam]').forEach(function (el) { el.hidden = (el.dataset.guideExam === 'ielts') !== ielts; });
                             toeflLink.style.background = ielts ? 'transparent' : '#3f8f84';
                             toeflLink.style.color = ielts ? '#3f6f68' : '#fff';
                             ieltsLink.style.background = ielts ? '#b1203f' : 'transparent';
@@ -4807,6 +4814,19 @@ body {
                             pill.style.borderColor = ielts ? '#f0c4cd' : '#cfe3de';
                             pill.style.background = ielts ? '#fdf2f4' : '#f4faf8';
                         }
+                        // The IELTS month is chosen inside the frame, so copy its title into the shared header.
+                        function watchMonth() {
+                            try {
+                                var source = frame.contentDocument && frame.contentDocument.getElementById('monthTitle');
+                                var heading = document.getElementById('ieltsPlannerHeading');
+                                if (!source || !heading) return;
+                                var copy = function () { heading.textContent = source.textContent; };
+                                copy();
+                                new MutationObserver(copy).observe(source, { childList: true, characterData: true, subtree: true });
+                            } catch (e) { /* keep the default heading */ }
+                        }
+                        frame.addEventListener('load', watchMonth);
+                        if (frame.contentDocument && frame.contentDocument.readyState === 'complete') watchMonth();
                         ieltsLink.addEventListener('click', function (e) { e.preventDefault(); showExam('ielts'); });
                         toeflLink.addEventListener('click', function (e) { e.preventDefault(); showExam('toefl'); });
                     })();
@@ -4900,7 +4920,7 @@ body {
             <h2 id="calendarGuideTitle" data-i18n>How your calendar works</h2>
             <button class="calendar-guide-close" id="closeCalendarGuide" type="button" aria-label="Close calendar guide" data-i18n-attr="aria-label"><i data-lucide="x" aria-hidden="true"></i></button>
         </header>
-        <div class="calendar-guide-body" role="region" aria-label="Calendar guide details" tabindex="0" data-i18n-attr="aria-label">
+        <div class="calendar-guide-body" data-guide-exam="toefl" role="region" aria-label="Calendar guide details" tabindex="0" data-i18n-attr="aria-label">
         <p class="calendar-guide-intro" data-i18n>Days 1 to 4 show your starting activities. Complete a full mock test to reveal the next three practice days.</p>
         <section class="calendar-guide-section calendar-guide-symbols">
             <h3 data-i18n>Calendar symbols</h3>
@@ -4924,6 +4944,10 @@ body {
             </ol>
             <p class="calendar-guide-note" data-i18n>Hidden icons do not block access to tests. You can still select a date to open its study plan.</p>
         </details>
+        </div>
+        <div class="calendar-guide-body" data-guide-exam="ielts" role="region" aria-label="Calendar guide details" tabindex="0" data-i18n-attr="aria-label" hidden>
+            <p class="calendar-guide-intro" data-i18n>Every 5-day cycle opens with a mock test on day 1, then four practice days: Listening, Reading, Writing and Speaking.</p>
+            <p class="calendar-guide-note" data-i18n>Days with a lock are not open yet.</p>
         </div>
     </aside>
 
