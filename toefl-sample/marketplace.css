@@ -131,7 +131,7 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 .active-filters[hidden] { display:none; }
 .tutor-page .active-filters button { min-height:32px; padding:0 12px; border:1px solid var(--mp-teal); border-radius:999px; background:var(--mp-soft); color:var(--mp-teal); font-size:13px; font-weight:600; }
 .mkt-section[hidden] { display:none; }
-.mkt-section + .mkt-section { margin-top:28px; }
+.mkt-section:not([hidden]) + .mkt-section { margin-top:28px; }
 .mkt-section__head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-height:40px; margin-bottom:12px; }
 .mkt-section__head h2 { margin:0 auto 0 0; font-size:clamp(18px,1.4vw,21px); font-weight:700; letter-spacing:-.01em; }
 .mkt-tools { display:flex; align-items:center; gap:14px; order:2; }
