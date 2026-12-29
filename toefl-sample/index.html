@@ -6685,8 +6685,9 @@ body {
                     if (userNavName) userNavName.textContent = nameToDisplay;
 
                     // Set user profile picture or avatar initials
-                    if (user.photoURL && userProfileImage) {
-                        userProfileImage.src = user.photoURL;
+                    const profilePhoto = user.photoURL || (data && typeof data.photoURL === "string" ? data.photoURL : "");
+                    if (profilePhoto && userProfileImage) {
+                        userProfileImage.src = profilePhoto;
                     }
                     if (userNavAvatar) {
                         userNavAvatar.textContent = nameToDisplay.charAt(0).toUpperCase();
