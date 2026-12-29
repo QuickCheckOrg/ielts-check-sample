@@ -4,7 +4,7 @@
 .wc {
   --u: calc(100cqw / 1067);
   --navy: #10264f; --teal: #1f6f7c; --soft: #46607c; --panel: #fff; --panel-edge: #e3eef4; --inset: #f2f9fc; --track: #dbe6f1;
-  display: grid; grid-template-columns: 538fr 514fr; grid-template-rows: auto auto 1fr; gap: calc(14 * var(--u)) calc(15 * var(--u));
+  display: grid; grid-template-columns: 538fr 514fr; grid-template-rows: auto auto 1fr; gap: var(--card-gap, 16px);
   min-width: 0; color: var(--navy); font-family: "Plus Jakarta Sans", sans-serif;
 }
 .wc h2, .wc p { margin: 0; }
@@ -31,7 +31,7 @@
 .wc-month__btn:focus-visible, .wc-score__details:focus-visible { outline: 3px solid rgba(31, 111, 124, .4); outline-offset: 2px; }
 
 /* Four totals */
-.wc-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 265fr 250fr 247fr 248fr; gap: calc(15 * var(--u)); padding: 0 calc(5 * var(--u)) calc(16 * var(--u)); }
+.wc-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 265fr 250fr 247fr 248fr; gap: var(--card-gap, 16px); }
 .wc-stat { display: flex; align-items: center; gap: calc(15 * var(--u)); min-width: 0; height: calc(76 * var(--u)); padding: 0 calc(18 * var(--u)) 0 calc(22 * var(--u)); border-radius: 999px; box-shadow: 0 calc(5 * var(--u)) calc(14 * var(--u)) rgba(16, 60, 90, .1); }
 .wc-stat--mock { padding-left: calc(27 * var(--u)); background: linear-gradient(100deg, #1c5878, #2f8c98); color: #fff; }
 .wc-stat--practice { background: linear-gradient(100deg, #dbf3f7, #c3e9ee); }
@@ -94,7 +94,7 @@
   .wc-hero__copy b { font-size: calc(17 * var(--u)); }
   .wc .wc-month { top: auto; bottom: calc(18 * var(--u)); right: calc(18 * var(--u)); }
   .wc-hero__skyline { opacity: .55; }
-  .wc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 0; }
+  .wc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wc-stat, .wc-stat--mock { gap: calc(9 * var(--u)); padding: 0 calc(10 * var(--u)) 0 calc(14 * var(--u)); }
   .wc-stat__icon { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
   .wc-stat__copy span { font-size: calc(13.500 * var(--u)); }

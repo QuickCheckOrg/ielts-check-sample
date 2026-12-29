@@ -4203,7 +4203,7 @@ body {
     <link rel="stylesheet" href="site-navbar.css?v=20261228-collapsed-compact">
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="card-calendar.css"/>
-    <link rel="stylesheet" href="welcome-card.css?v=20261229-hero"/>
+    <link rel="stylesheet" href="welcome-card.css?v=20261229-gaps"/>
     <link rel="stylesheet" href="partner-card.css?v=20261229-chat"/>
     <link rel="stylesheet" href="card-strike.css?v=20261229-hero"/>
     <script src="card-calendar.js" defer></script>
@@ -4241,13 +4241,14 @@ body {
     <style id="home-motion-polish">
         @media (prefers-reduced-motion: reduce) { .planner-toefl-action *, .dashboard-widget *, .month-panel * { transition-duration: 1ms !important; } }
     </style>
-    <style id="main-gap-tighten">
-        body main { margin-top: 8px !important; }
-    </style>
-    <style id="dashboard-gap-tighten">
-        body .shell .page-content > .dashboard-summary + * { margin-top: 0 !important; }
-        body .dashboard-summary { margin-bottom: 0 !important; }
-        body .month-panel { margin-top: 12px !important; }
+    <style id="card-gaps">
+        /* Every home card sits the same distance from its neighbours. */
+        body { --card-gap: 16px; }
+        body .dashboard-summary { gap: var(--card-gap) !important; margin-bottom: 0 !important; }
+        @media (min-width: 1101px) { body .dashboard-summary { grid-template-rows: auto !important; } } /* one row: an empty second row would add a gap */
+        body .hero { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+        body main { margin-top: var(--card-gap) !important; }
+        body .month-panel { margin-top: 0 !important; }
     </style>
     <style id="footer-edge-gap">
         body #qcsite-footer-mount { margin-left: calc(-1 * clamp(20px, 3vw, 40px) - 40px); margin-right: calc(-1 * clamp(20px, 3vw, 40px) - 40px); padding: 0 40px; background: #123537; }
