@@ -4380,7 +4380,11 @@ body {
         body .month-panel .calendar-legend { grid-column: auto !important; grid-row: auto !important; margin: 0 !important; }
         body .month-panel .planner-toefl-action { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 12px; width: auto !important; flex: 0 0 auto; margin: 4px 0 0 !important; }
         body .month-panel .planner-toefl-action .exam-switch { margin: 0 !important; flex: 0 0 auto !important; width: auto !important; }
-        body .month-panel .planner-toefl-action.is-ielts { position: absolute !important; top: 24px; right: 188px; left: auto; width: auto !important; margin: 0 !important; z-index: 2; }
+        @media (min-width: 901px) {
+            body .month-panel .planner-toefl-action { position: absolute !important; top: 37px; right: 37px; left: auto; margin: 0 !important; z-index: 2; }
+            body .month-panel .planner-toefl-action.is-ielts { top: 46px; right: 193px; }
+        }
+        @media (max-width: 900px) { body .month-panel .planner-toefl-action { flex-wrap: wrap; } }
     </style>
     <style id="home-motion-polish">
         @media (prefers-reduced-motion: reduce) { .planner-toefl-action *, .dashboard-widget *, .month-panel * { transition-duration: 1ms !important; } }
@@ -4394,7 +4398,7 @@ body {
         body .month-panel { margin-top: 12px !important; }
     </style>
     <style id="footer-edge-gap">
-        body #qcsite-footer-mount { margin-left: calc(-1 * clamp(20px, 3vw, 40px) - 40px); margin-right: calc(-1 * clamp(20px, 3vw, 40px) - 40px); background: #123537; }
+        body #qcsite-footer-mount { margin-left: calc(-1 * clamp(20px, 3vw, 40px) - 40px); margin-right: calc(-1 * clamp(20px, 3vw, 40px) - 40px); padding: 0 40px; background: #123537; }
         body #qcsite-footer-mount .qcsite-footer--dashboard { margin-left: 0; margin-right: 0; }
     </style>
     <style id="stat-pill-align">
@@ -4415,9 +4419,14 @@ body {
         .task-queue.is-locked .lock-faint { position: absolute; top: 34%; left: 10px; font: 600 11px Inter, sans-serif; color: rgba(15, 122, 116, .28); }
     </style>
     <style id="welcome-card-up">
-        body .dashboard-summary > .dashboard-widget { grid-row: 1 !important; }
-        body .dashboard-summary > .partner-card { grid-row: 1 !important; }
-        .partner-card .partner-orbit { max-height: none !important; flex: 1 1 0; min-height: 0; overflow-y: auto; }
+        @media (min-width: 1101px) {
+            body .dashboard-summary > .dashboard-widget, body .dashboard-summary > .partner-card { grid-row: 1 !important; }
+            .partner-card .partner-orbit { max-height: none !important; flex: 1 1 0; min-height: 0; overflow-y: auto; }
+        }
+        @media (max-width: 1100px) {
+            body .dashboard-summary > .dashboard-widget { grid-row: 1 !important; grid-column: 1 / -1 !important; }
+            body .dashboard-summary > .partner-card { grid-row: 2 !important; grid-column: 1 / -1 !important; height: auto !important; }
+        }
     </style>
     <style id="hide-promo-banner">
         body .dashboard-summary > .promo-banner { display: none !important; }
