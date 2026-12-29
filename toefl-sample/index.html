@@ -4697,10 +4697,6 @@ body {
                     <div class="calendar-head" aria-label="Calendar navigation" data-i18n-attr="aria-label">
                         <div>
                             <div class="calendar-head-title">
-                                <div class="calendar-heading-label">
-                                    <div class="eyebrow" data-i18n>MONTHLY STUDY PLAN</div>
-                                    <button class="calendar-guide-trigger" id="calendarGuideTrigger" type="button" popovertarget="calendarGuide" aria-label="Open calendar guide" aria-haspopup="dialog" aria-controls="calendarGuide" aria-expanded="false" data-i18n-attr="aria-label"><i data-lucide="info" aria-hidden="true"></i></button>
-                                </div>
                                 <h2 id="monthPlannerHeading">This month</h2>
                                 <p data-i18n>Mock test every 4th day · Practice on the following 3 days</p>
                             </div>
@@ -4709,6 +4705,10 @@ body {
                                 <span><i class="calendar-legend__recommended" aria-hidden="true"></i><span data-i18n>Recommended study plan</span></span>
                             </div>
                             <div class="planner-toefl-action">
+                                <div class="calendar-heading-label">
+                                    <div class="eyebrow" data-i18n>MONTHLY STUDY PLAN</div>
+                                    <button class="calendar-guide-trigger" id="calendarGuideTrigger" type="button" popovertarget="calendarGuide" aria-label="Open calendar guide" aria-haspopup="dialog" aria-controls="calendarGuide" aria-expanded="false" data-i18n-attr="aria-label"><i data-lucide="info" aria-hidden="true"></i></button>
+                                </div>
                                 <nav class="exam-switch" aria-label="Switch exam" style="display:flex;flex:0 0 100%;width:100%;box-sizing:border-box;margin:0 0 12px;">
                                 <span style="display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #cfe3de;border-radius:999px;background:#f4faf8;">
                                 <a id="examToefl" href="index.html" aria-current="page" style="padding:6px 14px;border-radius:999px;background:#3f8f84;color:#fff;font-size:13px;font-weight:600;text-decoration:none;">TOEFL ITP</a>
@@ -4729,7 +4729,7 @@ body {
                         if (!shell || !frame || !toeflLink || !ieltsLink) return;
                         function showExam(exam) {
                             var ielts = exam === 'ielts';
-                            shell.querySelectorAll('.calendar-main-layout, .calendar-head-title > :not(.exam-switch), .calendar-legend, .planner-toefl-action .toefl-101-trigger').forEach(function (el) {
+                            shell.querySelectorAll('.calendar-main-layout, .calendar-head-title > :not(.exam-switch), .calendar-legend, .planner-toefl-action .toefl-101-trigger, .planner-toefl-action .calendar-heading-label').forEach(function (el) {
                                 el.style.display = ielts ? 'none' : '';
                             });
                             frame.style.display = ielts ? 'block' : 'none';
