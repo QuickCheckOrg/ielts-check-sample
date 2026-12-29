@@ -252,3 +252,6 @@ html[data-theme="dark"] .course-page .curriculum-index .ti { background:#22464d;
     .course-page .detail-intro { grid-template-columns:minmax(0,44fr) minmax(0,56fr); gap:12px; background-size:120px auto,auto; }
     .course-page .detail-media .course-cover--fallback > .ti { display:none; }
 }
+
+/* Trackpad bounce would show the plain page colour under the waves. */
+@media (hover:hover) and (pointer:fine) { html:has(body.tutor-page .course-page:not([hidden])) { overscroll-behavior-y:none; } }
