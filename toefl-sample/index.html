@@ -4379,6 +4379,10 @@ body {
     <style id="switch-cta-right">
         body .month-panel .planner-toefl-action .exam-switch { margin-left: auto !important; }
     </style>
+    <style id="ielts-switch-right">
+        body .month-panel .planner-toefl-action.is-ielts { width: 100% !important; }
+        body .month-panel .planner-toefl-action.is-ielts .exam-switch { margin-left: auto !important; }
+    </style>
     <style id="main-gap-tighten">
         body main { margin-top: 8px !important; }
     </style>
@@ -4799,6 +4803,8 @@ body {
                                 el.style.display = ielts ? 'none' : '';
                             });
                             frame.style.display = ielts ? 'block' : 'none';
+                            var actionRow = shell.querySelector('.planner-toefl-action');
+                            if (actionRow) actionRow.classList.toggle('is-ielts', ielts);
                             var head = shell.querySelector('.calendar-head');
                             if (head) {
                                 head.style.minHeight = ielts ? '0' : '';
