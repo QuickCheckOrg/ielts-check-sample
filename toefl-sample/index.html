@@ -4204,94 +4204,11 @@ body {
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="card-calendar.css"/>
     <link rel="stylesheet" href="welcome-card.css?v=20261229-hero"/>
+    <link rel="stylesheet" href="partner-card.css?v=20261229-chat"/>
     <link rel="stylesheet" href="card-strike.css?v=20261229-hero"/>
     <script src="card-calendar.js" defer></script>
     <script src="card-strike.js?v=20261229-hero" defer></script>
 
-    <style id="partner-card-reference">
-        .partner-card { height: auto; min-height: 0; overflow: visible; background: #fff; border: 1px solid #e3ecf0; border-radius: 22px; box-shadow: 0 10px 28px rgba(12, 34, 84, .14); color: #0c2254; }
-        .partner-card .partner-card__inner { position: relative; inset: auto; width: 100%; height: auto; }
-        .partner-card .partner-card__face.partner-card-front { position: relative; inset: auto; padding: 20px 18px 18px; background: #fff; }
-        .partner-card .partner-card-front::before, .partner-card .partner-card-front::after { content: none; display: none; }
-        .partner-card .partner-content { display: flex; flex-direction: column; gap: 12px; margin: 0; width: 100%; justify-items: stretch; }
-        .partner-card .partner-head { display: flex; align-items: flex-start; gap: 12px; text-align: left; }
-        .partner-card .partner-head-icon { font-size: 26px; color: #1a9099; margin-top: 2px; }
-        .partner-card .partner-head-copy { min-width: 0; }
-        .partner-card h2 { margin: 0; font: 700 18px/1.2 Inter, sans-serif; color: #0c2254; text-align: left; }
-        .partner-card .partner-card-intro { margin: 3px 0 0; font: 400 12px/1.4 Inter, sans-serif; color: #566589; text-align: left; max-width: none; width: 100%; }
-        .partner-card .partner-head-copy { flex: 1 1 auto; min-width: 0; width: 100%; }
-        .partner-card .partner-online-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #e8f7ee; color: #1f7a4d; font: 600 12px Inter, sans-serif; }
-        .partner-card .partner-online-pill .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
-        .partner-card .partner-status { margin: 0; text-align: left; font: 400 12px Inter, sans-serif; color: #566589; }
-        .partner-card .partner-status .status-dot { display: none; }
-        .partner-card .partner-status[hidden] { display: none; }
-        .partner-card .partner-directory-optin { font-size: 11px; color: #566589; }
-        .partner-card .partner-recommended-title { margin: 6px 0 0; font: 700 14px Inter, sans-serif; color: #0c2254; text-align: left; }
-        .partner-card .partner-orbit { display: grid; gap: 10px; min-height: 0; isolation: auto; }
-        .partner-card .partner-orbit::before { display: none; }
-        .partner-card .partner-directory-empty { margin: 0; font: 400 12px Inter, sans-serif; color: #566589; text-align: left; }
-        .partner-card .partner-row-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) 104px; align-items: center; gap: 10px; }
-        .partner-card .partner-row-avatar { position: relative; display: grid; width: 40px; height: 40px; place-items: center; overflow: visible; border-radius: 50%; background: #e6f5f5; color: #0b897e; font: 700 13px Outfit, sans-serif; }
-        .partner-card .partner-row-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-        .partner-card .partner-row-presence { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; border: 2px solid #fff; }
-        .partner-card .partner-row-presence.is-online { background: #22c55e; }
-        .partner-card .partner-row-copy { display: grid; gap: 4px; min-width: 0; text-align: left; }
-        .partner-card .partner-row-name { overflow: hidden; color: #0c2254; font: 700 13px Inter, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
-        .partner-card .partner-row-tags { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
-        .partner-card .partner-row-tags span { padding: 2px 8px; border: 1px solid #d8e4ea; border-radius: 999px; color: #4b5d78; font: 400 10px Inter, sans-serif; white-space: nowrap; }
-        .partner-card .partner-row-state { display: inline-flex; align-items: center; gap: 5px; font: 600 10px Inter, sans-serif; color: #1f7a4d; }
-        .partner-card .partner-row-state.is-offline { color: #8a9bb0; }
-        .partner-card .partner-row-state-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
-        .partner-card .partner-row-state.is-offline .partner-row-state-dot { background: #cbd5e1; }
-        .partner-card .partner-row-connect { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #3f8f94; color: #fff; font: 600 12px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
-        .partner-card .partner-row-connect:hover { background: #33787c; }
-        .partner-card .partner-row-connect { justify-self: end; justify-content: center; width: 104px; }
-        .partner-card .partner-row-item { padding: 10px 12px; border: 1px solid #e1e8ee; border-radius: 12px; background: #fff; grid-template-columns: 44px minmax(0, 1fr) auto; }
-        .partner-card .partner-row-avatar { width: 44px; height: 44px; }
-        .partner-card .partner-row-name { font: 600 14px Inter, sans-serif; }
-        .partner-card .partner-row-copy { gap: 6px; }
-        .partner-card .partner-row-tags { flex-wrap: wrap; overflow: visible; }
-        .partner-card .partner-row-tags span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 0; border-radius: 999px; background: #eef2f5; color: #4b5563; font: 500 11px Inter, sans-serif; }
-        .partner-card .partner-row-tags span i { font-size: 12px; }
-        .partner-card .partner-row-connect { width: auto; min-width: 96px; height: 30px; padding: 0 12px; border: 1px solid #bfdfe0; border-radius: 8px; background: #fff; color: #14767e; font: 600 12px Inter, sans-serif; }
-        .partner-card .partner-row-connect:hover { background: #eef9f8; }
-        .partner-card .partner-row-connect i { font-size: 14px; }
-        .partner-card .partner-search-wrap { max-width: none; margin: 4px 0 0; }
-        .partner-card .partner-search { min-height: 38px; padding: 0 12px; border: 1px solid #dfe7ec; border-radius: 12px; background: #f8fafb; color: #64748b; }
-        .partner-card .partner-search .ti-arrow-right { display: none; }
-        .partner-card .partner-search input { font: 400 12px Inter, sans-serif; color: #334155; }
-        .partner-card .partner-search-result { border-radius: 12px; }
-        .partner-card .partner-explore { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; background: #14767e; color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
-        .partner-card .partner-explore:hover { background: #0f6068; }
-        .partner-card .partner-legacy { display: none; }
-        .partner-card #partnerDirectorySetting { display: none !important; }
-        .partner-card .partner-online-pill, .partner-card .partner-activity { display: none !important; }
-        body .dashboard-summary > .partner-card { background: #fff; min-height: 0; height: 100%; align-self: stretch; display: flex; flex-direction: column; }
-        .partner-card .partner-card__inner { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-        .partner-card .partner-card__face.partner-card-front { flex: 1 1 auto; min-height: 0; }
-        .partner-card .partner-content { flex: 1 1 auto; min-height: 0; }
-        .partner-card .partner-orbit { flex: 0 1 auto; min-height: 0; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; align-content: start; padding-right: 6px; grid-template-columns: minmax(0, 1fr); }
-        .partner-card .partner-row-item { width: 100%; box-sizing: border-box; }
-        .partner-card .partner-discord-link { display: none; }
-        .partner-card .partner-carousel, .partner-card .partner-arrow { display: none; }
-        .partner-card { overflow: hidden; }
-        .partner-card .partner-card__face.partner-card-front { border-radius: inherit; }
-        .partner-card .partner-card-back { display: none; }
-        .partner-card.is-flipped .partner-card-back { display: block; }
-        .partner-card .partner-row-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
-        .partner-card .partner-activity { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #d7ece9; border-radius: 12px; background: #eef8f7; }
-        .partner-card .partner-activity-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; }
-        .partner-card .partner-activity.is-off .partner-activity-dot { background: #cbd5e1; }
-        .partner-card .partner-activity-copy { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; text-align: left; }
-        .partner-card .partner-activity-copy strong { font: 700 13px Inter, sans-serif; color: #0c2254; }
-        .partner-card #partnerActivityState { color: #22a55b; }
-        .partner-card .partner-activity.is-off #partnerActivityState { color: #8a9bb0; }
-        .partner-card .partner-activity-copy small { font: 400 11px Inter, sans-serif; color: #7a8aa0; }
-        .partner-card .partner-activity-switch { position: relative; flex: 0 0 auto; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: #3f8f94; cursor: pointer; }
-        .partner-card .partner-activity-switch span { position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
-        .partner-card .partner-activity.is-off .partner-activity-switch { background: #cbd5e1; }
-        .partner-card .partner-activity.is-off .partner-activity-switch span { left: 3px; }
-    </style>
     <style id="home-scale">
         /* Home components are drawn at 88% of their previous size. */
         body .shell .page-content { zoom: 0.88; }
@@ -4299,41 +4216,6 @@ body {
             background: #0b4f4b url("../asset/home/teal-wave.png") center / cover no-repeat fixed !important;
         }
         body .shell .page-content::before, body .shell .page-content::after { content: none !important; background: none !important; }
-    </style>
-    <style id="partner-card-reference-ui">
-        .partner-card { border-radius: 22px; }
-        .partner-card .partner-card__face.partner-card-front { padding: 0; }
-        .partner-card .partner-content { padding: 20px 20px 18px; gap: 14px; position: relative; }
-        .partner-card .partner-deco { position: absolute; top: 0; right: 0; width: 46%; height: 150px; pointer-events: none; border-radius: 0 22px 0 0; background: radial-gradient(circle at 70% 30%, #bfe9e6 0 34%, transparent 35%), linear-gradient(160deg, transparent 40%, #d9f1ee 41%, #b7e4df 100%); opacity: .95; }
-        .partner-card .partner-deco i { position: absolute; display: block; width: 46px; height: 34px; border-radius: 12px; background: #15596a; }
-        .partner-card .partner-deco i:first-child { top: 46px; right: 58px; }
-        .partner-card .partner-deco i:last-child { top: 62px; right: 22px; background: #fff; box-shadow: 0 2px 6px rgba(12, 44, 42, .12); }
-        .partner-card .partner-head { position: relative; z-index: 1; }
-        .partner-card .partner-head-icon { font-size: 34px; color: #0f8f8a; }
-        .partner-card h2 { font: 800 22px/1.15 "Plus Jakarta Sans", sans-serif; color: #0c2254; }
-        .partner-card .partner-card-intro { font-size: 13px; color: #5b6b82; max-width: 60%; }
-        .partner-card .partner-recommended-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 1; margin-top: 6px; }
-        .partner-card .partner-recommended-title { display: flex; align-items: center; gap: 8px; font: 700 16px "Plus Jakarta Sans", sans-serif; color: #0c2254; }
-        .partner-card .partner-recommended-title .ti { color: #0c3d6b; font-size: 18px; }
-        .partner-card .partner-see-all { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; background: #dff5f1; color: #0f7a74; font: 700 12px "Plus Jakarta Sans", sans-serif; text-decoration: none; }
-        .partner-card .partner-orbit { gap: 10px; max-height: 300px; }
-        .partner-card .partner-row-item { padding: 10px 12px; border: 1px solid #e8eef3; border-radius: 16px; box-shadow: 0 3px 10px rgba(12, 44, 84, .05); grid-template-columns: 52px minmax(0, 1fr) auto 28px; gap: 12px; }
-        .partner-card .partner-row-avatar { width: 52px; height: 52px; }
-        .partner-card .partner-row-presence { width: 12px; height: 12px; border: 2px solid #fff; background: #22c55e; }
-        .partner-card .partner-row-name { font: 700 15px "Plus Jakarta Sans", sans-serif; color: #0c2254; }
-        .partner-card .partner-row-tags { gap: 10px; align-items: center; }
-        .partner-card .partner-row-tags span { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #5b6b82; font: 500 12px "Plus Jakarta Sans", sans-serif; }
-        .partner-card .partner-row-tags span i { font-size: 13px; color: #6b7b92; }
-        .partner-card .partner-row-tags .partner-row-level { padding-left: 10px; border-left: 1px solid #d7dfe8; }
-        .partner-card .partner-row-connect { width: auto; min-width: 118px; height: 40px; padding: 0 16px; border: 1.6px solid #0f8f8a; border-radius: 999px; background: #fff; color: #0f7a74; font: 700 14px "Plus Jakarta Sans", sans-serif; }
-        .partner-card .partner-row-connect i { font-size: 18px; }
-        .partner-card .partner-row-connect:hover { background: #eef9f8; }
-        .partner-card .partner-row-chevron { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #eceff4; color: #5b6b82; }
-        .partner-card .partner-row-chevron i { font-size: 16px; }
-        .partner-card .partner-search { min-height: 44px; border-radius: 999px; border: 1px solid #dfe5ec; background: #fff; box-shadow: none; }
-        .partner-card .partner-search i { color: #6b7b92; font-size: 18px; }
-        .partner-card .partner-explore { height: 48px; border-radius: 999px; background: linear-gradient(90deg, #0f8f8a, #0c3d6b); font: 700 15px "Plus Jakarta Sans", sans-serif; }
-        .partner-card .partner-explore:hover { background: linear-gradient(90deg, #0c7f7a, #0a3459); }
     </style>
     <style id="calendar-clean-layout">
         body .month-panel { padding: 16px !important; position: relative; }
@@ -4385,7 +4267,6 @@ body {
     <style id="welcome-card-up">
         @media (min-width: 1101px) {
             body .dashboard-summary > .dashboard-widget, body .dashboard-summary > .partner-card { grid-row: 1 !important; }
-            .partner-card .partner-orbit { max-height: none !important; flex: 1 1 0; min-height: 0; overflow-y: auto; }
         }
         @media (max-width: 1100px) {
             body .dashboard-summary > .dashboard-widget { grid-row: 1 !important; grid-column: 1 / -1 !important; }
@@ -4621,45 +4502,36 @@ body {
                         <article class="summary-card partner-card" id="partnerCard" aria-label="Find your English partner" data-i18n-attr="aria-label">
                             <div class="partner-card__inner">
                             <div class="partner-card__face partner-card-front" id="partnerCardFront">
-                            <div class="partner-content">
-                                <span class="partner-deco" aria-hidden="true"><i></i><i></i></span>
-                                <div class="partner-head">
-                                    <i class="ti ti-users partner-head-icon" aria-hidden="true"></i>
-                                    <div class="partner-head-copy">
+                            <div class="pc">
+                                <img class="pc-art" src="../asset/home/partner-chat.svg" alt="" aria-hidden="true">
+                                <div class="pc-head">
+                                    <i class="ti ti-users" aria-hidden="true"></i>
+                                    <div>
                                         <h2 data-i18n>Find English Partner</h2>
-                                        <p class="partner-card-intro" data-i18n>Connect &amp; practice with learners matching your goals</p>
+                                        <p data-i18n>Connect &amp; practice with learners matching your goals</p>
                                     </div>
                                 </div>
-                                <div class="partner-online-pill"><span class="status-dot" aria-hidden="true"></span><span id="partnerOnlineCount">0</span><span data-i18n>Online Now</span></div>
-                                <div class="partner-activity is-on" id="partnerActivity">
-                                    <span class="partner-activity-dot" aria-hidden="true"></span>
-                                    <div class="partner-activity-copy">
-                                        <strong><span data-i18n>Open to Practice</span> • <span id="partnerActivityState" data-i18n>Active</span></strong>
-                                        <small>Ready for Voice Call • IELTS Prep</small>
-                                    </div>
-                                    <button class="partner-activity-switch" id="partnerActivityToggle" type="button" role="switch" aria-checked="true" aria-label="Open to Practice" data-i18n-attr="aria-label"><span></span></button>
-                                </div>
-                                <p class="partner-status"><span class="status-dot"></span><span id="partnerDirectoryStatus">Loading member directory…</span></p>
-                                <label class="partner-directory-optin" id="partnerDirectorySetting" hidden>
-                                    <input id="partnerDirectoryOptIn" type="checkbox">
-                                    <span data-i18n>Show my name, country, level and photo to signed-in learners. Listed automatically; uncheck to hide my profile.</span>
-                                </label>
-                                <p class="partner-directory-message" id="partnerDirectoryMessage" role="status" aria-live="polite" hidden></p>
-                                <div class="partner-recommended-head"><h3 class="partner-recommended-title"><i class="ti ti-star-filled" aria-hidden="true"></i><span data-i18n>Recommended Partners</span></h3><a class="partner-see-all" href="social.html#community"><span data-i18n>See All</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
-                                <div class="partner-orbit" id="partnerOrbit" role="list" aria-label="Recommended study partners" data-i18n-attr="aria-label"></div>
-                                <div class="partner-search-wrap">
-                                    <label class="partner-search">
+                                <div class="pc-recommended"><h3><i class="ti ti-star-filled" aria-hidden="true"></i><span data-i18n>Recommended Partners</span></h3><a href="social.html#community"><span data-i18n>See All</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
+                                <p class="pc-message" id="partnerDirectoryMessage" role="status" aria-live="polite" hidden></p>
+                                <div class="pc-list" id="partnerOrbit" role="list" aria-label="Recommended study partners" data-i18n-attr="aria-label"></div>
+                                <div class="pc-search">
+                                    <label>
                                         <i class="ti ti-search" aria-hidden="true"></i>
                                         <input id="partnerSearch" type="search" placeholder="Search partners or #topics…" autocomplete="off" aria-label="Search online study partners by name, country or level" data-i18n-attr="placeholder,aria-label">
                                     </label>
                                     <div class="partner-search-result" id="partnerSearchResult" aria-live="polite"></div>
                                 </div>
-                                <button class="partner-explore" id="showPartnerNetwork" type="button" aria-label="View learner network" aria-expanded="false" aria-controls="partnerCardBack" data-i18n-attr="aria-label">
+                                <button class="pc-explore" id="showPartnerNetwork" type="button" aria-label="View learner network" aria-expanded="false" aria-controls="partnerCardBack" data-i18n-attr="aria-label">
                                     <span data-i18n>Explore Partner Network</span>
                                     <i class="ti ti-arrow-right" aria-hidden="true"></i>
                                 </button>
-                                <div class="partner-legacy" hidden>
-                                    <div class="partner-selected" id="partnerSelected" aria-live="polite"></div>
+                                <!-- Not part of this design; the page scripts still read and update these. -->
+                                <div hidden>
+                                    <span id="partnerOnlineCount">0</span>
+                                    <div id="partnerActivity"><span id="partnerActivityState" data-i18n>Active</span><button id="partnerActivityToggle" type="button" role="switch" aria-checked="true" aria-label="Open to Practice" data-i18n-attr="aria-label"></button></div>
+                                    <p><span id="partnerDirectoryStatus">Loading member directory…</span></p>
+                                    <label id="partnerDirectorySetting" hidden><input id="partnerDirectoryOptIn" type="checkbox"></label>
+                                    <div class="partner-selected" id="partnerSelected"></div>
                                     <button class="partner-match" id="partnerMatchButton" type="button" disabled>Choose a partner</button>
                                 </div>
                             </div>
@@ -5240,6 +5112,7 @@ body {
         let partnerContacts = {};
         let partnerActionBusy = false;
         let partnerDirectoryAuthenticated = false;
+        let partnerDirectoryLoading = true;
         document.getElementById("partnerDirectoryStatus").textContent = qcT("Loading member directory…");
 
         const partnerCountryNames = {
@@ -5379,6 +5252,7 @@ body {
         }
 
         window.updateToeflPartnerDirectory = (directory, currentUid) => {
+            partnerDirectoryLoading = false;
             const profiles = Object.entries(directory || {}).map(([id, data]) => {
                 const country = partnerCountryInfo(data.nationality);
                 const connections = data.presence;
@@ -5466,7 +5340,7 @@ body {
             const country = profile.country && profile.country !== qcT("Country not shared") ? profile.country : "";
             if (country) tags.append(Object.assign(document.createElement("span"), { className: "partner-row-country", innerHTML: '<i class="ti ti-map-pin" aria-hidden="true"></i>' }));
             if (country) tags.lastChild.append(country);
-            if (levelCode) tags.append(Object.assign(document.createElement("span"), { className: "partner-row-level", innerHTML: '<i class="ti ti-chart-bar" aria-hidden="true"></i>' }));
+            if (levelCode) tags.append(Object.assign(document.createElement("span"), { className: "partner-row-level", innerHTML: '<svg viewBox="0 0 26 24" aria-hidden="true"><rect y="15" width="6" height="9" rx="2"/><rect x="10" y="8" width="6" height="16" rx="2"/><rect x="20" width="6" height="24" rx="2"/></svg>' }));
             if (levelCode) tags.lastChild.append(levelCode);
             copy.append(name, tags);
 
@@ -5496,7 +5370,9 @@ body {
             if (!partnerProfiles.length) {
                 const emptyMessage = document.createElement("p");
                 emptyMessage.className = "partner-directory-empty";
-                emptyMessage.textContent = partnerDirectoryAuthenticated
+                emptyMessage.textContent = partnerDirectoryLoading
+                    ? qcT("Loading member directory…")
+                    : partnerDirectoryAuthenticated
                     ? qcT("No other learners online right now. Check back soon.")
                     : qcT("Sign in to see study partners.");
                 partnerOrbit.append(emptyMessage);
