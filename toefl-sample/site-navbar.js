@@ -194,7 +194,7 @@
   </nav>
   <div class="qcnav-actions">
     ${marketplaceActions}
-    ${marketplacePage ? "" : '<a class="qcnav-upgrade" href="index.html#upgrade" data-i18n>Upgrade</a>'}
+    <a class="qcnav-upgrade" href="index.html#upgrade">${marketplacePage ? '<i data-lucide="crown"></i>' : ""}<span data-i18n>Upgrade</span></a>
     <div class="qcnav-settings-menu">
       <button class="qcnav-icon-btn qcnav-settings-btn" id="qcnavSettingsBtn" type="button" aria-label="Settings" data-i18n-attr="aria-label" aria-haspopup="true" aria-expanded="false" aria-controls="qcnavSettingsPanel"><i data-lucide="settings"></i></button>
       <section class="qcnav-account-panel qcnav-settings-panel" id="qcnavSettingsPanel" aria-label="Settings" data-i18n-attr="aria-label" hidden>

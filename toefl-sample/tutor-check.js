@@ -289,6 +289,42 @@ function cover(course, detail = false) {
     }, { once: true });
     return node;
 }
+const TYPE_ICONS = { live: "video", self: "player-play", package: "package" };
+function coursePills(category, type) {
+    const match = TUTOR_CATEGORIES.find(([id]) => id === category);
+    return [[match?.[1] || "English", match?.[2] || "book"], [TUTOR_TYPES[type], TYPE_ICONS[type] || "video"]].map(([label, glyph]) => {
+        const pill = el("span", "detail-category-pill", label);
+        pill.prepend(icon(glyph));
+        return pill;
+    });
+}
+const itemCount = count => `${count} course item${count === 1 ? "" : "s"}`;
+function curriculumItem(line, index, locked = false) {
+    const item = el("li");
+    const lesson = el("span", "curriculum-index", `Lesson ${String(index + 1).padStart(2, "0")}`);
+    if (locked) {
+        const lock = icon("lock-filled");
+        lock.title = "Opens after the teacher accepts your request";
+        lesson.append(lock);
+    }
+    item.append(icon("player-play-filled"), el("span", "", line), lesson);
+    return item;
+}
+/* Uploaded videos get an intro label and a large play button until they start. */
+function introVideo(media) {
+    const video = media.querySelector("video");
+    if (!video) return;
+    const label = el("span", "detail-media-label", "Course Intro");
+    label.prepend(icon("player-play-filled"));
+    const play = action("", "detail-media-play", () => video.play());
+    play.append(icon("player-play-filled"));
+    play.setAttribute("aria-label", "Play course intro");
+    const sync = () => { label.hidden = play.hidden = !video.paused; };
+    video.onplay = video.onpause = sync;
+    video.addEventListener("error", () => { label.remove(); play.remove(); }, { once: true });
+    media.append(label, play);
+    sync();
+}
 function price(course) {
     const node = el("p", "course-price");
     node.append(el("span", "course-price-amount", rupiah(course.price)));
@@ -1136,6 +1172,7 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     const intro = el("section", "detail-intro");
     const media = el("div", "detail-media");
     media.append(existingVideo?.getAttribute("src") === course.previewURL && course.previewType === "video" ? existingVideo : cover(course, true));
+    if (!editorCourse) introVideo(media);
     const introCopy = el("div", "detail-intro-copy");
     const teacherLink = el("a", "detail-teacher-link", course.teacherName);
     teacherLink.href = `profile.html?uid=${encodeURIComponent(course.teacherId)}`;
@@ -1160,10 +1197,7 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     } else ratingLine.append(el("span", "", "No reviews yet"));
     introTeacherCopy.append(ratingLine);
     const introTags = el("div", "course-kicker");
-    introTags.append(
-        el("span", "detail-category-pill", TUTOR_CATEGORIES.find(([id]) => id === course.category)?.[1] || "English"),
-        el("span", "detail-category-pill", TUTOR_TYPES[course.type])
-    );
+    introTags.append(...coursePills(course.category, course.type));
     introCopy.append(el("h3", "detail-title", course.title), el("p", "detail-intro-summary", course.summary), introTags);
     intro.append(media, introCopy);
     detailMain.append(intro);
@@ -1195,7 +1229,7 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     addCourseFact("startTime", "clock", "Time", timeValue);
     addCourseFact("startDate", "calendar", "Start Date", startDateText);
     addCourseFact("mode", "device-laptop", "Mode", course.mode === "online" ? "Online" : course.mode === "offline" ? "In person" : "Not specified");
-    addCourseFact("maxStudents", "users-group", "Quota", factCapacity ? `${factCapacity} Students` : "No limit");
+    addCourseFact("maxStudents", "users-group", "Quota", factCapacity ? `${factCapacity} Student${factCapacity === 1 ? "" : "s"}` : "No limit");
     courseFacts.append(courseFactGrid);
     detailMain.append(courseFacts);
 
@@ -1237,24 +1271,25 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     aboutSection.dataset.courseSection = "summary";
     aboutSection.append(el("h3", "", "About this course"), el("p", "detail-copy", course.summary));
     const outcomesSection = el("section", "detail-section-card panel");
+    outcomesSection.dataset.courseSection = "outcomes";
     outcomesSection.append(el("h3", "", "What you'll learn"));
     const outcomes = el("ul", "learning-outcomes");
     outcomeLines.forEach(line => {
         const item = el("li");
-        item.append(icon("circle-check"), el("span", "", line));
+        item.append(icon("circle-check-filled"), el("span", "", line));
         outcomes.append(item);
     });
     if (!outcomeLines.length) outcomesSection.append(el("p", "muted", "The teacher has not added learning outcomes yet."));
     outcomesSection.append(outcomes);
     const curriculumPreview = el("section", "curriculum-preview detail-section-card panel");
+    curriculumPreview.dataset.courseSection = "curriculum";
+    const lessonsLocked = !editorCourse && course.teacherId !== uid && requests[`${detailId}_${uid}`]?.status !== "accepted";
     const curriculumHeading = el("div", "detail-side-heading");
-    curriculumHeading.append(el("h3", "", "Course curriculum"), el("span", "muted", `${curriculumLines.length} course items`),
+    curriculumHeading.append(el("h3", "", "Course curriculum"), el("span", "muted", itemCount(curriculumLines.length)),
         action("View detailed curriculum →", "text-link", () => selectDetailTab("curriculum", true, target)));
     const curriculumPreviewList = el("ol", "curriculum-list");
     curriculumLines.slice(0, 3).forEach((line, index) => {
-        const item = el("li");
-        item.append(icon("player-play"), el("span", "", line), el("span", "curriculum-index", `Lesson ${String(index + 1).padStart(2, "0")}`));
-        curriculumPreviewList.append(item);
+        curriculumPreviewList.append(curriculumItem(line, index, lessonsLocked));
     });
     curriculumPreview.append(curriculumHeading, curriculumPreviewList);
     const scheduleSection = el("section", "detail-section-card panel");
@@ -1285,12 +1320,10 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     curriculumPanel.setAttribute("role", "tabpanel");
     curriculumPanel.setAttribute("aria-labelledby", "course-tab-curriculum");
     curriculumPanel.dataset.detailPanel = "curriculum";
-    curriculumPanel.append(el("h3", "", "Course curriculum"), el("p", "muted", `${course.curriculum.split(/\r?\n/).filter(Boolean).length} course items`));
+    curriculumPanel.append(el("h3", "", "Course curriculum"), el("p", "muted", itemCount(curriculumLines.length)));
     const curriculumList = el("ol", "curriculum-list");
     curriculumLines.forEach((line, index) => {
-        const item = el("li");
-        item.append(icon("player-play"), el("span", "", line), el("span", "curriculum-index", `Lesson ${String(index + 1).padStart(2, "0")}`));
-        curriculumList.append(item);
+        curriculumList.append(curriculumItem(line, index, lessonsLocked));
     });
     curriculumPanel.append(curriculumList);
     panels.append(curriculumPanel);
@@ -1448,7 +1481,8 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     });
     shareLinks.append(share);
     const shareSection = el("div", "course-share detail-side-card panel");
-    shareSection.append(purchaseNotice, el("p", "muted", "Share this course:"), shareLinks);
+    shareSection.append(el("p", "muted", "Share this course"), shareLinks);
+    purchase.append(purchaseNotice);
     const feedback = el("p", "detail-feedback", previousFeedback);
     feedback.setAttribute("role", "status");
     purchase.append(feedback);
@@ -1459,20 +1493,30 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     purchase.append(detailError);
 
     const detailSidebar = el("aside", "detail-sidebar");
-    detailSidebar.append(purchase, shareSection);
+    detailSidebar.append(purchase);
     const teacherSummary = el("section", "detail-side-card panel");
     const teacherHeading = el("div", "detail-side-heading");
     teacherHeading.append(el("h3", "", "Meet your teacher"));
-    const seeProfile = el("a", "text-link", "See profile");
+    const seeProfile = el("a", "text-link", "See profile →");
     seeProfile.href = `profile.html?uid=${encodeURIComponent(course.teacherId)}`;
     teacherHeading.append(seeProfile);
     const teacherSummaryBody = el("div", "detail-side-teacher");
     const teacherCopy = el("div");
-    teacherCopy.append(el("strong", "", course.teacherName), el("p", "muted", detailProfile.qualification || "Independent English teacher"));
+    const teacherTitle = el("div", "detail-teacher-name");
+    teacherTitle.append(el("strong", "", course.teacherName));
+    if (detailBadge) teacherTitle.append(detailBadge.cloneNode(true));
+    teacherCopy.append(teacherTitle, el("p", "muted", detailProfile.qualification || "Independent English teacher"));
     if (teacherStats.reviews.length) teacherCopy.append(el("p", "detail-side-rating", `★ ${teacherStats.rating.toFixed(1)} · ${teacherStats.reviews.length} review${teacherStats.reviews.length === 1 ? "" : "s"}`));
     teacherSummaryBody.append(teacherAvatar(), teacherCopy);
     teacherSummary.append(teacherHeading, teacherSummaryBody);
-    teacherSummary.append(el("p", "detail-copy detail-side-about", detailProfile.about || "This teacher has not added an introduction yet."));
+    teacherSummary.append(el("p", "detail-copy detail-side-about", detailProfile.about
+        || (detailProfile.experience > 0 ? `This teacher has ${detailProfile.experience} year${detailProfile.experience === 1 ? "" : "s"} of teaching experience.` : "This teacher has not added an introduction yet.")));
+    if (!editorCourse && course.teacherId !== uid) {
+        const message = el("a", "detail-message", "Message Teacher");
+        message.href = `message.html?to=${encodeURIComponent(course.teacherId)}`;
+        message.prepend(icon("message-circle-filled"));
+        teacherSummary.append(message);
+    }
     detailSidebar.append(teacherSummary);
 
     const reviewSummaryCard = el("section", "detail-side-card panel");
@@ -1480,8 +1524,9 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     reviewHeading.append(el("h3", "", "Student reviews"));
     const seeReviews = action("See all →", "text-link", () => selectDetailTab("reviews", true, target));
     reviewHeading.append(seeReviews);
-    reviewSummaryCard.append(reviewHeading, buildReviewSummary(detailId, courseStats));
-    detailSidebar.append(reviewSummaryCard);
+    reviewSummaryCard.append(reviewHeading, buildReviewSummary(detailId, courseStats),
+        action("Read All Reviews →", "secondary detail-read-reviews", () => selectDetailTab("reviews", true, target)));
+    detailSidebar.append(reviewSummaryCard, shareSection);
     detailLayout.append(detailMain, detailSidebar);
     target.append(detailLayout);
     selectDetailTab(selectedTab, false, target);
@@ -1646,7 +1691,7 @@ function buildReviewSummary(id, statistics) {
     const summary = el("div", "review-summary");
     const total = el("div", "review-total");
     const filledStars = statistics.count ? Math.round(statistics.rating) : 0;
-    total.append(el("strong", "", statistics.count ? statistics.rating.toFixed(1) : "—"), el("span", "review-stars", statistics.count ? "★".repeat(filledStars) + "☆".repeat(5 - filledStars) : "No ratings yet"), el("span", "muted", `${statistics.count} verified learner review${statistics.count === 1 ? "" : "s"}`));
+    total.append(el("strong", "", statistics.count ? statistics.rating.toFixed(1) : "—"), el("span", `review-stars${statistics.count ? "" : " is-empty"}`, statistics.count ? "★".repeat(filledStars) + "☆".repeat(5 - filledStars) : "No ratings yet"), el("span", "muted", `${statistics.count} verified learner review${statistics.count === 1 ? "" : "s"}`));
     const breakdown = el("div", "rating-breakdown");
     for (let stars = 5; stars >= 1; stars--) {
         const count = ratings.filter(review => review.rating === stars).length;
@@ -1847,10 +1892,7 @@ function inlineCourseControl(names, display, labelText) {
                 originalPrice: Number($("courseForm").elements.namedItem("originalPrice").value || 0)
             }).childNodes);
         } else if (names[0] === "category") {
-            display.replaceChildren(
-                el("span", "detail-category-pill", TUTOR_CATEGORIES.find(([id]) => id === field.value)?.[1]),
-                el("span", "detail-category-pill", TUTOR_TYPES[$("editorType").value])
-            );
+            display.replaceChildren(...coursePills(field.value, $("editorType").value));
         } else if (names[0] === "published") {
             display.textContent = field.checked ? "Published and open for enrollment" : "Paused";
         } else if (names[0] === "startTime") {
@@ -2157,12 +2199,10 @@ function updateEditorSummary() {
     const previewList = canvas.querySelector(".curriculum-preview .curriculum-list");
     previewList.replaceChildren();
     form.elements.namedItem("curriculum").value.split(/\r?\n/).filter(line => line.trim()).slice(0, 3).forEach((line, index) => {
-        const item = el("li");
-        item.append(icon("player-play"), el("span", "", line), el("span", "curriculum-index", `Lesson ${String(index + 1).padStart(2, "0")}`));
-        previewList.append(item);
+        previewList.append(curriculumItem(line, index));
     });
-    canvas.querySelector(".curriculum-preview .detail-side-heading .muted").textContent = `${count("curriculum")} course items`;
-    canvas.querySelector('[data-detail-panel="curriculum"] > .muted').textContent = `${count("curriculum")} course items`;
+    canvas.querySelector(".curriculum-preview .detail-side-heading .muted").textContent = itemCount(count("curriculum"));
+    canvas.querySelector('[data-detail-panel="curriculum"] > .muted').textContent = itemCount(count("curriculum"));
     if (!editorFaqCustomized) {
         const answer = form.elements.namedItem("schedule").value || "The teacher has not added schedule details yet.";
         editorFaq[2].answer = answer;

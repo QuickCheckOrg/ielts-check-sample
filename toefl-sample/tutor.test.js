@@ -103,15 +103,17 @@ test("course intro uses real teacher, rating, title, summary and category pills 
     const source = fs.readFileSync(path.join(__dirname, "tutor-check.js"), "utf8");
     const el = (tag, className = "", textContent = "") => ({
         tag, className, textContent, children: [],
-        append(...nodes) { this.children.push(...nodes); }
+        append(...nodes) { this.children.push(...nodes); },
+        prepend(...nodes) { this.children.unshift(...nodes); }
     });
     const intro = el("section"), media = el("div");
     const context = vm.createContext({
         el, intro, media, course: { ...course, teacherId: "teacher" },
         courseStats: { count: 2, rating: 4.5 }, reviewedBadge: () => null,
         teacherAvatar: () => el("img"), TUTOR_CATEGORIES: [["speaking", "Speaking"]],
-        TUTOR_TYPES: { live: "Live Classes" }
+        TUTOR_TYPES: { live: "Live Classes" }, icon: glyph => el("i", `ti ti-${glyph}`)
     });
+    vm.runInContext(source.slice(source.indexOf("const TYPE_ICONS"), source.indexOf("const itemCount")), context);
     const introSource = source.slice(source.indexOf('    const introCopy = el('), source.indexOf("\n    detailMain.append(intro)"));
     vm.runInContext(`{${introSource}}`, context);
     const copy = intro.children[1];
