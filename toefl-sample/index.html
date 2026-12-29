@@ -4373,46 +4373,20 @@ body {
         body .dashboard-widget .strike-card .day-card, body .dashboard-widget .strike-card [class*="day"] { background: #fff !important; border: 1px solid #e3efee !important; border-radius: 14px !important; }
         body .dashboard-widget .strike-card [class*="day"] button, body .dashboard-widget .strike-card [class*="day"] .none { background: transparent !important; color: #8a9aa8 !important; box-shadow: none !important; }
     </style>
-    <style id="switch-cta-right">
-        body .month-panel .planner-toefl-action .exam-switch { margin-left: auto !important; }
-    </style>
-    <style id="ielts-switch-overlay">
-        body .month-panel { position: relative; }
-        body .month-panel .planner-toefl-action.is-ielts { position: absolute !important; top: 16px; right: 178px; left: auto; width: auto !important; flex: none !important; z-index: 2; }
-        body .month-panel .planner-toefl-action.is-ielts .exam-switch { margin: 0 !important; }
+    <style id="calendar-clean-layout">
+        body .month-panel { padding: 16px !important; position: relative; }
+        body .month-panel .calendar-layout-shell > .calendar-head > div:first-child { display: flex !important; flex-direction: column; align-items: flex-start; gap: 8px; flex: 1 1 auto; }
+        body .month-panel .calendar-head-title { display: block !important; }
+        body .month-panel .calendar-legend { grid-column: auto !important; grid-row: auto !important; margin: 0 !important; }
+        body .month-panel .planner-toefl-action { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 12px; width: auto !important; flex: 0 0 auto; margin: 4px 0 0 !important; }
+        body .month-panel .planner-toefl-action .exam-switch { margin: 0 !important; flex: 0 0 auto !important; width: auto !important; }
+        body .month-panel .planner-toefl-action.is-ielts { position: absolute !important; top: 16px; right: 188px; left: auto; width: auto !important; margin: 0 !important; z-index: 2; }
     </style>
     <style id="home-motion-polish">
         @media (prefers-reduced-motion: reduce) { .planner-toefl-action *, .dashboard-widget *, .month-panel * { transition-duration: 1ms !important; } }
     </style>
-    <style id="ielts-switch-right">
-        body .month-panel .planner-toefl-action.is-ielts { width: 100% !important; }
-        body .month-panel .planner-toefl-action.is-ielts .exam-switch { margin-left: auto !important; }
-    </style>
     <style id="main-gap-tighten">
         body main { margin-top: 8px !important; }
-    </style>
-    <style id="switch-row-left">
-        body .month-panel .planner-toefl-action { display: flex !important; flex: 0 0 100%; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 12px; margin: 0 !important; }
-        body .month-panel .planner-toefl-action .calendar-heading-label { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-        body .month-panel .planner-toefl-action .exam-switch { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; }
-        body .month-panel .planner-toefl-action .toefl-101-trigger { white-space: nowrap; }
-    </style>
-    <style id="header-single-line">
-        body .month-panel .calendar-layout-shell > .calendar-head > div:first-child { display: flex !important; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 0 !important; }
-        body .month-panel .calendar-head-title { display: contents !important; }
-        body .month-panel .calendar-head-title p { margin: 0 !important; }
-        body .month-panel .calendar-legend { grid-column: auto !important; grid-row: auto !important; margin: 0 !important; }
-    </style>
-    <style id="calendar-header-tight">
-        body .month-panel .calendar-head { min-height: 0 !important; height: auto !important; padding-top: 8px !important; padding-bottom: 8px !important; align-items: flex-start !important; }
-        body .month-panel .calendar-layout-shell > .calendar-head > div:first-child { gap: 0 !important; }
-        body .month-panel .calendar-head-title { margin: 0 !important; }
-        body .month-panel .calendar-head-title h2 { margin: 2px 0 0 !important; }
-        body .month-panel .planner-toefl-action { margin-top: 0 !important; }
-    </style>
-    <style id="legend-closer">
-        body .calendar-layout-shell > .calendar-head > div:first-child { row-gap: 0 !important; align-content: start !important; }
-        body .calendar-layout-shell > .calendar-head > div:first-child > .calendar-legend { align-self: start; margin-top: -4px; }
     </style>
     <style id="dashboard-gap-tighten">
         body .shell .page-content > .dashboard-summary + * { margin-top: 0 !important; }
