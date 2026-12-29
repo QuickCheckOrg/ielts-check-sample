@@ -646,3 +646,22 @@ test("clearing teaching details and archiving courses preserve learner records a
     assert.ok(writes.every(([key]) => !key.includes("requests") && !key.includes("reviews")));
     assert.equal(model.selectCourses({ one: { ...course, archived: true } }).length, 0);
 });
+
+test("class dates follow the days a teacher typed in English or Indonesian", () => {
+    const days = text => Array.from(model.classDays(text));
+    assert.deepEqual(days("Mon, Wed"), [1, 3]);
+    assert.deepEqual(days("senin dan Jum'at"), [1, 5]);
+    assert.deepEqual(days("Mon - Fri"), [1, 2, 3, 4, 5]);
+    assert.deepEqual(days("Every day"), [0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(days("Weekends"), [0, 6]);
+    assert.deepEqual(days("Flexible, contact me next month"), []);
+    // Tuesday 29 December 2026, 11:00
+    const now = new Date(2026, 11, 29, 11);
+    const next = (course, options) => Array.from(model.upcomingSessions(course, { now, ...options }), date => `${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}`);
+    assert.deepEqual(next({ scheduleDays: "Tue", startTime: "10:00", endTime: "12:00" }), ["12/29 10", "1/5 10", "1/12 10"]);
+    assert.deepEqual(next({ scheduleDays: "Tue", startTime: "09:00", endTime: "10:00" }, { limit: 1 }), ["1/5 9"]);
+    assert.deepEqual(next({ scheduleDays: "Mon, Wed", startDate: "2027-01-05", startTime: "19:00" }, { limit: 2 }), ["1/6 19", "1/11 19"]);
+    assert.deepEqual(next({ scheduleDays: "Tue", startTime: "10:00", endTime: "12:00" }, { until: "2027-01-06" }), ["12/29 10", "1/5 10"]);
+    assert.deepEqual(next({ startDate: "2027-02-01", startTime: "08:00" }), ["2/1 8"]);
+    assert.deepEqual(next({ startDate: "2026-11-25" }), []);
+});

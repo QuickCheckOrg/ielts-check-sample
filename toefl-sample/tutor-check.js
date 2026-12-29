@@ -1,7 +1,7 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq } from "./js/tutor-model.js?v=20261229-academy";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq, upcomingSessions } from "./js/tutor-model.js?v=20261229-myclass";
 import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261109-course-faq";
 
 const $ = id => document.getElementById(id);
@@ -568,7 +568,7 @@ function syncMarketplaceNavigation() {
     const browsing = !$("browseLayout").hidden && $("courseEditor").hidden;
     document.body.classList.toggle("marketplace-browsing", browsing);
     document.body.classList.toggle("marketplace-classes", browsing && classesView);
-    $("qcnavMarketplaceStudentSidebar").hidden = browsing || teacher;
+    $("qcnavMarketplaceStudentSidebar").hidden = teacher;
     $("qcnavMarketplaceTeacherSidebar").hidden = browsing || !teacher;
     $("cartButton").hidden = teacher;
     const classesShown = classesView && $("teacherStudio").hidden;
@@ -588,8 +588,9 @@ function syncMarketplaceNavigation() {
         homeLink.href = teacher ? "tutor-check.html?studio=1" : "index.html";
         currentLink(homeLink, studio);
     }
-    currentLink($("browseTab"), !studio);
-    $("classesTab").hidden = teacher;
+    currentLink($("browseTab"), !studio && (teacher || !classesShown));
+    currentLink($("classesTab"), classesShown);
+    $("qcnavMarketplaceStudentSidebar").querySelectorAll('[href^="tutor-check.html"]').forEach(link => currentLink(link, link.search.includes("classes=1") === classesShown));
     currentLink($("classesTab"), classesShown);
     const teacherLinks = $("qcnavMarketplaceTeacherSidebar");
     if (teacherLinks) {
@@ -635,63 +636,179 @@ const CLASS_STATUS = {
     declined: ["Declined", "class-status--closed"],
     cancelled: ["Cancelled", "class-status--closed"]
 };
-function classCard(id, request) {
-    const course = courses[request.courseId];
-    const [label, tone] = CLASS_STATUS[request.status] || [request.status, "class-status--closed"];
-    const node = el("article", "class-card");
-    node.dataset.requestId = id;
+let classTab = "", scheduleExpanded = false;
+const CLASS_TABS = [["active", "My Class", "player-play"], ["upcoming", "Upcoming", "calendar-event"], ["completed", "Completed", "circle-check"], ["closed", "Closed", "circle-x"]];
+const curriculumLines = course => String(course?.curriculum || "").split(/\r?\n/).filter(line => line.trim());
+/* Learners tick lessons off themselves; the count stays in this browser. */
+const progressKey = () => `qc-class-progress:${uid}`;
+function lessonProgress() {
+    try { return JSON.parse(localStorage.getItem(progressKey())) || {}; } catch { return {}; }
+}
+function classProgress(courseId) {
+    const total = curriculumLines(courses[courseId]).length;
+    const done = Math.min(Math.max(Number(lessonProgress()[courseId]) || 0, 0), total);
+    return { total, done, percent: total ? Math.round(done / total * 100) : 0 };
+}
+function setLessonsDone(courseId, done) {
+    try { localStorage.setItem(progressKey(), JSON.stringify({ ...lessonProgress(), [courseId]: done })); }
+    catch { throw new Error("This browser could not save your progress."); }
+    renderClasses();
+}
+function classGroup(request) {
+    if (request.status === "pending") return "upcoming";
+    if (request.status !== "accepted") return "closed";
+    const { total, done } = classProgress(request.courseId);
+    if (total && done === total) return "completed";
+    const start = courses[request.courseId]?.startDate;
+    return start && new Date(`${start}T00:00:00`) > new Date() ? "upcoming" : "active";
+}
+const shortDate = value => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(value);
+/* A large play button and the real length replace the browser controls until the intro starts. */
+function classMedia(course) {
     const media = el("div", "class-card-media");
     media.append(course ? cover(course) : el("div", "course-cover course-cover--fallback"));
+    const video = media.querySelector("video");
+    if (!video) return media;
+    video.controls = false;
+    const play = action("", "class-play", () => { video.controls = true; play.remove(); length.remove(); return video.play(); });
+    play.append(icon("player-play-filled"));
+    play.setAttribute("aria-label", `Play the intro of ${course.title}`);
+    const length = el("span", "class-length");
+    length.hidden = true;
+    video.addEventListener("loadedmetadata", () => {
+        if (!Number.isFinite(video.duration)) return;
+        const seconds = Math.round(video.duration);
+        length.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        length.hidden = false;
+    });
+    video.addEventListener("error", () => { play.remove(); length.remove(); }, { once: true });
+    media.append(play, length);
+    return media;
+}
+function classCard(id, request) {
+    const course = courses[request.courseId];
+    const group = classGroup(request);
+    const accepted = request.status === "accepted";
+    const title = request.agreement?.courseTitle || course?.title || "Course unavailable";
+    let [label, tone] = CLASS_STATUS[request.status] || [request.status, "class-status--closed"];
+    if (group === "completed") label = "Completed";
+    else if (accepted && group === "upcoming") label = `Starts ${shortDate(new Date(`${course.startDate}T00:00:00`))}`;
+    const node = el("article", "class-card");
+    node.dataset.requestId = id;
     const body = el("div", "class-card-body");
-    const top = el("div", "class-card-top");
-    top.append(el("span", `class-status ${tone}`, label), el("span", "class-card-date", new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(request.createdAt || 0))));
-    const teacher = course ? courseTeacher(course) : "";
-    body.append(top, el("h4", "", request.agreement?.courseTitle || course?.title || "Course unavailable"));
-    if (teacher) body.append(el("p", "class-card-teacher", `with ${teacher}`));
-    if (request.agreement) body.append(agreementSection(request.agreement));
-    if (request.status === "accepted" && course?.schedule) {
-        const schedule = el("p", "class-card-schedule");
-        schedule.append(icon("calendar-event"), el("span", "", course.schedule));
-        body.append(schedule);
-    } else if (request.status === "pending") body.append(el("p", "class-card-note", `Requested at ${rupiah(request.price)}. No payment has been collected.`));
-    const buttons = el("div", "row-actions");
+    body.append(el("span", `class-status ${tone}`, label), el("h3", "", title));
     if (course) {
-        const open = action(request.status === "accepted" ? "Open class" : "View course", request.status === "accepted" ? "primary" : "", () => showCourse(request.courseId));
+        const name = courseTeacher(course);
+        const teacher = el("p", "class-card-teacher");
+        const avatar = el("span", "class-card-avatar", name.trim().charAt(0).toUpperCase());
+        avatar.setAttribute("aria-hidden", "true");
+        const photo = teacherIdentities[course.teacherId]?.photoURL;
+        if (photo) {
+            const image = el("img"); image.src = photo; image.alt = ""; image.loading = "lazy";
+            image.addEventListener("error", () => image.remove(), { once: true });
+            avatar.append(image);
+        }
+        teacher.append(avatar, `by ${name}`);
+        const statistics = stats()[request.courseId];
+        const rating = el("p", "class-card-rating");
+        rating.append(icon(statistics.count ? "star-filled" : "star"), statistics.count
+            ? `${statistics.rating.toFixed(1)} (${statistics.count} review${statistics.count === 1 ? "" : "s"})` : "No reviews yet");
+        body.append(teacher, rating);
+    }
+    const { total, done, percent } = classProgress(request.courseId);
+    if (accepted && total) {
+        const progress = el("div", "class-progress");
+        const bar = el("div", "class-progress-bar");
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-label", `Your progress in ${title}`);
+        bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(percent));
+        const fill = el("span"); fill.style.width = `${percent}%`; bar.append(fill);
+        progress.append(el("p", "", `Your Progress · ${done} of ${total} lesson${total === 1 ? "" : "s"}`), bar, el("strong", "", `${percent}%`));
+        body.append(progress);
+    } else if (request.status === "pending") body.append(el("p", "class-card-note", `Requested at ${rupiah(request.price)}. No payment has been collected.`));
+    if (request.agreement) {
+        const terms = el("details", "class-terms");
+        terms.append(el("summary", "", "Course agreement"), el("p", "detail-copy", agreementText(request.agreement)));
+        body.append(terms);
+    }
+
+    const menu = el("details", "class-menu");
+    const toggle = el("summary"); toggle.append(icon("dots-vertical"));
+    toggle.setAttribute("aria-label", `More options for ${title}`); toggle.dataset.focusKey = "menu";
+    const list = el("div", "class-menu-list");
+    const item = (text, glyph, callback) => {
+        const button = action(text, "", callback, $("classesError"));
+        button.prepend(icon(glyph)); button.dataset.focusKey = "menu"; list.append(button);
+        return button;
+    };
+    const itemLink = (text, glyph, href) => { const link = el("a", "", text); link.href = href; link.prepend(icon(glyph)); list.append(link); };
+    if (accepted && done < total) item("Mark next lesson done", "circle-check", () => setLessonsDone(request.courseId, done + 1));
+    if (accepted && done) item("Undo last lesson", "arrow-back-up", () => setLessonsDone(request.courseId, done - 1));
+    if (accepted) itemLink("Message teacher", "message-circle", `message.html?to=${encodeURIComponent(request.teacherId)}`);
+    itemLink("Teacher profile", "user", `profile.html?uid=${encodeURIComponent(request.teacherId)}`);
+    if (request.status === "pending") item("Cancel request", "x", () => changeRequest(id, "cancelled")).classList.add("is-danger");
+    menu.append(toggle, list);
+    node.append(classMedia(course), body, menu);
+    if (course) {
+        const open = action(`${accepted ? group === "completed" ? "Review Class" : "Continue Learning" : "View Course"} →`, "class-open", () => showCourse(request.courseId));
+        open.setAttribute("aria-label", `${open.textContent.replace(" →", "")}: ${title}`);
         open.dataset.focusKey = "open";
-        buttons.append(open);
+        node.append(open);
     }
-    if (request.status === "accepted") {
-        const message = el("a", "class-card-link", "Message teacher");
-        message.href = `message.html?to=${encodeURIComponent(request.teacherId)}`;
-        buttons.append(message);
-    } else {
-        const profile = el("a", "class-card-link", "Teacher profile");
-        profile.href = `profile.html?uid=${encodeURIComponent(request.teacherId)}`;
-        buttons.append(profile);
-    }
-    if (request.status === "pending") {
-        const cancel = action("Cancel request", "text-button class-card-cancel", () => changeRequest(id, "cancelled"), $("classesError"));
-        cancel.dataset.focusKey = "cancel";
-        buttons.append(cancel);
-    }
-    body.append(buttons);
-    node.append(media, body);
     return node;
 }
-function renderClasses() {
-    const rows = Object.entries(requests).sort(([, a], [, b]) => (b.createdAt || 0) - (a.createdAt || 0));
-    const open = rows.filter(([, request]) => request.status === "accepted" || request.status === "pending").length;
-    if ($("classesTab")) {
-        $("classesCount").textContent = open ? String(open) : "";
-        $("classesCount").hidden = !open;
-        $("classesTab").setAttribute("aria-label", open ? `My classes, ${open} open` : "My classes");
+function renderClassSchedule() {
+    const target = $("classSchedule");
+    const accepted = Object.values(requests).filter(request => request.status === "accepted" && courses[request.courseId] && classGroup(request) !== "completed");
+    const sessions = accepted.flatMap(request => upcomingSessions(courses[request.courseId], { until: request.agreement?.completionDeadline })
+        .map(date => ({ date, request, course: courses[request.courseId] }))).sort((a, b) => a.date - b.date);
+    $("scheduleAll").hidden = sessions.length < 2;
+    $("scheduleAll").setAttribute("aria-expanded", String(scheduleExpanded));
+    $("scheduleAll").textContent = scheduleExpanded ? "Show Less" : "See All →";
+    target.replaceChildren();
+    if (!sessions.length) {
+        target.append(el("p", "class-schedule-empty", accepted.length ? "Your teacher has not set class dates yet. Message them to agree on a time." : "Your next class appears here once a teacher accepts your request."));
+        return;
     }
+    sessions.slice(0, scheduleExpanded ? 6 : 1).forEach(({ date, request, course }, index) => {
+        const row = el("div", "class-session");
+        const day = el("time", "class-session-date");
+        day.dateTime = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        day.append(el("span", "", new Intl.DateTimeFormat("en", { month: "short" }).format(date)), el("strong", "", String(date.getDate())));
+        const copy = el("div");
+        copy.append(el("h4", "", course.title), el("p", "", course.startTime ? [course.startTime, course.endTime].filter(Boolean).join(" – ") : "Time to be arranged"));
+        if (course.mode) {
+            const mode = el("p", "", course.mode === "online" ? "Online" : "In person");
+            mode.prepend(icon(course.mode === "online" ? "video" : "map-pin"));
+            copy.append(mode);
+        }
+        row.append(day, copy);
+        target.append(row);
+        if (index) return;
+        // Teachers can put the meeting link in the course's schedule or access details.
+        const meeting = String(course.schedule || "").match(/https:\/\/[^\s<>"')]+/)?.[0].replace(/[.,;]+$/, "");
+        const join = el("a", "class-join", meeting ? "Join Class" : "Ask for Class Link");
+        join.href = meeting || `message.html?to=${encodeURIComponent(request.teacherId)}`;
+        if (meeting) { join.target = "_blank"; join.rel = "noopener noreferrer"; }
+        join.prepend(icon(meeting ? "video-filled" : "message-circle"));
+        if (meeting || course.mode !== "offline") target.append(join);
+    });
+}
+function renderClasses() {
     if ($("myClasses").hidden) return;
-    const content = $("classesContent");
-    const focused = content.contains(document.activeElement) ? document.activeElement : null;
+    const content = $("classesContent"), tabs = $("classTabs");
+    const focused = $("myClasses").contains(document.activeElement) ? document.activeElement : null;
     const focusRequest = focused?.closest(".class-card")?.dataset.requestId;
-    const focusKey = focused?.dataset.focusKey;
+    const focusKey = focused?.dataset.focusKey, focusTab = focused?.dataset.classTab;
+    const rows = Object.entries(requests).sort(([, a], [, b]) => (b.createdAt || 0) - (a.createdAt || 0));
+    const groups = Object.fromEntries(CLASS_TABS.map(([id]) => [id, []]));
+    rows.forEach(row => groups[classGroup(row[1])].push(row));
+    const ready = authReady && Boolean(uid) && requestsReady && catalogReady;
     content.replaceChildren();
+    tabs.hidden = !ready || !rows.length;
+    renderClassSchedule();
+    const firstActive = rows.find(([, request]) => request.status === "accepted");
+    $("quickMessage").href = firstActive ? `message.html?to=${encodeURIComponent(firstActive[1].teacherId)}` : "message.html";
     const emptyState = (glyph, title, text, linkText, href) => {
         const empty = el("div", "empty-state");
         empty.append(icon(glyph), el("h3", "", title), el("p", "muted", text));
@@ -705,36 +822,63 @@ function renderClasses() {
         content.append(emptyState("lock", "Sign in to see your classes", "Your accepted classes and enrollment requests appear here after you sign in.", "Sign in", "signup.html"));
         return;
     }
-    if (!authReady || !requestsReady) {
-        content.setAttribute("aria-busy", "true");
+    content.setAttribute("aria-busy", String(!ready));
+    if (!ready) {
         content.append(el("div", "skeleton class-skeleton"), el("div", "skeleton class-skeleton"));
         return;
     }
-    content.setAttribute("aria-busy", "false");
     if (!rows.length) {
         content.append(emptyState("school", "No classes yet", "Find a course you like and send an enrollment request. Accepted classes appear here.", "Browse courses", "tutor-check.html"));
         return;
     }
-    [
-        ["Active classes", rows.filter(([, request]) => request.status === "accepted")],
-        ["Waiting for the teacher", rows.filter(([, request]) => request.status === "pending")],
-        ["Past requests", rows.filter(([, request]) => !["accepted", "pending"].includes(request.status))]
-    ].forEach(([title, group]) => {
-        if (!group.length) return;
-        const section = el("section", "class-group");
-        const heading = el("h3", "class-group-title", title);
-        heading.append(el("span", "class-group-count", String(group.length)));
-        const list = el("div", "class-list");
-        group.forEach(([id, request]) => list.append(classCard(id, request)));
-        section.append(heading, list);
-        content.append(section);
-    });
-    if (focusRequest && focusKey) {
+    if (!classTab || classTab === "closed" && !groups.closed.length) classTab = CLASS_TABS.find(([id]) => groups[id].length)[0];
+    tabs.replaceChildren(...CLASS_TABS.filter(([id]) => id !== "closed" || groups.closed.length).map(([id, label, glyph]) => {
+        const button = action(`${label} (${groups[id].length})`, id === classTab ? "active" : "", () => { classTab = id; renderClasses(); });
+        button.prepend(icon(glyph));
+        button.dataset.classTab = id;
+        button.setAttribute("aria-pressed", String(id === classTab));
+        return button;
+    }));
+    const list = el("div", "class-list");
+    groups[classTab].forEach(([id, request]) => list.append(classCard(id, request)));
+    if (!groups[classTab].length) list.append(el("p", "class-none", {
+        active: "No class is running right now. Check Upcoming for classes that start later.",
+        upcoming: "No upcoming classes or waiting requests.",
+        completed: "Classes move here once you mark every lesson as done."
+    }[classTab]));
+    content.append(list);
+    if (focusTab) tabs.querySelector(`[data-class-tab="${focusTab}"]`)?.focus({ preventScroll: true });
+    else if (focusRequest && focusKey) {
         const card = [...content.querySelectorAll(".class-card")].find(node => node.dataset.requestId === focusRequest);
         const control = card?.querySelector(`[data-focus-key="${focusKey}"]`);
-        (control && !control.disabled ? control : $("myClassesTitle")).focus({ preventScroll: true });
+        (control && !control.disabled ? control : tabs.querySelector(".active")).focus({ preventScroll: true });
     }
 }
+function toggleSchedule(open) {
+    scheduleExpanded = open;
+    renderClassSchedule();
+}
+$("scheduleAll").addEventListener("click", () => toggleSchedule(!scheduleExpanded));
+$("exploreCourses").addEventListener("click", () => openCatalog());
+$("quickCourses").addEventListener("click", () => {
+    classTab = "active";
+    renderClasses();
+    const target = $("classTabs").querySelector(".active") || $("classesContent");
+    target.scrollIntoView({ block: "center" });
+    target.focus?.({ preventScroll: true });
+});
+$("quickSchedule").addEventListener("click", () => {
+    toggleSchedule(true);
+    $("classScheduleTitle").scrollIntoView({ block: "center" });
+    $("classScheduleTitle").focus({ preventScroll: true });
+});
+document.addEventListener("click", event => document.querySelectorAll(".class-menu[open]").forEach(menu => { if (!menu.contains(event.target)) menu.open = false; }));
+document.addEventListener("keydown", event => {
+    const menu = event.key === "Escape" && document.querySelector(".class-menu[open]");
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+});
 function renderStudio() {
     if (role !== "teacher") { $("teacherStudio").hidden = true; return; }
     renderVerificationStatus();
@@ -2513,14 +2657,10 @@ $("resetFilters").addEventListener("click", resetFilters);
 $("cartButton").addEventListener("click", () => { if (requireLogin()) { $("cartError").hidden = true; $("cartStatus").textContent = ""; renderCart(); openDialog("cartDialog"); } });
 // Delegated, because the navbar redraws these links when the account role changes.
 document.querySelector(".qcnav-links").addEventListener("click", event => {
-    if (!event.target.closest("#browseTab") || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    const tab = event.target.closest("#browseTab,#classesTab");
+    if (!tab || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
     event.preventDefault();
-    openCatalog();
-});
-$("classesTab").addEventListener("click", event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
-    event.preventDefault();
-    $("qcnavAccountBtn").click(); // closes the menu this link sits in
+    if (tab.id === "browseTab") return openCatalog();
     if (classesView && !$("browseLayout").hidden) return;
     showClasses(true, false);
     window.scrollTo(0, 0);

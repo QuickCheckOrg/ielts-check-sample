@@ -39,14 +39,15 @@
   const homeIcon = `<svg class="lucide qcnav-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="qcnav-home-body" d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="qcnav-home-line" d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path class="qcnav-home-door" d="M12 14v3.5" stroke="#12465a" stroke-width="3"/></svg>`;
   const link = (href, icon, label, active, extra = "") => `<a class="qcnav-link${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}>${icon === "house" ? homeIcon : `<i data-lucide="${icon}"></i>`}<span data-i18n>${label}</span></a>`;
   const homeHref = (role) => role === "teacher" ? "tutor-check.html?studio=1" : "index.html";
-  // Same three links on every page; the marketplace script needs the id to switch views without reloading.
+  // Same links on every page; the marketplace script needs the ids to switch views without reloading.
+  const classesPage = marketplacePage && marketplaceParams.get("classes") === "1";
   const topLinks = (role) => link(homeHref(role), "house", "Home", role === "teacher" ? marketplaceStudioPage : pageKey === "dashboard", ' id="qcnavHomeLink"')
     + link("social.html#community", "globe", "Explore", pageKey === "social")
-    + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !(role === "teacher" && marketplaceStudioPage), marketplacePage ? ' id="browseTab"' : "");
-  // The marketplace has no student sidebar, so these two live in its account menu.
+    + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !(role === "teacher" ? marketplaceStudioPage : classesPage), marketplacePage ? ' id="browseTab"' : "")
+    + (role === "teacher" ? "" : link("tutor-check.html?classes=1", "circle-play", "My Class", classesPage, marketplacePage ? ' id="classesTab"' : ""));
+  // The Academy catalog has no sidebar, so Messages also lives in its account menu.
   const marketplaceAccountLinks = marketplacePage
-    ? `<a class="qcnav-account-item" href="tutor-check.html?classes=1" id="classesTab"><i data-lucide="book-open"></i><span data-i18n>My Classes</span><span id="classesCount" class="market-tab-count" hidden></span></a>
-        <a class="qcnav-account-item" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`
+    ? `<a class="qcnav-account-item" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`
     : "";
   const marketplaceCart = marketplacePage
     ? `<button id="cartButton" class="qcnav-icon-btn mkt-cart" type="button" aria-label="Cart"><i data-lucide="shopping-cart"></i><span id="cartCount" class="qcnav-badge" hidden>0</span></button>`
@@ -87,6 +88,7 @@
        <a class="qcnav-item${cls("profile")}" href="profile.html"${cur("profile")}><span class="qcnav-ico"><i data-lucide="user-round"></i></span><span class="qcnav-text" data-i18n>Profile</span></a>
        <a class="qcnav-item${cls("message")}" href="message.html" data-message-link="Message"${cur("message")}><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span class="qcnav-text" data-i18n>Message</span></a>
        <a class="qcnav-item${cls("social")}" href="social.html#community"${cur("social")}><span class="qcnav-ico"><i data-lucide="globe"></i></span><span class="qcnav-text" data-i18n>Explore</span></a>
+       ${sideItem("tutor-check.html?classes=1", "circle-play", "My Classes", classesPage)}
        <div class="qcnav-divider"></div>
        <div class="qcnav-label" data-developer-only hidden data-i18n>Admin</div>
        <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
@@ -94,24 +96,12 @@
        <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
   const marketplaceSidebar = marketplacePage
     ? `<nav id="qcnavMarketplaceStudentSidebar" aria-label="Student navigation">
-         <div class="qcnav-label" data-i18n>Student</div>
-         <a class="qcnav-item" href="index.html"><span class="qcnav-ico"><i data-lucide="house"></i></span><span class="qcnav-text" data-i18n>Home</span></a>
-         <a class="qcnav-item" href="section 1.html"><span class="qcnav-ico"><i data-lucide="file-text"></i></span><span class="qcnav-text" data-i18n>Practice Test</span></a>
-         <a class="qcnav-item" href="section 2.html"><span class="qcnav-ico"><i data-lucide="shield-check"></i></span><span class="qcnav-text" data-i18n>Mock Test</span></a>
-         <div class="qcnav-divider"></div>
-         <div class="qcnav-label" data-i18n>Study</div>
-         <a class="qcnav-item" href="MyProgress.html"><span class="qcnav-ico"><i data-lucide="chart-line"></i></span><span class="qcnav-text" data-i18n>Progress</span></a>
-         <a class="qcnav-item" href="study-plan.html"><span class="qcnav-ico"><i data-lucide="calendar-days"></i></span><span class="qcnav-text" data-i18n>Calendar</span></a>
-         <a class="qcnav-item active" href="tutor-check.html" aria-current="page"><span class="qcnav-ico"><i data-lucide="shopping-bag"></i></span><span class="qcnav-text" data-i18n>Academy</span></a>
-         <a class="qcnav-item" href="material-preview.html"><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text" data-i18n>Study Materials</span></a>
-         <div class="qcnav-divider"></div>
-         <div class="qcnav-label" data-i18n>Community</div>
-         <a class="qcnav-item" href="social.html#community"><span class="qcnav-ico"><i data-lucide="globe"></i></span><span class="qcnav-text" data-i18n>Explore</span></a>
-         <a class="qcnav-item" href="message.html"><span class="qcnav-ico"><i data-lucide="message-circle"></i></span><span class="qcnav-text" data-i18n>Messages</span></a>
-         <a class="qcnav-item" href="profile.html"><span class="qcnav-ico"><i data-lucide="user-round"></i></span><span class="qcnav-text" data-i18n>Profile</span></a>
-         <div class="qcnav-divider"></div>
-         <a class="qcnav-item" href="../ielts/calendar.html"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
-       <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>
+         ${studentSidebar}
+         <div class="qcnav-promo">
+           <img src="../asset/course/rocket.svg" alt="">
+           <p data-i18n>Chat, learn, and grow together!</p>
+           <a class="qcnav-promo-link" href="social.html#community"><span data-i18n>Explore More</span> →</a>
+         </div>
        </nav>
        ${teacherSidebar("qcnavMarketplaceTeacherSidebar", true)}`
     : "";
@@ -226,7 +216,7 @@
 <div class="qcnav-scrim" id="qcnavScrim"></div>
 <aside class="qcnav-sidebar" id="qcnavSidebar" aria-label="${marketplacePage || navRole === "teacher" ? "Quick Check navigation" : "TOEFL navigation"}" data-i18n-attr="aria-label">
   <div class="qcnav-sidebar-top">
-    <span class="qcnav-label" id="qcnavSidebarLabel">${marketplacePage || navRole === "teacher" ? "Quick Check" : "TOEFL ITP"}</span>
+    <span class="qcnav-label" id="qcnavSidebarLabel">${navRole === "teacher" ? "Quick Check" : "TOEFL ITP"}</span>
     <button class="qcnav-collapse" id="qcnavCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
   </div>
   ${sidebarFor(navRole)}
@@ -357,8 +347,8 @@ ${dockFor(navRole)}</div>`;
       while (top.nextSibling) top.nextSibling.remove();
       top.insertAdjacentHTML("afterend", sidebarFor(role));
       sidebar.setAttribute("aria-label", tr(quickChrome ? "Quick Check navigation" : "TOEFL navigation"));
-      doc.getElementById("qcnavSidebarLabel").textContent = quickChrome ? "Quick Check" : "TOEFL ITP";
     }
+    doc.getElementById("qcnavSidebarLabel").textContent = role === "teacher" ? "Quick Check" : "TOEFL ITP";
     doc.querySelector(".qcnav-dock").outerHTML = dockFor(role);
     bindDock();
     doc.querySelectorAll("[data-developer-only]").forEach((el) => { el.hidden = !developerAccess; });

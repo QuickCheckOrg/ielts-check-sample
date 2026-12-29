@@ -21,9 +21,6 @@ body.tutor-page.marketplace-browsing { background:var(--mp-page); color:var(--mp
 .tutor-page .qcnav-upgrade .lucide { color:#ffc94d; fill:#ffc94d; }
 .tutor-page .qcnav-links .lucide { width:18px; height:18px; }
 .tutor-page .qcnav-links .qcnav-ico { position:relative; display:inline-grid; }
-.market-tab-count { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--mp-soft); color:var(--mp-teal); font-size:12px; }
-.market-tab-count[hidden] { display:none; }
-.qcnav-account-item .market-tab-count { margin-left:auto; }
 .qcnav-account-item .qcnav-ico { position:relative; display:inline-grid; }
 
 .tutor-page .mkt-cart { position:relative; width:34px; height:34px; min-height:0; }
@@ -40,9 +37,8 @@ body.marketplace-browsing .marketplace { width:100%; max-width:1600px; padding:2
 .browse-layout[hidden],.browse-layout [data-browse-only][hidden],.my-classes[hidden] { display:none; }
 .mkt-hero,.mkt-chips,.my-classes { grid-column:1/-1; min-width:0; }
 .course-results { min-width:0; scroll-margin-top:calc(var(--qcnav-top-height) + 16px); outline:0; }
-body.marketplace-browsing.marketplace-classes .marketplace { max-width:1088px; }
-body.tutor-page.qcnav.marketplace-browsing,body.tutor-page.qcnav.marketplace-browsing.qcnav-collapsed { --qcnav-w:0px; }
-body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
+body.tutor-page.qcnav.marketplace-browsing:not(.marketplace-classes) { --qcnav-w:0px; }
+body.marketplace-browsing:not(.marketplace-classes) :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 
 .tutor-page .mkt-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 18px; border:1px solid transparent; border-radius:8px; background:var(--mp-teal); color:#fff; font-size:14px; font-weight:700; text-decoration:none; transition:background-color .16s ease,transform .16s ease; }
 .tutor-page .mkt-btn:hover:not(:disabled) { background:var(--mp-teal-hover); }

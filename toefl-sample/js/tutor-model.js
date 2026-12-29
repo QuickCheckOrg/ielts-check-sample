@@ -6,6 +6,48 @@ export const TUTOR_CATEGORIES = [
     ["others", "Others", "category"]
 ];
 export const TUTOR_TYPES = { live: "Live Classes", self: "Self-Paced", package: "Packages" };
+const DAY_NAMES = [["sunday", "sun", "minggu", "ahad"], ["monday", "mon", "senin"], ["tuesday", "tues", "tue", "selasa"],
+    ["wednesday", "wed", "rabu"], ["thursday", "thurs", "thur", "thu", "kamis"], ["friday", "fri", "jumat"], ["saturday", "sat", "sabtu"]];
+/* Teachers type class days freely, in English or Indonesian. Returns weekday numbers, Sunday first. */
+export function classDays(text) {
+    const clean = String(text || "").toLowerCase().replace(/['’]/g, "");
+    if (/\b(every ?day|daily|setiap hari)\b/.test(clean)) return [0, 1, 2, 3, 4, 5, 6];
+    const days = new Set();
+    if (/\bweekdays?\b/.test(clean)) [1, 2, 3, 4, 5].forEach(day => days.add(day));
+    if (/\bweekends?\b/.test(clean)) [0, 6].forEach(day => days.add(day));
+    const found = [...clean.matchAll(/[a-z]+/g)].map(match => ({
+        day: DAY_NAMES.findIndex(names => names.some(name => match[0] === name || match[0] === `${name}s`)),
+        start: match.index, end: match.index + match[0].length
+    })).filter(item => item.day >= 0);
+    found.forEach((item, index) => {
+        days.add(item.day);
+        const next = found[index + 1];
+        if (next && /^\s*(-|–|to|until|sampai|s\/d)\s*$/.test(clean.slice(item.end, next.start))) {
+            for (let day = item.day; day !== next.day; day = (day + 1) % 7) days.add(day);
+        }
+    });
+    return [...days].sort();
+}
+/* Next class dates (local time) from the days and times the teacher entered. */
+export function upcomingSessions(course, { now = new Date(), limit = 3, until = "" } = {}) {
+    const at = (date, time, fallback) => {
+        const [hours, minutes] = (time || fallback).split(":").map(Number);
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
+    };
+    const days = classDays(course.scheduleDays);
+    const start = course.startDate ? new Date(`${course.startDate}T00:00:00`) : null;
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const first = start && start > today ? start : today;
+    const last = until ? new Date(`${until}T23:59:59`) : null;
+    const sessions = [];
+    for (let offset = 0; offset < (days.length ? 7 * limit + 7 : 1) && sessions.length < limit; offset++) {
+        const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + offset);
+        if (last && date > last) break;
+        if (days.length ? !days.includes(date.getDay()) : !start || +date !== +start) continue;
+        if (at(date, course.endTime || course.startTime, "23:59") >= now) sessions.push(at(date, course.startTime, "00:00"));
+    }
+    return sessions;
+}
 export function courseFaq(input, { draft = false } = {}) {
     if (input.faqCustomized !== true) return [
         { question: "How do I join this course?", answer: "Choose Book a Class to send an enrollment request. The teacher will follow up about the schedule." },
