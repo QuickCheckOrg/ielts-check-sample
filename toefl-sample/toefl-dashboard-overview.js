@@ -7,7 +7,6 @@
         { key: "toefl_section3_result", section: "reading", defaultTotal: 50 }
     ];
     const SCORE_GOAL = 550;
-    const SCORE_MIN = 310;
     const SCORE_MAX = 677;
 
     function getNode(selector) {
@@ -69,16 +68,14 @@
         const deltaNode = getNode("#scoreGoalDelta");
         const progress = getNode(".score-goal__track");
         const fill = getNode(".score-goal__fill");
-        const bars = [...document.querySelectorAll(".score-summary__bars span")];
 
         if (!results.length) {
             if (scoreNode) scoreNode.textContent = "—";
             if (cefrNode) cefrNode.textContent = "";
             if (dateNode) dateNode.textContent = "Complete a test to see your score.";
             if (deltaNode) deltaNode.textContent = "No score yet";
-            if (progress) progress.setAttribute("aria-valuenow", String(SCORE_MIN));
+            if (progress) progress.setAttribute("aria-valuenow", "0");
             if (fill) fill.style.width = "0%";
-            bars.forEach((bar) => bar.style.setProperty("--bar-height", "6px"));
             return;
         }
 
@@ -90,8 +87,8 @@
             .slice()
             .sort((left, right) => Date.parse(right.submittedAt || right.setDate || 0) - Date.parse(left.submittedAt || left.setDate || 0))[0];
         const latestDate = formatDate(latest.submittedAt || latest.setDate);
-        const scoreRatio = Math.max(0, Math.min(1, (score - SCORE_MIN) / (SCORE_MAX - SCORE_MIN)));
-        const progressWidth = `${scoreRatio * 100}%`;
+        // The bar shows how much of the goal score has been reached.
+        const progressWidth = `${Math.min(1, score / SCORE_GOAL) * 100}%`;
 
         if (scoreNode) scoreNode.textContent = String(score);
         if (cefrNode) cefrNode.textContent = ` / ${getCefrLevel(score)}`;
@@ -110,12 +107,8 @@
                 ? "At your goal"
                 : `${Math.abs(difference)} pts ${difference > 0 ? "above" : "to goal"}`;
         }
-        if (progress) progress.setAttribute("aria-valuenow", String(score));
+        if (progress) progress.setAttribute("aria-valuenow", String(Math.min(score, SCORE_GOAL)));
         if (fill) fill.style.width = progressWidth;
-        bars.forEach((bar, index) => {
-            const maxHeight = [22, 33, 45, 56][index];
-            bar.style.setProperty("--bar-height", `${6 + scoreRatio * (maxHeight - 6)}px`);
-        });
     }
 
     function renderActivity() {

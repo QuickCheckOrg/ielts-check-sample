@@ -4203,9 +4203,10 @@ body {
     <link rel="stylesheet" href="site-navbar.css?v=20261228-collapsed-compact">
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="card-calendar.css"/>
-    <link rel="stylesheet" href="card-strike.css"/>
+    <link rel="stylesheet" href="welcome-card.css?v=20261229-hero"/>
+    <link rel="stylesheet" href="card-strike.css?v=20261229-hero"/>
     <script src="card-calendar.js" defer></script>
-    <script src="card-strike.js" defer></script>
+    <script src="card-strike.js?v=20261229-hero" defer></script>
 
     <style id="partner-card-reference">
         .partner-card { height: auto; min-height: 0; overflow: visible; background: #fff; border: 1px solid #e3ecf0; border-radius: 22px; box-shadow: 0 10px 28px rgba(12, 34, 84, .14); color: #0c2254; }
@@ -4299,36 +4300,6 @@ body {
         }
         body .shell .page-content::before, body .shell .page-content::after { content: none !important; background: none !important; }
     </style>
-    <style id="dashboard-redesign">
-        body .dashboard-widget .widget-summary { gap: 14px; padding: 22px; border-radius: 22px; background: #fff; border: 1px solid #dbe9e7; box-shadow: 0 10px 26px rgba(15, 61, 58, .08); }
-        body .dashboard-widget .widget-header { align-items: center; gap: 16px; }
-        body .dashboard-widget .user-info { gap: 14px; }
-        body .dashboard-widget .welcome-title { font: 800 26px/1.15 "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
-        body .dashboard-widget .subtitle { color: #4d6b67; font-size: 14px; }
-        body .dashboard-widget .widget-user-test { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; order: 3; }
-        body .dashboard-widget .preview-mock-test, body .dashboard-widget .preview-practice-test, body .dashboard-widget .preview-total-activity, body .dashboard-widget .preview-study-time { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 14px 16px; border-radius: 999px; border: 0; }
-        body .dashboard-widget .preview-mock-test { background: #1f5673; color: #fff; }
-        body .dashboard-widget .preview-practice-test { background: #e6f5f3; color: #0c2c2a; }
-        body .dashboard-widget .preview-total-activity { background: #dcf7e4; color: #0c2c2a; }
-        body .dashboard-widget .preview-study-time { background: #e2ecfb; color: #0c2c2a; }
-        body .dashboard-widget .preview-mock-test > .ti, body .dashboard-widget .preview-practice-test > .ti, body .dashboard-widget .preview-total-activity > .ti, body .dashboard-widget .preview-study-time > .ti { font-size: 26px; }
-        body .dashboard-widget .preview-mock-test > .ti { color: #fff; }
-        body .dashboard-widget .preview-practice-test > .ti { color: #14807a; }
-        body .dashboard-widget .preview-total-activity > .ti { color: #1f9d4a; }
-        body .dashboard-widget .preview-study-time > .ti { color: #2d63c8; }
-        body .dashboard-widget .preview-content strong { display: block; font: 800 22px/1 "Plus Jakarta Sans", sans-serif; }
-        body .dashboard-widget .preview-content span { font-size: 12px; opacity: .85; }
-        body .dashboard-widget .preview-mock-test::after, body .dashboard-widget .preview-practice-test::after, body .dashboard-widget .preview-total-activity::after, body .dashboard-widget .preview-study-time::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translateY(-50%) rotate(45deg); opacity: .6; }
-        body .dashboard-widget .score-summary { border-radius: 18px; border: 1px solid #dbe9e7; background: #fff; padding: 18px; }
-        body .dashboard-widget .score-summary__heading h2 { font: 700 17px "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
-        body .dashboard-widget .score-summary__value { font: 800 44px/1 "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
-        body .dashboard-widget .strike-card { border-radius: 18px; border: 1px solid #dbe9e7; background: #fff; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-        body .dashboard-widget .strike-card .card-header .title { font: 700 17px "Plus Jakarta Sans", sans-serif; color: #0c2c2a; }
-        body .dashboard-widget .strike-reward { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #dcf7e4; color: #15803d; font: 600 13px "Plus Jakarta Sans", sans-serif; margin-top: auto; }
-        body .dashboard-widget .strike-reward > span { flex: 1 1 auto; }
-        body .dashboard-widget .strike-reward .ti-gift { font-size: 20px; }
-        @media (max-width: 720px) { body .dashboard-widget .widget-user-test { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    </style>
     <style id="partner-card-reference-ui">
         .partner-card { border-radius: 22px; }
         .partner-card .partner-card__face.partner-card-front { padding: 0; }
@@ -4363,15 +4334,6 @@ body {
         .partner-card .partner-search i { color: #6b7b92; font-size: 18px; }
         .partner-card .partner-explore { height: 48px; border-radius: 999px; background: linear-gradient(90deg, #0f8f8a, #0c3d6b); font: 700 15px "Plus Jakarta Sans", sans-serif; }
         .partner-card .partner-explore:hover { background: linear-gradient(90deg, #0c7f7a, #0a3459); }
-    </style>
-    <style id="dashboard-reference-match">
-        body .dashboard-widget .score-summary { background: #fff; border: 1px solid #d6eceb; border-radius: 18px; box-shadow: 0 6px 18px rgba(15, 122, 116, .06); }
-        body .dashboard-widget .score-goal { display: flex; align-items: center; gap: 10px; }
-        body .dashboard-widget .score-goal > span:first-child::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; background: #0f7a74; vertical-align: -2px; }
-        body .dashboard-widget .score-goal__track { flex: 1; }
-        body .dashboard-widget .strike-card { background: #fff; border: 1px solid #d6eceb; border-radius: 18px; box-shadow: 0 6px 18px rgba(15, 122, 116, .06); }
-        body .dashboard-widget .strike-card .day-card, body .dashboard-widget .strike-card [class*="day"] { background: #fff !important; border: 1px solid #e3efee !important; border-radius: 14px !important; }
-        body .dashboard-widget .strike-card [class*="day"] button, body .dashboard-widget .strike-card [class*="day"] .none { background: transparent !important; color: #8a9aa8 !important; box-shadow: none !important; }
     </style>
     <style id="calendar-clean-layout">
         body .month-panel { padding: 16px !important; position: relative; }
@@ -4408,12 +4370,6 @@ body {
     <style id="footer-edge-gap">
         body #qcsite-footer-mount { margin-left: calc(-1 * clamp(20px, 3vw, 40px) - 40px); margin-right: calc(-1 * clamp(20px, 3vw, 40px) - 40px); padding: 0 40px; background: #123537; }
         body #qcsite-footer-mount .qcsite-footer--dashboard { margin-left: 0; margin-right: 0; }
-    </style>
-    <style id="stat-pill-align">
-        body .dashboard-widget .widget-user-test > div > i { position: static !important; left: auto !important; top: auto !important; transform: none !important; margin: 0 !important; flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; font-size: 22px; }
-        body .dashboard-widget .widget-user-test > .preview-mock-test > i { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
-        body .dashboard-widget .widget-user-test > .preview-mock-test .preview-content strong, body .dashboard-widget .widget-user-test > .preview-mock-test .preview-content span { color: #fff; }
-        body .dashboard-widget .widget-user-test > div { padding-left: 10px; justify-content: flex-start; }
     </style>
     <style id="monthly-plan-fit">
         body .calendar-main-layout { align-items: stretch !important; }
@@ -4580,44 +4536,21 @@ body {
                 <section class="dashboard-summary" aria-label="Study progress overview" data-i18n-attr="aria-label">
                     <article class="promo-banner" aria-label="Study promotion" data-i18n-attr="aria-label"><video src="../asst/icon/banner promo.mp4" autoplay muted loop playsinline></video></article>
                     <div class="dashboard-widget">
-                        <div class="widget-summary">
-                            <header class="widget-header">
-                                <div class="user-info">
-                                    <span class="user-avatar-wrap">
-                                        <button class="user-avatar-button" id="userProfilePhotoButton" type="button" aria-label="View your profile photo" aria-haspopup="dialog" data-i18n-attr="aria-label">
-                                            <img id="userProfileImage" src="../asset/figma/sidebar-avatar.jpeg" alt="Profile photo" class="avatar" data-i18n-attr="alt">
-                                        </button>
-                                        <span class="user-country-flag" id="userCountryFlag" hidden></span>
-                                    </span>
-                                    <div class="user-text">
-                                        <h2 class="welcome-title" id="welcomeHeading"><span data-i18n>Welcome</span> <span class="wave-emoji" aria-hidden="true">👋</span><span id="welcomeUserName">Student</span></h2>
-                                        <p class="subtitle" data-i18n>Keep going! You're making progress</p>
-                                    </div>
+                        <div class="wc">
+                            <header class="wc-hero">
+                                <div class="wc-hero__art" aria-hidden="true">
+                                    <img class="wc-hero__skyline" src="../asset/home/welcome-skyline.svg" alt="">
+                                    <img class="wc-hero__student" src="../asset/home/welcome-student.svg" alt="">
                                 </div>
-                                <div class="widget-user-test" aria-label="Your study activity" data-i18n-attr="aria-label">
-                                    <div class="preview-mock-test">
-                                        <i class="ti ti-file-text" aria-hidden="true"></i>
-                                        <div class="preview-content"><strong data-dashboard-stat="mock-count">0</strong><span data-i18n>Mock tests</span></div>
-                                    </div>
-                                    <div class="preview-practice-test">
-                                        <i class="ti ti-target-arrow" aria-hidden="true"></i>
-                                        <div class="preview-content"><strong data-dashboard-stat="practice-count">0</strong><span data-i18n>Practice tests</span></div>
-                                    </div>
-                                    <div class="preview-total-activity">
-                                        <i class="ti ti-star" aria-hidden="true"></i>
-                                        <div class="preview-content"><strong data-dashboard-stat="activity-count">0</strong><span data-i18n>Total activities</span></div>
-                                    </div>
-                                    <div class="preview-study-time">
-                                        <i class="ti ti-clock" aria-hidden="true"></i>
-                                        <div class="preview-content"><strong data-dashboard-stat="study-time">—</strong><span data-dashboard-stat="study-time-note">Time not tracked</span></div>
-                                    </div>
+                                <div class="wc-hero__copy">
+                                    <h2 id="welcomeHeading"><span class="wc-hero__hello" data-i18n>Welcome back,</span><span class="wc-hero__name"><span class="wc-hero__who"><span id="welcomeUserName">Student</span>!</span> <span aria-hidden="true">👋</span></span></h2>
+                                    <p><span data-i18n>Keep going! You're making progress toward your target</span> <b>550</b> <span data-i18n>score.</span></p>
                                 </div>
-                                <div class="calendar-wrapper">
-                                    <button id="month-widget-btn" class="dropdown-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar-picker">
+                                <div class="calendar-wrapper wc-month">
+                                    <button id="month-widget-btn" class="wc-month__btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar-picker">
+                                        <i class="ti ti-calendar-event" aria-hidden="true"></i>
                                         <span id="selected-filter-text">This month</span>
-                                        <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                            <path d="M6 9l6 6 6-6"/>
-                                        </svg>
+                                        <i class="ti ti-chevron-down" aria-hidden="true"></i>
                                     </button>
                                     <div id="calendar-picker" class="calendar-picker hidden" role="dialog" aria-label="Select month" data-i18n-attr="aria-label">
                                         <div class="calendar-header">
@@ -4632,42 +4565,56 @@ body {
                                     </div>
                                 </div>
                             </header>
-                            <article class="score-summary" aria-label="TOEFL ITP score and CEFR level" data-i18n-attr="aria-label">
-                                <div class="score-summary__heading">
-                                    <img class="score-summary__icon" src="../asset/icon/current-score.png" alt="" aria-hidden="true">
-                                    <h2 data-i18n>Score/CEFR Level</h2>
+                            <div class="wc-stats" aria-label="Your study activity" data-i18n-attr="aria-label">
+                                <div class="wc-stat wc-stat--mock">
+                                    <svg class="wc-stat__icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="5" y="6" width="30" height="32" rx="5" fill="#fff"/><rect x="13" y="2" width="14" height="9" rx="3" fill="#cfe6ec"/><path d="M13 23l5 5 9-10" stroke="#1f7f8c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <div class="wc-stat__copy"><strong data-dashboard-stat="mock-count">0</strong><span data-i18n>Mock tests</span></div>
+                                    <span class="wc-stat__go" aria-hidden="true"><i class="ti ti-chevron-right"></i></span>
                                 </div>
-                                <a class="score-summary__details" href="MyProgress.html"><span data-i18n>View details</span> <i class="ti ti-chevron-right" aria-hidden="true"></i></a>
-                                <div class="score-summary__result">
-                                    <strong class="score-summary__value"><span id="scoreText">--</span><small id="cefrText"></small></strong>
-                                    <p class="score-summary__date" id="scoreTestDate">Complete a test to see your score.</p>
+                                <div class="wc-stat wc-stat--practice">
+                                    <svg class="wc-stat__icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="18" cy="22" r="16" fill="#1f7f8c"/><circle cx="18" cy="22" r="11.500" fill="#e9f8f8"/><circle cx="18" cy="22" r="7.500" fill="#1f7f8c"/><circle cx="18" cy="22" r="3" fill="#e9f8f8"/><path d="M18 22L31 9" stroke="#12506b" stroke-width="3" stroke-linecap="round"/><path d="M29 11l1-7 5-3 1 4 4 1-4 5Z" fill="#12506b"/></svg>
+                                    <div class="wc-stat__copy"><strong data-dashboard-stat="practice-count">0</strong><span data-i18n>Practice tests</span></div>
+                                    <span class="wc-stat__go" aria-hidden="true"><i class="ti ti-chevron-right"></i></span>
                                 </div>
-                                <div class="score-summary__bars" aria-hidden="true">
-                                    <span></span><span></span><span></span><span></span>
+                                <div class="wc-stat wc-stat--activity">
+                                    <svg class="wc-stat__icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 2.500l5.300 11 12.100 1.600-8.900 8.400 2.200 12L20 29.700 9.300 35.500l2.200-12-8.900-8.400 12.100-1.600Z" fill="#4fb947" stroke="#3c9c39" stroke-width="2" stroke-linejoin="round"/><path d="M20 7l3.600 8" stroke="#a6e58f" stroke-width="2.600" stroke-linecap="round"/></svg>
+                                    <div class="wc-stat__copy"><strong data-dashboard-stat="activity-count">0</strong><span data-i18n>Total activities</span></div>
+                                    <span class="wc-stat__go" aria-hidden="true"><i class="ti ti-chevron-right"></i></span>
                                 </div>
-                                <div class="score-goal">
-                                    <span data-i18n>Goal 550</span>
-                                    <div class="score-goal__track" role="progressbar" aria-label="Progress toward TOEFL ITP goal" aria-valuemin="310" aria-valuemax="677" aria-valuenow="310" data-i18n-attr="aria-label">
-                                        <span class="score-goal__fill"></span><span class="score-goal__marker" aria-hidden="true"></span>
+                                <div class="wc-stat wc-stat--time">
+                                    <svg class="wc-stat__icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="16" y="1" width="8" height="5" rx="2" fill="#1d5f93"/><path d="M31 9l3 3" stroke="#1d5f93" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="23" r="15" fill="#fff" stroke="#1d5f93" stroke-width="4"/><path d="M20 15v8l4 3" stroke="#1d5f93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <div class="wc-stat__copy"><strong data-dashboard-stat="study-time">—</strong><span data-dashboard-stat="study-time-note">Time not tracked</span></div>
+                                    <span class="wc-stat__go" aria-hidden="true"><i class="ti ti-chevron-right"></i></span>
+                                </div>
+                            </div>
+                            <article class="wc-panel wc-score" aria-label="TOEFL ITP score and CEFR level" data-i18n-attr="aria-label">
+                                <img class="wc-score__target" src="../asset/home/score-target.svg" alt="" aria-hidden="true">
+                                <div class="wc-panel__head">
+                                    <span class="wc-panel__icon wc-panel__icon--score" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="2" y="15" width="6" height="11" rx="2"/><rect x="11" y="9" width="6" height="17" rx="2"/><rect x="20" y="2" width="6" height="24" rx="2"/></svg></span>
+                                    <h2 data-i18n>Score / CEFR Level</h2>
+                                    <a class="wc-score__details" href="MyProgress.html"><span data-i18n>View Details</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                                </div>
+                                <strong class="wc-score__value"><span id="scoreText">--</span><small id="cefrText"></small></strong>
+                                <p class="wc-score__date"><i class="ti ti-calendar-month" aria-hidden="true"></i><span id="scoreTestDate">Complete a test to see your score.</span></p>
+                                <div class="wc-goal">
+                                    <div class="wc-goal__title"><span aria-hidden="true">🏆</span><span data-i18n>Goal 550</span></div>
+                                    <div class="score-goal__track wc-goal__track" role="progressbar" aria-label="Progress toward TOEFL ITP goal" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-i18n-attr="aria-label">
+                                        <span class="score-goal__fill wc-goal__fill"><i class="ti ti-star-filled" aria-hidden="true"></i></span>
                                     </div>
-                                    <span class="score-goal__delta" id="scoreGoalDelta">No score yet</span>
+                                    <span class="wc-goal__delta" id="scoreGoalDelta">No score yet</span>
                                 </div>
                             </article>
-
-                            <section class="strike-card" aria-label="Daily study streak" data-i18n-attr="aria-label">
-                                <div class="card-header">
-                                    <div class="header-left">
-                                        <div class="header-icon">
-                                            <i class="ti ti-target-arrow" aria-hidden="true"></i>
-                                        </div>
-                                        <h2 class="title" data-i18n>Daily Strike</h2>
-                                    </div>
-                                    <div class="header-right"><i class="ti ti-flame" aria-hidden="true"></i><span id="strike-progress">0/3</span></div>
+                            <section class="wc-panel wc-streak" aria-label="Daily study streak" data-i18n-attr="aria-label">
+                                <div class="wc-panel__head">
+                                    <span class="wc-panel__icon wc-panel__icon--streak" aria-hidden="true">🔥</span>
+                                    <h2 data-i18n>Daily Streak</h2>
+                                    <i class="ti ti-info-circle wc-streak__info" role="img" title="Finish study plan sections each day. The daily goal is 3." aria-label="Finish study plan sections each day. The daily goal is 3." data-i18n-attr="title,aria-label"></i>
+                                    <span class="wc-streak__count"><span aria-hidden="true">🔥</span><span id="strike-progress">0 / 3</span></span>
                                 </div>
-                                <div class="days-grid" id="strike-days" aria-live="polite">
+                                <div class="wc-days" id="strike-days" aria-live="polite">
                                     <p class="strike-empty" data-i18n>Loading your weekly activity…</p>
                                 </div>
-                                <div class="strike-reward"><i class="ti ti-gift" aria-hidden="true"></i><span data-i18n>Keep your streak going for bigger rewards!</span><i class="ti ti-chevron-right" aria-hidden="true"></i></div>
+                                <div class="wc-reward"><span aria-hidden="true">🎁</span><span data-i18n>Keep your streak going for bigger rewards!</span><i class="ti ti-chevron-right" aria-hidden="true"></i></div>
                             </section>
                         </div>
                     </div>
@@ -4968,7 +4915,7 @@ body {
     <script src="../study-plan-firestore-sync.js?v=20260508"></script>
     <script src="toefl-test-history.js?v=20261028a"></script>
     <script src="toefl-practice-recommendations.js?v=20261024a"></script>
-    <script src="toefl-dashboard-overview.js?v=20261028a"></script>
+    <script src="toefl-dashboard-overview.js?v=20261229-hero"></script>
     <script src="vendor/lucide/lucide.min.js"></script>
     <script src="toefl-navigation.js?v=20260918b"></script>
     <script src="toefl-developer-auth.js?v=20260918b"></script>
@@ -4978,6 +4925,13 @@ body {
         const qcMonth = (month, short = false) => new Intl.DateTimeFormat(qcLocale(), { month: short ? "short" : "long" }).format(new Date(2026, month, 1));
         window.QCPrefs && QCPrefs.addTranslations("id", {
             "Welcome": "Selamat datang",
+            "Welcome back,": "Selamat datang kembali,",
+            "Keep going! You're making progress toward your target": "Teruskan! Anda makin dekat dengan target skor",
+            "score.": "Anda.",
+            "Score / CEFR Level": "Skor / Level CEFR",
+            "View Details": "Lihat Detail",
+            "Daily Streak": "Rutinitas Harian",
+            "Finish study plan sections each day. The daily goal is 3.": "Selesaikan bagian rencana belajar setiap hari. Target harian: 3.",
             "Keep going! You're making progress": "Teruskan! Anda makin maju",
             "Mock tests": "Tes simulasi",
             "Practice tests": "Tes latihan",
@@ -6386,7 +6340,7 @@ body {
                                 .sort((a, b) => Date.parse(b.submittedAt || b.setDate || 0) - Date.parse(a.submittedAt || a.setDate || 0));
                             if (results[0]) date = new Date(results[0].submittedAt || results[0].setDate);
                         } catch { /* Retain the rendered date if history is unavailable. */ }
-                        output += ` · ${Number.isNaN(date.getTime()) ? basis[3] : new Intl.DateTimeFormat(qcLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date)}`;
+                        output += ` • ${Number.isNaN(date.getTime()) ? basis[3] : new Intl.DateTimeFormat(qcLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date)}`;
                     }
                 }
                 qcExternalCopy.set(node, { source, output });
@@ -6402,7 +6356,7 @@ body {
             const setText = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
             document.querySelectorAll("#strike-days .day-card-strike").forEach((card, index) => {
                 const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index);
-                const count = Number(card.querySelector(".strike-number-text")?.textContent) || 0;
+                const count = Number(card.dataset.count) || 0;
                 setText(card.querySelector(".day-text"), new Intl.DateTimeFormat(qcLocale(), { weekday: "short" }).format(date));
                 setText(card.querySelector(".date-text"), new Intl.DateTimeFormat(qcLocale(), { day: "numeric", month: "short" }).format(date));
                 const label = qcT("{date}: {n} strikes", { date: new Intl.DateTimeFormat(qcLocale(), { weekday: "short", day: "numeric", month: "short" }).format(date), n: count });

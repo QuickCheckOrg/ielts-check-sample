@@ -1,135 +1,14 @@
-/* Daily Strike widget card (markup in index.html, day cards rendered by card-strike.js) */
-.strike-card {
-  background: #ffffff;
-  border: 1.5px solid #e1e8ed;
-  border-radius: 20px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-}
-
-.strike-card .card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.strike-card .header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.strike-card .header-icon {
-  display: flex;
-  align-items: center;
-  color: #0d9488;
-  font-size: 20px;
-}
-
-.strike-card .title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: #111827;
-}
-
-.strike-card .header-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #6b7280;
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.strike-card .days-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(40px, 1fr));
-  gap: 4px;
-  overflow-x: auto;
-}
-
-/* Day card */
-.day-card-strike {
-  min-width: 0;
-  padding: 8px 2px;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: 'Inter', sans-serif;
-  box-sizing: border-box;
-  transition: color 0.2s cubic-bezier(.2,0,0,1), background-color 0.2s cubic-bezier(.2,0,0,1), border-color 0.2s cubic-bezier(.2,0,0,1), box-shadow 0.2s cubic-bezier(.2,0,0,1), transform 0.2s cubic-bezier(.2,0,0,1), opacity 0.2s cubic-bezier(.2,0,0,1);
-}
-
-.day-card-strike.card-active { background-color: #E2FAF2; }
-.day-card-strike.card-inactive { background-color: #EEF1F5; }
-.day-card-strike.is-today { border-color: #08AC88; }
-
-.day-text {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.card-active .day-text { color: #08AC88; }
-.card-inactive .day-text { color: #8A9AAD; }
-
-.date-text {
-  font-size: 8px;
-  font-weight: 500;
-  margin-top: 2px;
-  white-space: nowrap;
-}
-
-.card-active .date-text { color: #5CBFA3; }
-.card-inactive .date-text { color: #A0AEC0; }
-
-.strike-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 8px 0;
-  gap: 1px;
-}
-
-.strike-number-text {
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  paint-order: stroke fill;
-  stroke-width: 2px;
-}
-
-.strike-number-text.text-active { fill: url(#fill-gradient); stroke: url(#stroke-gradient); }
-.strike-number-text.text-inactive { fill: #FFFFFF; stroke: #D1DCE8; }
-
-.flame-active {
-  fill: url(#fill-gradient);
-  stroke: url(#stroke-gradient);
-  stroke-width: 2px;
-  paint-order: stroke fill;
-}
-
-.flame-inactive {
-  fill: #FFFFFF;
-  stroke: #D1DCE8;
-  stroke-width: 2px;
-  paint-order: stroke fill;
-}
-
-.strike-status {
-  font-size: 8px;
-  font-weight: 600;
-  padding: 3px 6px;
-  border-radius: 12px;
-  text-align: center;
-  margin-top: auto;
-}
-
-.status-completed { background-color: #B2F5DC; color: #0D9488; }
-.status-empty { background-color: #D1DCE8; color: #FFFFFF; }
+/* Daily Streak day cards (rendered by card-strike.js inside .wc-streak; --u and colours come from welcome-card.css) */
+.wc-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(5 * var(--u)); margin: calc(12 * var(--u)) 0; }
+.wc-days .strike-empty { grid-column: 1 / -1; font-size: calc(14 * var(--u)); color: var(--soft); }
+.day-card-strike { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: calc(120 * var(--u)); box-sizing: border-box; padding: calc(11 * var(--u)) 0 calc(9 * var(--u)); border: 1px solid var(--panel-edge); border-radius: calc(13 * var(--u)); background: var(--panel); box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(16, 60, 90, .05); }
+.day-card-strike.is-today { border-color: #7fd6c8; background: linear-gradient(180deg, #e9fbf7, #d8f6ef); }
+.day-text { font-size: calc(14 * var(--u)); font-weight: 700; line-height: 1.25; color: var(--navy); }
+.date-text { margin-top: calc(3 * var(--u)); font-size: calc(12.500 * var(--u)); font-weight: 500; line-height: 1.2; color: var(--navy); white-space: nowrap; }
+.strike-star { display: grid; place-items: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); margin: calc(9 * var(--u)) 0 calc(6 * var(--u)); border-radius: 50%; background: #dfe6ee; color: #97a6b8; font-size: calc(18 * var(--u)); }
+.card-active .strike-star { background: linear-gradient(135deg, #2ba39f, #1f6f7c); color: #fff; }
+.strike-status { margin-top: auto; font-size: calc(12.500 * var(--u)); font-weight: 500; line-height: 1.2; color: #7d8da0; }
+.is-today .strike-status { color: var(--navy); }
+.card-active .strike-status { color: var(--teal); font-weight: 700; }
+html[data-theme="dark"] .day-card-strike.is-today { border-color: #5fd4c4; background: #16302f; }
+html[data-theme="dark"] .day-card-strike .strike-star { background: #22343a; }
