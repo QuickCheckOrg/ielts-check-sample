@@ -180,3 +180,75 @@ html[data-theme="dark"] .course-page .course-detail-fact-value[data-mode="online
 html[data-theme="dark"] .course-page .detail-message { background:#1d3f3f; color:#a6e6e0; }
 html[data-theme="dark"] .course-page .detail-message .ti { color:inherit; }
 html[data-theme="dark"] .course-page .curriculum-index .ti { background:#22464d; color:#a6e6e0; }
+
+/* ---------- compact sizes on tablets and computers ---------- */
+@media (min-width:1024px) {
+    body.tutor-page:has(.course-page:not([hidden])) { --qcnav-top-height:56px; }
+    body:has(.course-page:not([hidden])) .qcnav-topbar { grid-template-rows:56px; }
+    body:has(.course-page:not([hidden])) .qcnav-upgrade { min-height:32px; padding:5px 12px; font-size:12.5px; }
+}
+@media (min-width:1101px) { .course-page .detail-layout { grid-template-columns:minmax(0,1fr) 244px; gap:14px; } }
+@media (min-width:768px) {
+    body.tutor-page:has(.course-page:not([hidden])) .marketplace { padding-top:4px; }
+    .course-page-breadcrumb { margin-bottom:2px; font-size:12.5px; }
+    .course-page-breadcrumb button { font-size:12.5px; }
+    .course-page :is(.purchase-panel,.detail-side-card,.detail-section-card,.course-detail-facts) { border-radius:15px; }
+    .course-page .detail-sidebar { gap:12px; }
+    .course-page .detail-intro { grid-template-columns:minmax(0,36fr) minmax(0,64fr); gap:16px; padding:8px; border-radius:16px; background-size:clamp(150px,16vw,220px) auto,auto; }
+    .course-page .detail-media { padding:5px; border-radius:13px; }
+    .course-page .detail-media .course-cover { border-radius:9px; }
+    .course-page .detail-media .course-cover--fallback .fallback-title { font-size:clamp(18px,1.7vw,24px); }
+    .detail-media-label { top:12px; left:12px; padding:4px 10px; }
+    .tutor-page .detail-media-play { width:48px; height:48px; border-width:3px; font-size:20px; }
+    .course-page .detail-intro-teacher .teacher-profile-image { width:34px; height:34px; font-size:15px; }
+    .course-page .detail-intro-copy .detail-title { max-width:24ch; margin:8px 0 5px; font-size:clamp(20px,1.95vw,27px); }
+    .course-page .detail-intro-summary { margin-bottom:10px; font-size:13px; }
+    .course-page .detail-category-pill { padding:4px 11px; }
+    .detail-category-pill .ti { font-size:14px; }
+    .course-page .course-detail-facts { margin-top:10px; padding:9px 0; }
+    .course-page .course-detail-fact { grid-template-rows:18px auto auto; gap:2px; }
+    .course-page .course-detail-fact > .ti { font-size:18px; line-height:18px; }
+    .course-page .course-detail-fact-value,.course-page .course-detail-fact-value[data-mode="online"] { font-size:13px; }
+    .course-page .detail-tabs { gap:8px; margin-top:8px; padding:4px 4px 8px; }
+    .course-page .detail-tab { min-height:32px; padding:0 18px; font-size:12.5px; }
+    .course-page .detail-tab[aria-selected="true"]::after { bottom:-6px; }
+    .course-page .detail-panels { padding-top:8px; }
+    .course-page .detail-tab-panel[data-detail-panel="overview"] { gap:10px; }
+    .course-page .detail-section-card { padding:14px 16px; }
+    .course-page .detail-tab-panel h3,.course-page .curriculum-preview .detail-side-heading h3 { margin-bottom:3px; font-size:15.5px; }
+    .course-page .detail-copy,.course-page .learning-outcomes { font-size:13px; }
+    .course-page .learning-outcomes { gap:3px; }
+    .course-page .learning-outcomes .ti-circle-check-filled { font-size:16px; }
+    .course-page [data-course-section] { min-height:80px; padding:13px 16px 13px 86px; }
+    .course-page [data-course-section]::before { top:11px; left:14px; width:58px; height:58px; }
+    #courseDetail :is([data-course-section="summary"],[data-course-section="outcomes"],[data-course-section="schedule"]) { padding-right:min(24%,210px); background-size:auto min(100%,92px); }
+    .course-page .curriculum-list li { padding:6px 10px; font-size:12.5px; }
+    .course-page .curriculum-list li > .ti,.course-page .curriculum-index .ti { width:22px; height:22px; font-size:13px; }
+    .course-page .purchase-panel { gap:9px; padding:14px 14px 11px; }
+    .course-page .purchase-panel .course-price-amount { font-size:24px; }
+    .course-page .purchase-panel .course-price del { font-size:13px; }
+    .course-page .purchase-panel .discount { padding:3px 11px; }
+    .course-page .offer-note { padding:7px 11px; border-radius:10px; font-size:12px; }
+    .course-page .offer-note > .ti { font-size:19px; }
+    .course-page .purchase-panel .purchase-action:not(#_) { min-height:36px; padding-block:5px; font-size:13px; }
+    .course-page .detail-side-card { padding:13px 14px; }
+    .course-page .detail-side-heading h3 { font-size:14px; }
+    .course-page .detail-side-teacher { grid-template-columns:54px minmax(0,1fr); gap:10px; }
+    .course-page .detail-side-teacher .teacher-profile-image { width:54px; height:54px; font-size:20px; }
+    .course-page .detail-side-teacher strong { font-size:13px; }
+    .course-page .detail-side-about { margin-top:9px; font-size:12px; }
+    .course-page .detail-message { min-height:34px; margin-top:9px; border-radius:10px; font-size:12.5px; }
+    .course-page .detail-message .ti { font-size:16px; }
+    .course-page .detail-side-card .review-summary { gap:9px; }
+    .course-page .detail-side-card .review-total strong { font-size:30px; }
+    .course-page .detail-side-card .review-stars { font-size:15px; }
+    .course-page .detail-side-card .rating-breakdown { gap:4px; }
+    .course-page .detail-read-reviews:not(#_) { min-height:34px; margin-top:10px; padding-block:4px; font-size:12.5px; }
+    .course-page .course-share { padding:7px 14px; }
+    .course-page .course-share-links { flex:none; gap:4px; }
+    .course-page .course-share-links > :is(a,button):not(#_) { width:28px; min-width:0; height:28px; min-height:0; padding:0; }
+}
+@media (min-width:768px) and (max-width:900px) {
+    .course-page .detail-intro { grid-template-columns:minmax(0,44fr) minmax(0,56fr); gap:12px; background-size:120px auto,auto; }
+    .course-page .detail-media .course-cover--fallback > .ti { display:none; }
+}
