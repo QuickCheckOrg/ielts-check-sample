@@ -398,6 +398,7 @@ function card(course, statistics) {
     node.append(artwork, content);
     return node;
 }
+const formatInputs = () => facetInputs().filter(input => input.name === "format");
 function renderFilterState() {
     const target = $("activeFilters");
     const focusedIndex = [...target.children].indexOf(document.activeElement);
@@ -428,6 +429,11 @@ function renderFilterState() {
     $("filterCount").textContent = count;
     $("resetFilters").disabled = !count && $("courseSort").value === "newest";
     $("searchCategory").value = category;
+    const formats = formatInputs().filter(input => input.checked);
+    const several = $("searchFormat").querySelector('[value="several"]');
+    several.hidden = formats.length < 2;
+    several.textContent = `${formats.length} formats`;
+    $("searchFormat").value = formats.length > 1 ? "several" : formats[0]?.value || "";
     document.querySelectorAll("[data-category]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.category === category)));
     if (focusedIndex >= 0) {
         (target.children[Math.min(focusedIndex, count - 1)] || $("filterHeading")).focus();
@@ -2421,23 +2427,19 @@ $("checkoutButton").addEventListener("click", async () => {
     if (failures.length) error(failures.join("\n"), $("cartError"));
     renderCart();
 });
-const allCategories = action("", "", () => pickCategory(""));
-allCategories.append(icon("layout-grid"), "All Categories");
-$("categoryMenu").append(allCategories);
-TUTOR_CATEGORIES.forEach(([id, label, glyph]) => {
+TUTOR_CATEGORIES.forEach(([id, label]) => {
     const button = action("", "", () => { category = category === id ? "" : id; renderCatalog(); });
     button.dataset.category = id; button.setAttribute("aria-pressed", "false");
     const emoji = el("span", "mkt-chips__emoji", CATEGORY_EMOJI[id]); emoji.setAttribute("aria-hidden", "true");
     button.append(emoji, el("span", "", id === "ielts" ? "IELTS Prep" : label));
     $("categoryChoices").append(button);
-    const entry = action("", "", () => pickCategory(id));
-    entry.append(icon(glyph), label);
-    $("categoryMenu").append(entry);
     for (const list of ["editorCategory", "searchCategory"]) $(list).append(new Option(label, id));
 });
 Object.entries(TUTOR_TYPES).forEach(([id, label]) => {
     const option = el("option", "", label); option.value = id; $("editorType").append(option);
 });
+formatInputs().forEach(input => $("searchFormat").append(new Option(input.nextElementSibling.textContent, input.value)));
+$("searchFormat").append(Object.assign(new Option("", "several"), { hidden: true, disabled: true }));
 $("courseSort").addEventListener("change", renderCatalog);
 $("courseSearch").addEventListener("input", renderCatalog);
 $("teacherFilter").addEventListener("change", () => { selectedTeacher = $("teacherFilter").value; renderCatalog(); });
@@ -2459,7 +2461,6 @@ $("seeAllDeals").addEventListener("click", () => {
     $("catalog").scrollIntoView({ block: "start" });
     $("resultCount").focus({ preventScroll: true });
 });
-// The header search and category pickers work from every marketplace view, so they return to the catalog first.
 function openCatalog() {
     if (!classesView && !$("browseLayout").hidden) return;
     const url = new URL(location.href);
@@ -2471,26 +2472,14 @@ function openCatalog() {
 }
 function showResults() {
     renderCatalog();
-    openCatalog();
-    if (!$("catalog").hidden) $("catalog").scrollIntoView({ block: "start" });
+    $("catalog").scrollIntoView({ block: "start" });
 }
-function setCategoryMenu(open) {
-    $("categoryMenu").hidden = !open;
-    $("categoryMenuButton").setAttribute("aria-expanded", String(open));
-}
-function pickCategory(id) {
-    category = id;
-    setCategoryMenu(false);
-    showResults();
-}
-$("categoryMenuButton").addEventListener("click", () => setCategoryMenu($("categoryMenu").hidden));
-document.addEventListener("click", event => { if (!event.target.closest(".mkt-categories")) setCategoryMenu(false); });
-document.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || $("categoryMenu").hidden) return;
-    setCategoryMenu(false);
-    $("categoryMenuButton").focus();
+$("searchCategory").addEventListener("change", () => { category = $("searchCategory").value; renderCatalog(); });
+// The format picker and the sidebar's format checkboxes are one filter.
+$("searchFormat").addEventListener("change", () => {
+    formatInputs().forEach(input => input.checked = input.value === $("searchFormat").value);
+    renderCatalog();
 });
-$("searchCategory").addEventListener("change", () => pickCategory($("searchCategory").value));
 $("marketSearch").addEventListener("submit", event => { event.preventDefault(); showResults(); });
 const compactFilters = matchMedia("(max-width:1023px)");
 function setFiltersExpanded(expanded) {

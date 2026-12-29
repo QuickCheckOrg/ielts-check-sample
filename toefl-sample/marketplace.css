@@ -1,6 +1,6 @@
 /* Marketplace header, catalog and filters. Course details, the editor and the teacher studio stay in tutor-check.css. */
 body.tutor-page {
-    --qcnav-top-height:112px;
+    --qcnav-top-height:56px;
     --mp-teal:#0b8087; --mp-teal-hover:#09696f; --mp-navy:#0a1a55;
     --mp-page:#f6f8fa; --mp-surface:#fff; --mp-ink:#17212f; --mp-muted:#5a6675; --mp-line:#e1e6ec; --mp-soft:#eef7f7; --mp-sale:#d92f3a;
     --mp-radius:10px;
@@ -11,40 +11,18 @@ html[data-theme="dark"] body.tutor-page {
 body.tutor-page.marketplace-browsing { background:var(--mp-page); color:var(--mp-ink); }
 .tutor-page .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 
-/* ---------- header: search row, then tabs ---------- */
-.tutor-page .qcnav-topbar { display:grid; grid-template-columns:auto auto auto minmax(0,1fr) auto; grid-template-rows:64px 48px; align-items:center; gap:0 20px; padding:0 32px; }
-.tutor-page .qcnav-menu-btn { grid-area:1/1; }
-.tutor-page .qcnav-brand { grid-area:1/2; }
-.tutor-page .qcnav-brand img { height:58px; max-width:none; margin:0 -8px 0 -10px; }
-.mkt-categories { grid-area:1/3; position:relative; }
-.mkt-search { grid-area:1/4; }
-.tutor-page .qcnav-actions { grid-area:1/5; gap:14px; }
-.tutor-page .qcnav-links { grid-area:2/1/3/-1; justify-self:center; align-self:center; max-width:100%; margin:0; }
+/* ---------- header: one row ---------- */
+.tutor-page .qcnav-topbar { display:flex; align-items:center; gap:14px; padding:0 32px; }
+.tutor-page .qcnav-brand { flex:none; }
+.tutor-page .qcnav-brand img { height:50px; max-width:none; margin:0 -8px 0 -10px; }
+.tutor-page .qcnav-actions { flex:none; gap:12px; margin-left:0; }
+.tutor-page .qcnav-links { flex:0 1 auto; min-width:0; margin:0 auto; }
+.tutor-page .qcnav-upgrade { display:inline-flex; gap:7px; min-height:32px; padding:5px 12px; font-size:12.5px; }
+.tutor-page .qcnav-upgrade .lucide { color:#ffc94d; fill:#ffc94d; }
 .tutor-page .qcnav-links .lucide { width:18px; height:18px; }
 .tutor-page .qcnav-links .qcnav-ico { position:relative; display:inline-grid; }
 .market-tab-count { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--mp-soft); color:var(--mp-teal); font-size:12px; }
 .market-tab-count[hidden] { display:none; }
-
-.mkt-categories-btn,.mkt-search { height:40px; min-height:40px; border:1px solid var(--mp-line); border-radius:8px; background:var(--mp-surface); color:var(--mp-ink); }
-.tutor-page .mkt-categories-btn { display:inline-flex; align-items:center; gap:10px; padding:0 14px; font-weight:700; white-space:nowrap; }
-.mkt-categories-btn .lucide { width:17px; height:17px; }
-.mkt-categories-btn .lucide:last-child { width:15px; transition:transform .18s ease; }
-.mkt-categories-btn[aria-expanded="true"] .lucide:last-child { transform:rotate(180deg); }
-.mkt-categories-menu { position:absolute; z-index:60; top:calc(100% + 8px); left:0; display:grid; width:240px; padding:6px; border:1px solid var(--mp-line); border-radius:12px; background:var(--mp-surface); box-shadow:0 18px 44px #0b2f3a24; }
-.mkt-categories-menu[hidden] { display:none; }
-.mkt-categories-menu button { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 10px; border:0; border-radius:8px; background:none; color:var(--mp-ink); text-align:left; }
-.mkt-categories-menu button:hover { background:var(--mp-soft); }
-.mkt-categories-menu button[aria-pressed="true"] { color:var(--mp-teal); font-weight:700; }
-.mkt-categories-menu .ti { color:var(--mp-teal); font-size:18px; }
-.mkt-search { display:flex; width:100%; max-width:640px; overflow:hidden; }
-.mkt-search:focus-within { border-color:var(--mp-teal); box-shadow:0 0 0 3px color-mix(in srgb,var(--mp-teal) 22%,transparent); }
-.tutor-page .mkt-search :is(select,input) { min-height:0; height:100%; border:0; border-radius:0; outline:0; background:transparent; color:var(--mp-ink); font:inherit; }
-.tutor-page .mkt-search select { flex:none; width:150px; padding:0 8px 0 12px; border-right:1px solid var(--mp-line); font-weight:500; cursor:pointer; }
-.tutor-page .mkt-search select option { background:var(--mp-surface); }
-.tutor-page .mkt-search input { flex:1; min-width:0; padding:0 14px; }
-.mkt-search input::placeholder { color:var(--mp-muted); opacity:1; }
-.tutor-page .mkt-search button { display:grid; place-items:center; flex:none; width:44px; min-height:0; padding:0; border:0; border-radius:0; background:var(--mp-teal); color:#fff; }
-.tutor-page .mkt-search button:hover { background:var(--mp-teal-hover); }
 
 .tutor-page .mkt-cart { position:relative; width:34px; height:34px; min-height:0; }
 .tutor-page .mkt-cart[hidden] { display:none; }
@@ -69,6 +47,20 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 .tutor-page .mkt-btn:active:not(:disabled) { transform:scale(.98); }
 .tutor-page .mkt-btn--outline { border-color:#ffffffa6; background:transparent; }
 .tutor-page .mkt-btn--outline:hover:not(:disabled) { background:#ffffff1f; }
+
+/* ---------- search bar under the banner ---------- */
+.mkt-search { grid-column:1/-1; display:flex; align-items:center; min-width:0; min-height:46px; padding:5px 6px 5px 16px; border:1px solid var(--mp-line); border-radius:12px; background:var(--mp-surface); color:var(--mp-ink); box-shadow:0 2px 6px #17324f12; }
+.mkt-search[hidden] { display:none; }
+.mkt-search:focus-within { border-color:var(--mp-teal); box-shadow:0 0 0 3px color-mix(in srgb,var(--mp-teal) 22%,transparent); }
+.mkt-search > .ti { flex:none; color:var(--mp-muted); font-size:19px; }
+.tutor-page .mkt-search :is(select,input) { min-height:34px; border:0; border-radius:0; outline:0; background-color:transparent; color:var(--mp-ink); font:inherit; font-size:14px; }
+.tutor-page .mkt-search input { flex:1; width:0; min-width:0; padding:0 12px; }
+.mkt-search input::placeholder { color:var(--mp-muted); opacity:1; }
+.tutor-page .mkt-search select { appearance:none; flex:none; width:172px; margin-right:4px; padding:0 34px 0 16px; border-left:1px solid var(--mp-line); text-overflow:ellipsis; cursor:pointer;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8794' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat; }
+.tutor-page .mkt-search select:focus-visible { box-shadow:inset 0 -2px var(--mp-teal); }
+.tutor-page .mkt-search select option { background:var(--mp-surface); }
+.tutor-page .mkt-search .mkt-btn { flex:none; min-height:34px; margin-left:4px; font-size:13px; }
 
 /* ---------- tutor banner ---------- */
 .mkt-hero { position:relative; display:grid; grid-template-columns:minmax(0,67.6fr) minmax(0,32.4fr); overflow:hidden; border-radius:14px; color:#fff;
@@ -179,9 +171,9 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 /* ---------- smaller screens ---------- */
 @media (max-width:1379px) { .course-grid { gap:14px; } .course-content { padding:10px 12px 12px; } }
 @media (max-width:1159px) { .course-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:1439px) { .mkt-user-name { display:none; } }
 @media (max-width:1279px) {
-    .tutor-page .qcnav-topbar { column-gap:14px; padding:0 20px; }
-    .mkt-user-name { display:none; }
+    .tutor-page .qcnav-topbar { padding:0 20px; }
     body.marketplace-browsing .marketplace { padding:20px 20px 56px; }
     .browse-layout { grid-template-columns:230px minmax(0,1fr); gap:20px; }
     .mkt-chips__row { gap:10px; }
@@ -189,13 +181,13 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 }
 @media (max-width:1023px) {
     /* The dock carries navigation here, so the taller header scrolls away with the page. */
-    body.tutor-page { --qcnav-top-height:146px; }
-    .tutor-page .qcnav-topbar { position:absolute; grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-rows:54px 48px 44px; column-gap:10px; padding:0 16px; }
-    .tutor-page .qcnav-brand img { height:50px; }
-    .mkt-categories { display:none; }
-    .mkt-search { grid-area:2/1/3/-1; align-self:start; max-width:none; }
-    .tutor-page .qcnav-actions { grid-area:1/4; }
-    .tutor-page .qcnav-links { display:flex; grid-area:3/1/4/-1; justify-self:start; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
+    body.tutor-page { --qcnav-top-height:102px; }
+    .tutor-page .qcnav-topbar { position:absolute; display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:54px 44px; gap:0 10px; padding:0 16px; }
+    .tutor-page .qcnav-menu-btn { grid-area:1/1; }
+    .tutor-page .qcnav-brand { grid-area:1/2; }
+    .tutor-page .qcnav-actions { grid-area:1/3; }
+    .tutor-page .qcnav-upgrade { display:none; }
+    .tutor-page .qcnav-links { display:flex; grid-area:2/1/3/-1; justify-self:start; max-width:100%; margin:0; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
     .course-results,.course-page,.my-classes { scroll-margin-top:16px; }
     body.marketplace-browsing .marketplace { padding:16px 16px 40px; }
     .browse-layout { grid-template-columns:minmax(0,1fr); gap:16px; }
@@ -212,7 +204,10 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
     .course-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
     .mkt-hero { grid-template-columns:minmax(0,1fr); }
     .mkt-hero__art { position:static; order:-1; width:100%; height:150px; }
-    .tutor-page .mkt-search select { width:122px; }
+    .mkt-search { flex-wrap:wrap; row-gap:4px; padding:5px 6px 6px 14px; }
+    .tutor-page .mkt-search input { flex:1 0 calc(100% - 40px); }
+    .tutor-page .mkt-search select { flex:1 1 0; width:0; margin:0; padding:0 26px 0 10px; background-position:right 6px center; font-size:13px; }
+    .tutor-page .mkt-search select:first-of-type { margin-left:-10px; border-left:0; }
 }
 @media (max-width:540px) {
     .course-grid,.filter-options { grid-template-columns:minmax(0,1fr); }
@@ -227,17 +222,8 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 
 /* ---------- compact desktop sizes ---------- */
 @media (min-width:1024px) {
-    body.tutor-page { --qcnav-top-height:96px; }
-    .tutor-page .qcnav-topbar { grid-template-rows:54px 42px; column-gap:14px; }
-    .tutor-page .qcnav-brand img { height:50px; }
-    .mkt-categories-btn,.mkt-search { height:34px; min-height:34px; }
-    .tutor-page .mkt-categories-btn { gap:8px; padding:0 12px; font-size:13px; }
-    .tutor-page .mkt-search :is(select,input) { font-size:13px; }
-    .tutor-page .mkt-search button { width:38px; }
-    .mkt-search { max-width:560px; }
     .tutor-page .qcnav-actions .lucide { width:18px; height:18px; }
     .tutor-page .qcnav-avatar { width:30px; height:30px; }
-    .tutor-page .qcnav-links { align-self:start; }
     .tutor-page .qcnav-links > .qcnav-link:not(#_) { min-height:28px; gap:7px; padding:0 14px; font-size:13px; }
     .tutor-page .qcnav-links .lucide { width:16px; height:16px; }
     .tutor-page .qcnav-links > .qcnav-link.active:not(#_)::after { top:calc(50% - 10px); left:26px; width:6px; height:6px; }
@@ -288,4 +274,10 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
     .course-card .course-price del { font-size:12px; }
     .tutor-page .course-view { min-height:32px; font-size:13px; }
     .skeleton { min-height:270px; }
+}
+@media (min-width:1024px) and (max-width:1239px) {
+    .tutor-page .qcnav-topbar { gap:8px; padding:0 14px; }
+    .tutor-page .qcnav-links > .qcnav-link:not(#_) { gap:5px; padding:0 9px; font-size:12.5px; }
+    .tutor-page .qcnav-links > .qcnav-link.active:not(#_)::after { left:21px; }
+    .tutor-page .qcnav-account-btn > .lucide { display:none; }
 }

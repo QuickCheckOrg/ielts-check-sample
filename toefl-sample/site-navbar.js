@@ -61,19 +61,6 @@
     : link(homeHref(role), "house", "Home", pageKey === "dashboard", ' id="qcnavHomeLink"')
       + link("social.html#community", "globe", "Explore", pageKey === "social")
       + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage);
-  const marketplaceSearch = marketplacePage
-    ? `<div class="mkt-categories">
-         <button id="categoryMenuButton" class="mkt-categories-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="categoryMenu"><i data-lucide="layout-grid"></i><span data-i18n>Categories</span><i data-lucide="chevron-down"></i></button>
-         <div id="categoryMenu" class="mkt-categories-menu" hidden></div>
-       </div>
-       <form id="marketSearch" class="mkt-search" role="search">
-         <label class="sr-only" for="searchCategory">Category</label>
-         <select id="searchCategory"><option value="">All Categories</option></select>
-         <label class="sr-only" for="courseSearch">Search courses and teachers</label>
-         <input id="courseSearch" type="search" autocomplete="off" placeholder="Search tutors, courses, IELTS, TOEFL...">
-         <button type="submit" aria-label="Search"><i data-lucide="search"></i></button>
-       </form>`
-    : "";
   const marketplaceCart = marketplacePage
     ? `<button id="cartButton" class="qcnav-icon-btn mkt-cart" type="button" aria-label="Cart"><i data-lucide="shopping-cart"></i><span id="cartCount" class="qcnav-badge" hidden>0</span></button>`
     : "";
@@ -188,7 +175,6 @@
 <header class="qcnav-topbar">
   <button class="qcnav-icon-btn qcnav-menu-btn" id="qcnavMenuBtn" type="button" aria-label="Open menu" data-i18n-attr="aria-label"><i data-lucide="menu"></i></button>
   <a class="qcnav-brand" href="${homeHref(navRole)}" aria-label="Quick Check dashboard" data-i18n-attr="aria-label"><img src="../asset/icon/logo.png" alt="Quick Check"></a>
-  ${marketplaceSearch}
   <nav class="qcnav-links" aria-label="Main navigation" data-i18n-attr="aria-label">
     ${topLinks(navRole)}
   </nav>

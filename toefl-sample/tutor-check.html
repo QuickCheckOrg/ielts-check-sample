@@ -15,13 +15,13 @@
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="tutor-brand.css?v=20261229-market">
     <link rel="stylesheet" href="tutor-check.css?v=20261229-market">
-    <link rel="stylesheet" href="marketplace.css?v=20261229-compact">
+    <link rel="stylesheet" href="marketplace.css?v=20261229-search">
     <link rel="stylesheet" href="buttons.css?v=20261229-pill">
-    <link rel="stylesheet" href="course-detail.css?v=20261229-bounce">
+    <link rel="stylesheet" href="course-detail.css?v=20261229-search">
 </head>
 <body class="tutor-page">
     <a class="skip-link" href="#catalog">Skip to courses</a>
-    <script src="site-navbar.js?v=20261229-detail"></script>
+    <script src="site-navbar.js?v=20261229-search"></script>
     <main class="marketplace">
         <h1 id="marketplaceHeading" class="sr-only">Marketplace</h1>
         <div class="market-notices">
@@ -44,6 +44,16 @@
                 </div>
                 <img class="mkt-hero__art" src="../asset/home/tutor-hero.svg" alt="">
             </section>
+            <form id="marketSearch" class="mkt-search" role="search" data-browse-only>
+                <i class="ti ti-search" aria-hidden="true"></i>
+                <label class="sr-only" for="courseSearch">Search courses and teachers</label>
+                <input id="courseSearch" type="search" autocomplete="off" placeholder="Search tutors, live classes, or IELTS/TOEFL courses...">
+                <label class="sr-only" for="searchCategory">Category</label>
+                <select id="searchCategory"><option value="">All Categories</option></select>
+                <label class="sr-only" for="searchFormat">Format</label>
+                <select id="searchFormat"><option value="">All Formats</option></select>
+                <button class="mkt-btn" type="submit"><i class="ti ti-search" aria-hidden="true"></i>Search</button>
+            </form>
             <section class="mkt-chips" data-browse-only aria-label="Browse by category">
                 <div id="categoryChoices" class="mkt-chips__row"></div>
             </section>
@@ -269,6 +279,6 @@
             <div id="mediaPreview" class="media-preview" hidden aria-live="polite"></div>
             <label class="checkbox-label"><input name="published" type="checkbox" checked> Published and open for enrollment</label>
     </template>
-    <script type="module" src="tutor-check.js?v=20261229-detail"></script>
+    <script type="module" src="tutor-check.js?v=20261229-search"></script>
 </body>
 </html>
