@@ -38,13 +38,44 @@
   let navRole = (() => { try { return localStorage.getItem(roleKey) === "teacher" ? "teacher" : "student"; } catch { return "student"; } })();
   const link = (href, icon, label, active, extra = "") => `<a class="qcnav-link${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}><i data-lucide="${icon}"></i><span data-i18n>${label}</span></a>`;
   const homeHref = (role) => role === "teacher" ? "tutor-check.html?studio=1" : "index.html";
-  const topLinks = (role) => role === "teacher"
+  // The marketplace has its own two-row header: search on top, these tabs below.
+  const marketplaceLinks = (role) => role === "teacher"
+    ? link(homeHref(role), "house", "Home", marketplaceStudioPage, ' id="qcnavHomeLink"')
+      + link("social.html#community", "compass", "Explore", false)
+      + link("tutor-check.html?studio=1#ownCourses", "book-open", "My Courses", false)
+      + link("tutor-check.html", "store", "Marketplace", !marketplaceStudioPage, ' id="browseTab"')
+      + link("tutor-check.html?studio=1#teacherInbox", "users-round", "Students", false)
+      + messagesLink
+    : link(homeHref(role), "house", "Home", false, ' id="qcnavHomeLink"')
+      + link("social.html#community", "compass", "Explore", false)
+      + link("section 1.html", "book-open-check", "Practice", false)
+      + link("tutor-check.html", "store", "Marketplace", true, ' id="browseTab"')
+      + `<a class="qcnav-link" href="tutor-check.html?classes=1" id="classesTab"><i data-lucide="graduation-cap"></i><span data-i18n>My Classes</span><span id="classesCount" class="market-tab-count" hidden></span></a>`
+      + messagesLink;
+  const messagesLink = `<a class="qcnav-link" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`;
+  const topLinks = (role) => marketplacePage ? marketplaceLinks(role) : role === "teacher"
     ? link(homeHref(role), "house", "Home", marketplaceStudioPage, ' id="qcnavHomeLink"')
       + link("social.html#community", "globe", "Explore", pageKey === "social")
       + link("tutor-check.html", "shopping-bag", "My Tutor", marketplacePage && !marketplaceStudioPage)
     : link(homeHref(role), "house", "Home", pageKey === "dashboard", ' id="qcnavHomeLink"')
       + link("social.html#community", "globe", "Explore", pageKey === "social")
       + link("tutor-check.html", "shopping-bag", "My Tutor", marketplacePage);
+  const marketplaceSearch = marketplacePage
+    ? `<div class="mkt-categories">
+         <button id="categoryMenuButton" class="mkt-categories-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="categoryMenu"><i data-lucide="layout-grid"></i><span data-i18n>Categories</span><i data-lucide="chevron-down"></i></button>
+         <div id="categoryMenu" class="mkt-categories-menu" hidden></div>
+       </div>
+       <form id="marketSearch" class="mkt-search" role="search">
+         <label class="sr-only" for="searchCategory">Category</label>
+         <select id="searchCategory"><option value="">All Categories</option></select>
+         <label class="sr-only" for="courseSearch">Search courses and teachers</label>
+         <input id="courseSearch" type="search" autocomplete="off" placeholder="Search tutors, courses, IELTS, TOEFL...">
+         <button type="submit" aria-label="Search"><i data-lucide="search"></i></button>
+       </form>`
+    : "";
+  const marketplaceCart = marketplacePage
+    ? `<button id="cartButton" class="qcnav-icon-btn mkt-cart" type="button" aria-label="Cart"><i data-lucide="shopping-cart"></i><span id="cartCount" class="qcnav-badge" hidden>0</span></button>`
+    : "";
   const marketplaceActions = marketplacePage
     ? `<div class="qcnav-market-actions">
          <button id="manageButton" type="button" aria-label="Open teacher studio" hidden><i data-lucide="school"></i><span id="manageLabel" data-i18n>Teacher studio</span></button>
@@ -156,12 +187,13 @@
 <header class="qcnav-topbar">
   <button class="qcnav-icon-btn qcnav-menu-btn" id="qcnavMenuBtn" type="button" aria-label="Open menu" data-i18n-attr="aria-label"><i data-lucide="menu"></i></button>
   <a class="qcnav-brand" href="${homeHref(navRole)}" aria-label="Quick Check dashboard" data-i18n-attr="aria-label"><img src="../asset/icon/logo.png" alt="Quick Check"></a>
+  ${marketplaceSearch}
   <nav class="qcnav-links" aria-label="Main navigation" data-i18n-attr="aria-label">
     ${topLinks(navRole)}
   </nav>
   <div class="qcnav-actions">
     ${marketplaceActions}
-    <a class="qcnav-upgrade" href="index.html#upgrade" data-i18n>Upgrade</a>
+    ${marketplacePage ? "" : '<a class="qcnav-upgrade" href="index.html#upgrade" data-i18n>Upgrade</a>'}
     <div class="qcnav-settings-menu">
       <button class="qcnav-icon-btn qcnav-settings-btn" id="qcnavSettingsBtn" type="button" aria-label="Settings" data-i18n-attr="aria-label" aria-haspopup="true" aria-expanded="false" aria-controls="qcnavSettingsPanel"><i data-lucide="settings"></i></button>
       <section class="qcnav-account-panel qcnav-settings-panel" id="qcnavSettingsPanel" aria-label="Settings" data-i18n-attr="aria-label" hidden>
@@ -191,8 +223,9 @@
         <div class="qcnav-notify-list" id="qcnavNotifyList" aria-live="polite"><p class="qcnav-notify-empty" data-i18n>Sign in to see notifications.</p></div>
       </section>
     </div>
+    ${marketplaceCart}
     <div class="qcnav-account-menu">
-      <button class="qcnav-account-btn" id="qcnavAccountBtn" type="button" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" aria-controls="qcnavAccountPanel"><span class="qcnav-avatar" aria-hidden="true">U</span></button>
+      <button class="qcnav-account-btn" id="qcnavAccountBtn" type="button" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" aria-controls="qcnavAccountPanel"><span class="qcnav-avatar" aria-hidden="true">U</span>${marketplacePage ? '<span class="mkt-user-name" data-account-button-name hidden></span><i data-lucide="chevron-down"></i>' : ""}</button>
       <section class="qcnav-account-panel" id="qcnavAccountPanel" aria-label="Account" data-i18n-attr="aria-label" hidden>
         <div class="qcnav-account-head" data-account-signed-in hidden>
           <span class="qcnav-account-avatar" data-account-avatar aria-hidden="true">U</span>
@@ -264,7 +297,7 @@ ${dockFor(navRole)}</div>`;
   }).catch((error) => {
     console.error("[DeveloperAccess] Could not check developer access:", error);
   });
-  import("./js/account-menu.js?v=20261030-prefs").then(({ initAccountMenu }) => initAccountMenu()).catch((error) => {
+  import("./js/account-menu.js?v=20261229-name").then(({ initAccountMenu }) => initAccountMenu()).catch((error) => {
     console.error("[AccountMenu] Could not load account menu:", error);
   });
   const setCollapsed = (value, persist = false) => {

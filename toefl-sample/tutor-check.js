@@ -1,7 +1,7 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq } from "./js/tutor-model.js?v=20261109-course-faq";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq } from "./js/tutor-model.js?v=20261229-market";
 import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261109-course-faq";
 
 const $ = id => document.getElementById(id);
@@ -21,12 +21,27 @@ let verificationStatus = { status: "loading" }, verificationLoading = false, ver
 const teacherIdentities = {}, publicStudents = {}, publicReserved = {};
 const teacherIdentityStops = new Map(), courseStudentStops = new Map();
 const filterPanel = document.querySelector(".filter-panel");
-const filterSidebar = elSidebarFilters();
-function elSidebarFilters() {
-    const container = document.createElement("div");
-    container.id = "marketplaceSidebarFilters";
-    $("qcnavSidebar").append(container);
-    return container;
+// null means that end of the price range is not limited.
+let minPrice = null, maxPrice = null, priceCeiling = 0;
+const CATEGORY_EMOJI = { ielts: "🇬🇧", speaking: "🗣️", listening: "🎧", reading: "📖", writing: "📝", general: "🎓", business: "💼", others: "✨" };
+// Checkbox filters: ticked values in one group widen the results, and the groups combine.
+const FACETS = {
+    format: (course, value) => courseFormat(course) === value,
+    tutor: course => teacherIdentities[course.teacherId]?.verified === true,
+    mode: (course, value) => course.mode === value,
+    deal: isOnSale,
+    availability: (course, value) => value === "open" ? !courseSeats(course).full : startsSoon(course)
+};
+const facetInputs = () => [...filterPanel.querySelectorAll('input[type="checkbox"]')];
+function courseSeats(course) {
+    const taken = Math.max(publicReserved[course.id] || 0, publicStudents[course.id] || 0);
+    const capacity = Number.isSafeInteger(course.maxStudents) ? course.maxStudents : 0;
+    return { taken: Math.min(taken, capacity), capacity, full: capacity > 0 && taken >= capacity };
+}
+function startsSoon(course) {
+    if (!course.startDate) return false;
+    const days = (new Date(`${course.startDate}T00:00:00`) - new Date().setHours(0, 0, 0, 0)) / 86400000;
+    return days >= 0 && days <= 30;
 }
 function agreementText(agreement) {
     return `${agreement.sessionCount} sessions, ${agreement.sessionDurationMinutes} minutes each.\nComplete all sessions by ${agreement.completionDeadline}, 23:59 UTC.\n\nCancellation and rescheduling:\n${agreement.cancellationTerms}`;
@@ -205,7 +220,7 @@ function action(text, className, callback, errorTarget) {
         finally {
             if (node.isConnected) node.disabled = false;
             if (current === version && hadFocus && courseId && focusKey && !$("browseLayout").hidden && document.activeElement === document.body) {
-                const card = [...$("courseGrid").querySelectorAll(".course-card")].find(card => card.dataset.courseId === courseId);
+                const card = [...$("catalog").querySelectorAll(".course-card")].find(card => card.dataset.courseId === courseId);
                 const control = card?.querySelector(`[data-focus-key="${focusKey}"]`);
                 (control && !control.disabled ? control : $("resultCount")).focus({ preventScroll: true });
             }
@@ -283,12 +298,12 @@ function price(course) {
     return node;
 }
 function card(course, statistics) {
-    const node = el("article", "course-card panel");
+    const node = el("article", "course-card");
     node.dataset.courseId = course.id;
+    const seats = courseSeats(course);
     const artwork = el("div", "course-artwork");
     artwork.append(cover(course));
     const detail = action("", "course-open", () => showCourse(course.id));
-    detail.append(icon("arrow-up-right"));
     detail.setAttribute("aria-label", `View ${course.title}`);
     detail.dataset.focusKey = "preview";
     if (!artwork.querySelector("video")) artwork.append(detail);
@@ -300,96 +315,51 @@ function card(course, statistics) {
         editMedia.dataset.focusKey = "edit-media";
         artwork.append(editMedia);
     }
-    const saved = Boolean(library.favorites?.[course.id]);
-    const favoriteButton = className => {
-        const save = action("", className, async () => {
-            if (!requireLogin()) return;
-            await toggleLibrary("favorites", course.id, !saved);
-            $("marketActionStatus").textContent = `${course.title} ${saved ? "removed from" : "added to"} saved courses.`;
-        });
-        save.append(icon(saved ? "heart-filled" : "heart"));
-        save.setAttribute("aria-label", `${saved ? "Unsave" : "Save"} ${course.title}`);
-        save.setAttribute("aria-pressed", String(saved));
-        save.dataset.focusKey = className.includes("card-favorite") ? "favorite" : "cover-favorite";
-        return save;
-    };
-    const courseMode = course.mode === "online" ? "Online" : course.mode === "offline" ? "In person" : "Mode to be confirmed";
-    const courseModeIcon = course.mode === "online" ? "device-laptop" : course.mode === "offline" ? "map-pin" : "school";
-    const courseBadge = el("span", "course-type-badge", courseMode);
-    courseBadge.prepend(icon(courseModeIcon));
-    const ratingBadge = el("div", "course-rating-badge");
-    const hasReviews = statistics.count > 0;
-    const rating = hasReviews ? statistics.rating.toFixed(1) : "0";
-    if (hasReviews) {
-        ratingBadge.append(icon("star-filled"), el("strong", "", rating));
-        ratingBadge.title = `${statistics.count} learner review${statistics.count === 1 ? "" : "s"}`;
-    } else ratingBadge.append(el("span", "", "No reviews yet"));
-    ratingBadge.setAttribute("aria-label", hasReviews ? `${rating} average from ${statistics.count} reviews` : "0 reviews");
-    artwork.append(courseBadge, ratingBadge);
-    node.append(artwork);
+    const badge = el("span", "course-badge", seats.full ? "Class full" : TUTOR_CATEGORIES.find(([id]) => id === course.category)?.[1] || "English");
+    badge.dataset.tone = seats.full ? "full" : course.category;
+    artwork.append(badge);
+
     const content = el("div", "course-content");
-    const teacherName = courseTeacher(course);
-    const teacher = el("a", "teacher-name", teacherName);
-    teacher.href = `profile.html?uid=${encodeURIComponent(course.teacherId)}`;
-    teacher.dataset.focusKey = "teacher";
     const heading = el("h3");
     heading.append(action(course.title, "course-title", () => showCourse(course.id)));
     heading.firstElementChild.dataset.focusKey = "title";
-    const teacherLine = el("div", "course-teacher-line");
-    const photoURL = teacherIdentities[course.teacherId]?.photoURL;
-    const avatar = photoURL ? el("img", "teacher-avatar") : el("span", "teacher-avatar", teacherName.trim().charAt(0).toUpperCase() || "T");
-    if (photoURL) {
-        avatar.src = photoURL;
-        avatar.alt = "";
-        avatar.loading = "lazy";
-        avatar.addEventListener("error", () => avatar.replaceWith(el("span", "teacher-avatar", teacherName.trim().charAt(0).toUpperCase() || "T")), { once: true });
+    const byline = el("p", "course-byline");
+    const teacher = el("a", "teacher-name", courseTeacher(course));
+    teacher.href = `profile.html?uid=${encodeURIComponent(course.teacherId)}`;
+    teacher.dataset.focusKey = "teacher";
+    byline.append(teacher);
+    if (teacherIdentities[course.teacherId]?.verified === true) {
+        const reviewed = icon("rosette-discount-check-filled");
+        reviewed.removeAttribute("aria-hidden");
+        reviewed.setAttribute("role", "img");
+        reviewed.setAttribute("aria-label", "Profile reviewed");
+        reviewed.title = "A Quick Check moderator reviewed this tutor profile; it is not a guarantee of course quality.";
+        byline.append(reviewed);
     }
-    avatar.setAttribute("aria-hidden", "true");
-    const teacherNameGroup = el("div", "teacher-name-wrap");
-    teacherNameGroup.append(el("span", "course-fact-label", "Teacher"));
-    teacherNameGroup.append(teacher);
-    const badge = reviewedBadge(course.teacherId);
-    if (badge) teacherNameGroup.append(badge);
-    teacherLine.append(avatar, teacherNameGroup);
+    byline.append(` • ${COURSE_FORMATS[courseFormat(course)]}`);
+    const rating = el("p", "course-rating");
+    rating.append(icon(statistics.count ? "star-filled" : "star"));
+    if (statistics.count) rating.append(el("strong", "", statistics.rating.toFixed(1)), ` (${statistics.count} review${statistics.count === 1 ? "" : "s"})`);
+    else rating.append("No reviews yet");
+
     const formatTime = value => String(value || "").replace(":", ".");
-    const startDate = course.startDate
-        ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${course.startDate}T00:00:00`))
-        : "To be arranged";
-    const facts = el("div", "course-facts");
-    const addFact = (iconName, label, value, tone) => {
-        const fact = el("div", `course-fact ${tone}`);
-        const heading = el("div", "course-fact-heading");
-        heading.append(el("span", "course-fact-label", label));
-        const copy = el("div", "course-fact-copy");
-        copy.append(el("strong", "course-fact-value", value));
-        fact.append(icon(iconName), heading, copy);
-        facts.append(fact);
-    };
-    addFact("clock", "Jam", course.startTime && course.endTime ? `${formatTime(course.startTime)} – ${formatTime(course.endTime)}` : "To be arranged", "course-fact--time");
-    addFact("calendar", "Hari", course.scheduleDays || "Flexible", "course-fact--days");
-    addFact("calendar-check", "Mulai", startDate, "course-fact--start");
-    const learners = publicStudents[course.id] ?? statistics.students;
-    const reserved = publicReserved[course.id];
-    const seatsTaken = Math.max(Number.isSafeInteger(reserved) ? reserved : 0, Number.isSafeInteger(learners) ? learners : 0);
-    const capacity = Number.isSafeInteger(course.maxStudents) ? course.maxStudents : 0;
-    const quota = capacity ? `${Math.min(seatsTaken, capacity)} / ${capacity}` : "No limit";
-    addFact("users-group", "Kuota", quota, "course-fact--quota");
-    if (capacity && seatsTaken >= capacity) {
-        node.dataset.full = "true";
-        courseBadge.textContent = "Class full";
-        courseBadge.prepend(icon("users-group"));
-    }
-    content.append(heading, teacherLine, facts);
-    content.append(price(course));
-    const bottom = el("div", "card-bottom");
-    const viewDetail = action("View course", "primary card-view-detail", () => showCourse(course.id));
-    viewDetail.setAttribute("aria-label", `View course: ${course.title}`);
-    viewDetail.prepend(icon("file-description"));
-    viewDetail.dataset.focusKey = "detail";
-    bottom.append(viewDetail, favoriteButton("save-button card-favorite"));
-    // Temporarily hide the card actions; uncomment to restore them.
-    // content.append(bottom);
-    node.append(content);
+    const startDate = course.startDate && new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${course.startDate}T00:00:00`));
+    const facts = [
+        course.mode === "online" ? "Online" : course.mode === "offline" ? "In person" : "",
+        course.scheduleDays,
+        course.startTime && course.endTime ? `${formatTime(course.startTime)}–${formatTime(course.endTime)}` : "",
+        startDate ? `Starts ${startDate}` : "",
+        seats.capacity ? `${seats.taken}/${seats.capacity} seats taken` : ""
+    ].filter(Boolean);
+    const meta = el("p", "course-meta", facts.join(" • ") || "Schedule arranged with the teacher");
+    const cost = price(course);
+    cost.classList.toggle("is-sale", isOnSale(course));
+    if (isOnSale(course)) cost.querySelector(".discount").textContent = `-${Math.round((1 - course.price / course.originalPrice) * 100)}%`;
+    const view = action(course.type === "live" ? "View Class" : "View Course", "mkt-btn course-view", () => showCourse(course.id));
+    view.setAttribute("aria-label", `${view.textContent}: ${course.title}`);
+    view.dataset.focusKey = "detail";
+    content.append(heading, byline, rating, cost, meta, view);
+    node.append(artwork, content);
     return node;
 }
 function renderFilterState() {
@@ -409,9 +379,11 @@ function renderFilterState() {
         add(teacher, () => { selectedTeacher = ""; $("teacherFilter").value = ""; });
     }
     if (category) add(TUTOR_CATEGORIES.find(([id]) => id === category)[1], () => category = "");
-    document.querySelectorAll('[name="price"]:checked').forEach(input => add(input.parentElement.innerText.trim().replace(/\s+/g, " "), () => input.checked = false));
+    facetInputs().filter(input => input.checked).forEach(input => add(input.nextElementSibling.textContent, () => input.checked = false));
+    if (minPrice !== null) add(`From ${rupiah(minPrice)}`, () => minPrice = null);
+    if (maxPrice !== null) add(`Up to ${rupiah(maxPrice)}`, () => maxPrice = null);
     const rating = document.querySelector('[name="rating"]:checked');
-    if (rating?.value) add(`${rating.value} stars${rating.value === "5" ? "" : " & up"}`, () => document.querySelector('[name="rating"][value=""]').checked = true);
+    if (rating?.value) add(`${rating.value} stars & up`, () => document.querySelector('[name="rating"][value=""]').checked = true);
     const search = $("courseSearch").value.trim();
     if (search) add(`Search: ${search}`, () => $("courseSearch").value = "");
     const count = target.children.length;
@@ -419,16 +391,47 @@ function renderFilterState() {
     $("filterCount").hidden = !count;
     $("filterCount").textContent = count;
     $("resetFilters").disabled = !count && $("courseSort").value === "newest";
-    $("allCategories").setAttribute("aria-pressed", String(!category));
+    $("searchCategory").value = category;
     document.querySelectorAll("[data-category]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.category === category)));
     if (focusedIndex >= 0) {
         (target.children[Math.min(focusedIndex, count - 1)] || $("filterHeading")).focus();
     }
 }
+const parsePrice = text => { const digits = text.replace(/\D/g, ""); return digits ? Number(digits) : null; };
+function setPriceRange(low, high) {
+    minPrice = low === null || low <= 0 ? null : low;
+    maxPrice = high === null || high >= priceCeiling ? null : high;
+    if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice];
+}
+function syncPriceFilter(listed) {
+    priceCeiling = Math.ceil(Math.max(0, ...listed.map(course => course.price)) / 10000) * 10000;
+    const low = Math.min(minPrice ?? 0, priceCeiling), high = Math.min(maxPrice ?? priceCeiling, priceCeiling);
+    for (const [id, value] of [["priceMinRange", low], ["priceMaxRange", high]]) {
+        $(id).max = priceCeiling;
+        $(id).value = value;
+        $(id).setAttribute("aria-valuetext", rupiah(value));
+    }
+    for (const [id, value] of [["priceMin", minPrice ?? 0], ["priceMax", maxPrice ?? priceCeiling]]) {
+        if (document.activeElement !== $(id)) $(id).value = rupiah(value);
+    }
+    const slider = document.querySelector(".price-slider");
+    slider.style.setProperty("--low", `${priceCeiling ? low / priceCeiling * 100 : 0}%`);
+    slider.style.setProperty("--high", `${priceCeiling ? high / priceCeiling * 100 : 100}%`);
+}
+function syncFacetCounts(listed) {
+    facetInputs().forEach(input => {
+        const label = input.closest("label");
+        const count = label.querySelector(".filter-total") || label.appendChild(el("span", "filter-total"));
+        count.textContent = listed.filter(course => FACETS[input.name](course, input.value)).length;
+    });
+}
 function renderCatalog() {
     $("manageButton").hidden = role !== "teacher";
     syncMarketplaceNavigation();
-    $("cartCount").textContent = Object.keys(library.cart || {}).length;
+    const cartSize = Object.keys(library.cart || {}).length;
+    $("cartCount").textContent = cartSize;
+    $("cartCount").hidden = !cartSize;
+    $("cartButton").setAttribute("aria-label", `Cart, ${cartSize} course${cartSize === 1 ? "" : "s"}`);
     const teacherOptions = $("teacherFilter");
     const teacherSelection = selectedTeacher;
     const teacherRows = [...new Map(Object.values(courses).filter(course => course.published && !course.archived).map(course => [course.teacherId, courseTeacher(course)])).entries()]
@@ -441,21 +444,37 @@ function renderCatalog() {
     }
     selectedTeacher = teacherRows.some(([id]) => id === teacherSelection) || (!catalogReady && !teacherRows.length) ? teacherSelection : "";
     teacherOptions.value = selectedTeacher;
+    const listed = Object.entries(courses).map(([id, course]) => ({ ...course, id })).filter(course => course.published && !course.archived);
+    syncPriceFilter(listed);
+    syncFacetCounts(listed);
     renderFilterState();
     if (!catalogReady || !reviewsReady || catalogFailure || reviewsFailure) return;
     const statistics = stats();
     const filters = { teacher: selectedTeacher, category, search: $("courseSearch").value, sort: $("courseSort").value,
         rating: document.querySelector('[name="rating"]:checked')?.value || "",
-        prices: [...document.querySelectorAll('[name="price"]:checked')].map(input => input.value) };
+        minPrice, maxPrice };
     const displayCourses = Object.fromEntries(Object.entries(courses).map(([id, course]) => [id, { ...course, teacherName: courseTeacher(course) }]));
-    let rows = selectCourses(displayCourses, filters, statistics);
+    const ticked = Object.groupBy ? Object.groupBy(facetInputs().filter(input => input.checked), input => input.name)
+        : facetInputs().filter(input => input.checked).reduce((groups, input) => ({ ...groups, [input.name]: [...(groups[input.name] || []), input] }), {});
+    const rows = selectCourses(displayCourses, filters, statistics)
+        .filter(course => Object.entries(ticked).every(([name, inputs]) => inputs.some(input => FACETS[name](course, input.value))));
     const grid = $("courseGrid");
+    // The untouched catalog leads with the biggest discounts; searching, filtering or sorting merges everything into one list.
+    const untouched = $("filterCount").hidden && $("courseSort").value === "newest";
+    const onSale = untouched ? rows.filter(isOnSale).sort((a, b) => a.price / a.originalPrice - b.price / b.originalPrice) : [];
+    const deals = onSale.slice(0, 4);
+    const rest = rows.filter(course => !deals.includes(course));
     const focusedCard = document.activeElement?.closest(".course-card");
     const focusedCourse = focusedCard?.dataset.courseId;
     const focusKey = document.activeElement?.dataset.focusKey;
     grid.replaceChildren();
     grid.setAttribute("aria-busy", "false");
-    const resultText = `${rows.length} course${rows.length === 1 ? "" : "s"}${$("filterCount").hidden ? " available" : " match your filters"}`;
+    $("dealsGrid").replaceChildren(...deals.map(course => card(course, statistics[course.id])));
+    $("dealsSection").hidden = !deals.length;
+    $("seeAllDeals").hidden = onSale.length <= deals.length;
+    $("coursesSection").hidden = Boolean(deals.length) && !rest.length;
+    (rest.length || !deals.length ? $("coursesSection") : $("dealsSection")).querySelector(".mkt-section__head").append($("catalogTools"));
+    const resultText = `${rows.length} course${rows.length === 1 ? "" : "s"}${$("filterCount").hidden ? " available" : rows.length === 1 ? " matches your filters" : " match your filters"}`;
     if ($("resultCount").textContent !== resultText) $("resultCount").textContent = resultText;
     if (!rows.length) {
         const empty = el("div", "empty-state");
@@ -469,9 +488,9 @@ function renderCatalog() {
             empty.append(reset);
         }
         grid.append(empty);
-    } else rows.forEach(course => grid.append(card(course, statistics[course.id])));
+    } else rest.forEach(course => grid.append(card(course, statistics[course.id])));
     if (focusedCourse && focusKey && !$("browseLayout").hidden) {
-        const replacement = [...grid.querySelectorAll(".course-card")].find(card => card.dataset.courseId === focusedCourse);
+        const replacement = [...$("catalog").querySelectorAll(".course-card")].find(card => card.dataset.courseId === focusedCourse);
         const control = replacement?.querySelector(`[data-focus-key="${focusKey}"]`);
         (control && !control.disabled ? control : $("resultCount")).focus({ preventScroll: true });
     }
@@ -498,10 +517,6 @@ function renderCatalog() {
         showClasses(false);
     }
 }
-function currentTab(tab, active) {
-    if (active) tab.setAttribute("aria-current", "page");
-    else tab.removeAttribute("aria-current");
-}
 function syncMarketplaceNavigation() {
     const teacher = role === "teacher";
     document.body.classList.toggle("marketplace-teacher", teacher);
@@ -513,13 +528,10 @@ function syncMarketplaceNavigation() {
     document.body.classList.toggle("marketplace-classes", browsing && classesView);
     $("qcnavMarketplaceStudentSidebar").hidden = browsing || teacher;
     $("qcnavMarketplaceTeacherSidebar").hidden = browsing || !teacher;
-    filterSidebar.hidden = !browsing || classesView;
-    filterPanel.hidden = classesView;
-    $("marketTabs").hidden = teacher || !$("courseEditor").hidden || !$("teacherStudio").hidden;
-    $("cartButton").hidden = $("marketTabs").hidden;
+    $("cartButton").hidden = teacher;
     const classesShown = classesView && $("teacherStudio").hidden;
-    currentTab($("browseTab"), !classesShown);
-    currentTab($("classesTab"), classesShown);
+    [["startTeaching", "tutor-check.html?studio=1"], ["createClass", "tutor-check.html?studio=1&create=1"]]
+        .forEach(([id, href]) => { $(id).href = teacher ? href : "signup.html?role=teacher"; });
     const params = new URLSearchParams(location.search);
     const studio = teacher && params.get("studio") === "1";
     const classes = params.get("classes") === "1";
@@ -534,7 +546,8 @@ function syncMarketplaceNavigation() {
         homeLink.href = teacher ? "tutor-check.html?studio=1" : "index.html";
         currentLink(homeLink, studio);
     }
-    currentLink(document.querySelector('.qcnav-links a[href="tutor-check.html"]'), !studio);
+    currentLink($("browseTab"), !studio && !classesShown);
+    currentLink($("classesTab"), classesShown);
     const teacherLinks = $("qcnavMarketplaceTeacherSidebar");
     if (teacherLinks) {
         teacherLinks.querySelectorAll(".qcnav-item").forEach(link => currentLink(link, false));
@@ -572,6 +585,7 @@ function renderCart() {
     $("cartTotal").textContent = `Total: ${rupiah(total)}`;
     $("checkoutButton").disabled = checkoutBusy || !validCount || !uid;
 }
+const COURSE_FORMATS = { private: "1-on-1 Live Class", group: "Group Live Class", self: "Self-Paced", package: "Package" };
 const CLASS_STATUS = {
     accepted: ["Active", "class-status--active"],
     pending: ["Waiting for teacher", "class-status--pending"],
@@ -624,9 +638,11 @@ function classCard(id, request) {
 function renderClasses() {
     const rows = Object.entries(requests).sort(([, a], [, b]) => (b.createdAt || 0) - (a.createdAt || 0));
     const open = rows.filter(([, request]) => request.status === "accepted" || request.status === "pending").length;
-    $("classesCount").textContent = open ? String(open) : "";
-    $("classesCount").hidden = !open;
-    $("classesTab").setAttribute("aria-label", open ? `My classes, ${open} open` : "My classes");
+    if ($("classesTab")) {
+        $("classesCount").textContent = open ? String(open) : "";
+        $("classesCount").hidden = !open;
+        $("classesTab").setAttribute("aria-label", open ? `My classes, ${open} open` : "My classes");
+    }
     if ($("myClasses").hidden) return;
     const content = $("classesContent");
     const focused = content.contains(document.activeElement) ? document.activeElement : null;
@@ -638,7 +654,7 @@ function renderClasses() {
         empty.append(icon(glyph), el("h3", "", title), el("p", "muted", text));
         const link = el("a", "primary class-empty-action", linkText);
         link.href = href;
-        if (href === "tutor-check.html") link.addEventListener("click", event => { event.preventDefault(); $("browseTab").click(); });
+        if (href === "tutor-check.html") link.addEventListener("click", event => { event.preventDefault(); openCatalog(); });
         empty.append(link);
         return empty;
     };
@@ -1001,12 +1017,12 @@ function showCourse(id, scroll = true) {
 }
 function setBrowseSection(showClassesSection) {
     classesView = showClassesSection;
-    document.querySelectorAll(".course-hero,.market-search,.category-section,#catalog").forEach(node => node.hidden = showClassesSection);
+    document.querySelectorAll("[data-browse-only]").forEach(node => node.hidden = showClassesSection);
     $("myClasses").hidden = !showClassesSection;
 }
 function showCatalog(scroll = true) {
     if (!$("courseEditor").hidden) return requestEditorExit(() => showCatalog(scroll));
-    const moveFocus = userHasFocus() && !$("catalog").contains(document.activeElement) && !$("marketTabs").contains(document.activeElement);
+    const moveFocus = userHasFocus() && !$("catalog").contains(document.activeElement) && !document.querySelector(".qcnav-links").contains(document.activeElement);
     const wasHidden = $("browseLayout").hidden || classesView;
     detailProfileStop();
     detailProfileStop = () => {};
@@ -1053,7 +1069,7 @@ function showClasses(updateHistory = true, scroll = true) {
         return;
     }
     if (!$("courseEditor").hidden) return requestEditorExit(() => showClasses(updateHistory, scroll));
-    const moveFocus = userHasFocus() && !$("myClasses").contains(document.activeElement) && !$("marketTabs").contains(document.activeElement);
+    const moveFocus = userHasFocus() && !$("myClasses").contains(document.activeElement) && !document.querySelector(".qcnav-links").contains(document.activeElement);
     const wasHidden = $("browseLayout").hidden || !classesView;
     if (updateHistory) {
         const url = new URL(location.href);
@@ -2365,12 +2381,19 @@ $("checkoutButton").addEventListener("click", async () => {
     if (failures.length) error(failures.join("\n"), $("cartError"));
     renderCart();
 });
+const allCategories = action("", "", () => pickCategory(""));
+allCategories.append(icon("layout-grid"), "All Categories");
+$("categoryMenu").append(allCategories);
 TUTOR_CATEGORIES.forEach(([id, label, glyph]) => {
     const button = action("", "", () => { category = category === id ? "" : id; renderCatalog(); });
     button.dataset.category = id; button.setAttribute("aria-pressed", "false");
-    button.append(icon(glyph), el("span", "", label));
+    const emoji = el("span", "mkt-chips__emoji", CATEGORY_EMOJI[id]); emoji.setAttribute("aria-hidden", "true");
+    button.append(emoji, el("span", "", id === "ielts" ? "IELTS Prep" : label));
     $("categoryChoices").append(button);
-    const option = el("option", "", label); option.value = id; $("editorCategory").append(option);
+    const entry = action("", "", () => pickCategory(id));
+    entry.append(icon(glyph), label);
+    $("categoryMenu").append(entry);
+    for (const list of ["editorCategory", "searchCategory"]) $(list).append(new Option(label, id));
 });
 Object.entries(TUTOR_TYPES).forEach(([id, label]) => {
     const option = el("option", "", label); option.value = id; $("editorType").append(option);
@@ -2378,9 +2401,57 @@ Object.entries(TUTOR_TYPES).forEach(([id, label]) => {
 $("courseSort").addEventListener("change", renderCatalog);
 $("courseSearch").addEventListener("input", renderCatalog);
 $("teacherFilter").addEventListener("change", () => { selectedTeacher = $("teacherFilter").value; renderCatalog(); });
-document.querySelectorAll(".filter-panel input").forEach(input => input.addEventListener("change", () => {
+filterPanel.querySelectorAll('[type="checkbox"],[type="radio"]').forEach(input => input.addEventListener("change", renderCatalog));
+for (const id of ["priceMinRange", "priceMaxRange"]) $(id).addEventListener("input", () => {
+    const [low, high] = [Number($("priceMinRange").value), Number($("priceMaxRange").value)];
+    // The thumbs stop at each other instead of crossing.
+    if (id === "priceMinRange") setPriceRange(Math.min(low, high), high); else setPriceRange(low, Math.max(low, high));
     renderCatalog();
-}));
+});
+for (const id of ["priceMin", "priceMax"]) $(id).addEventListener("change", () => {
+    setPriceRange(parsePrice($("priceMin").value), parsePrice($("priceMax").value));
+    $(id).value = rupiah((id === "priceMin" ? minPrice : maxPrice) ?? (id === "priceMin" ? 0 : priceCeiling));
+    renderCatalog();
+});
+$("seeAllDeals").addEventListener("click", () => {
+    filterPanel.querySelector('[name="deal"]').checked = true;
+    renderCatalog();
+    $("catalog").scrollIntoView({ block: "start" });
+    $("resultCount").focus({ preventScroll: true });
+});
+// The header search and category pickers work from every marketplace view, so they return to the catalog first.
+function openCatalog() {
+    if (!classesView && !$("browseLayout").hidden) return;
+    const url = new URL(location.href);
+    for (const key of ["classes", "course", "studio"]) url.searchParams.delete(key);
+    rememberScroll();
+    history.pushState({ marketplaceClasses: false }, "", url);
+    showCatalog(false);
+    window.scrollTo(0, 0);
+}
+function showResults() {
+    renderCatalog();
+    openCatalog();
+    if (!$("catalog").hidden) $("catalog").scrollIntoView({ block: "start" });
+}
+function setCategoryMenu(open) {
+    $("categoryMenu").hidden = !open;
+    $("categoryMenuButton").setAttribute("aria-expanded", String(open));
+}
+function pickCategory(id) {
+    category = id;
+    setCategoryMenu(false);
+    showResults();
+}
+$("categoryMenuButton").addEventListener("click", () => setCategoryMenu($("categoryMenu").hidden));
+document.addEventListener("click", event => { if (!event.target.closest(".mkt-categories")) setCategoryMenu(false); });
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || $("categoryMenu").hidden) return;
+    setCategoryMenu(false);
+    $("categoryMenuButton").focus();
+});
+$("searchCategory").addEventListener("change", () => pickCategory($("searchCategory").value));
+$("marketSearch").addEventListener("submit", event => { event.preventDefault(); showResults(); });
 const compactFilters = matchMedia("(max-width:1023px)");
 function setFiltersExpanded(expanded) {
     $("filterControls").hidden = !expanded;
@@ -2389,11 +2460,8 @@ function setFiltersExpanded(expanded) {
 }
 $("toggleFilters").addEventListener("click", () => setFiltersExpanded($("filterControls").hidden));
 function syncFilterLayout() {
-    const focusedControl = document.activeElement;
-    if (compactFilters.matches) document.querySelector(".browse-content").prepend(filterPanel);
-    else filterSidebar.append(filterPanel);
+    if (compactFilters.matches && $("filterControls").contains(document.activeElement)) $("toggleFilters").focus({ preventScroll: true });
     setFiltersExpanded(!compactFilters.matches);
-    if (compactFilters.matches && $("filterControls").contains(focusedControl)) $("toggleFilters").focus({ preventScroll: true });
 }
 syncFilterLayout();
 compactFilters.addEventListener("change", syncFilterLayout);
@@ -2404,30 +2472,21 @@ function resetFilters() {
     $("courseSearch").value = "";
     $("courseSort").value = "newest";
     $("teacherFilter").value = "";
-    document.querySelectorAll('[name="price"]').forEach(input => input.checked = false);
+    minPrice = maxPrice = null;
+    facetInputs().forEach(input => input.checked = false);
     document.querySelector('[name="rating"][value=""]').checked = true;
     renderCatalog();
     if (recoverFocus) $("resultCount").focus({ preventScroll: true });
     else if (resetFocused) $("filterHeading").focus({ preventScroll: true });
 }
 $("resetFilters").addEventListener("click", resetFilters);
-$("allCategories").addEventListener("click", () => { category = ""; renderCatalog(); });
 $("cartButton").addEventListener("click", () => { if (requireLogin()) { $("cartError").hidden = true; $("cartStatus").textContent = ""; renderCart(); openDialog("cartDialog"); } });
-$("browseTab").addEventListener("click", event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+// Delegated, because the navbar redraws these links when the account role changes.
+document.querySelector(".qcnav-links").addEventListener("click", event => {
+    const tab = event.target.closest("#browseTab,#classesTab");
+    if (!tab || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
     event.preventDefault();
-    if (!classesView && !$("browseLayout").hidden) return;
-    const url = new URL(location.href);
-    url.searchParams.delete("classes");
-    url.searchParams.delete("course");
-    rememberScroll();
-    history.pushState({ marketplaceClasses: false }, "", url);
-    showCatalog(false);
-    window.scrollTo(0, 0);
-});
-$("classesTab").addEventListener("click", event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
-    event.preventDefault();
+    if (tab.id === "browseTab") return openCatalog();
     if (classesView && !$("browseLayout").hidden) return;
     showClasses(true, false);
     window.scrollTo(0, 0);

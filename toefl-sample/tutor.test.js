@@ -58,7 +58,7 @@ test("catalog searches, filters IDR ranges, omits paused courses and sorts real 
     assert.deepEqual(ids({}), ["b", "a"]);
     assert.deepEqual(ids({ search: "speaking" }), ["a"]);
     assert.deepEqual(ids({ category: "business" }), ["b"]);
-    assert.deepEqual(ids({ prices: ["100000:250000"] }), ["a"]);
+    assert.deepEqual(ids({ minPrice: 100000, maxPrice: 250000 }), ["a"]);
     assert.deepEqual(ids({ sort: "price-low" }), ["a", "b"]);
     assert.equal(model.selectCourses(courses, { rating: "4" }, { a: { rating: 4.5 } }).length, 1);
 });
@@ -376,31 +376,40 @@ test("video cards show the saved thumbnail while details retain the actual video
     assert.equal(detail.poster, input.coverURL);
     assert.equal(detail.controls, true);
 });
-test("marketplace filter card stays expanded and exposes only price, teacher and rating", () => {
+test("marketplace filters only offer choices backed by course data", () => {
     const source = fs.readFileSync(path.join(__dirname, "tutor-check.html"), "utf8");
+    const script = fs.readFileSync(path.join(__dirname, "tutor-check.js"), "utf8");
     const filter = source.slice(source.indexOf('<aside class="filter-panel'), source.indexOf("</aside>"));
-    assert.doesNotMatch(filter, /<details|<summary|courseType|Any rating/);
     assert.match(filter, /id="filterHeading"/);
     assert.match(filter, /id="resetFilters"[^>]*>Clear all</);
     assert.match(filter, /id="teacherFilter"/);
-    assert.equal((filter.match(/name="price"/g) || []).length, 4);
+    for (const id of ["priceMinRange", "priceMaxRange", "priceMin", "priceMax"]) assert.ok(filter.includes(`id="${id}"`));
     assert.equal((filter.match(/type="radio" name="rating"/g) || []).length, 4);
-    assert.match(filter, /name="rating" value="" checked> All ratings/);
-    assert.match(filter, /aria-describedby="priceHelp"/);
-    assert.match(filter, /class="filter-results-link" href="#catalog"/);
-    assert.ok(filter.includes('aria-label="5 stars"'));
-    for (const rating of [3, 4]) assert.ok(filter.includes(`aria-label="${rating} stars and up"`));
+    assert.match(filter, /name="rating" value="" checked>/);
+    const facets = script.slice(script.indexOf("const FACETS = {"), script.indexOf("};", script.indexOf("const FACETS = {")));
+    for (const [, name] of filter.matchAll(/type="checkbox" name="([^"]+)"/g)) assert.match(facets, new RegExp(`\\b${name}:`));
 });
-test("price ranges are non-overlapping at boundaries and rating thresholds exclude unrated courses", () => {
-    const courses = Object.fromEntries([0, 99999, 100000, 249999, 250000, 499999, 500000, 100000000]
+test("price limits are inclusive and rating thresholds exclude unrated courses", () => {
+    const courses = Object.fromEntries([0, 99999, 100000, 249999, 250000, 100000000]
         .map(price => [String(price), { ...course, price }]));
-    for (const [range, expected] of [
-        ["0:100000", ["0", "99999"]], ["100000:250000", ["100000", "249999"]],
-        ["250000:500000", ["250000", "499999"]], ["500000:100000001", ["500000", "100000000"]]
-    ]) assert.deepEqual(Array.from(model.selectCourses(courses, { prices: [range] }), row => row.id), expected);
+    const ids = filters => Array.from(model.selectCourses(courses, filters), row => row.id);
+    assert.deepEqual(ids({ minPrice: 100000, maxPrice: 250000 }), ["100000", "249999", "250000"]);
+    assert.deepEqual(ids({ minPrice: 250000, maxPrice: null }), ["250000", "100000000"]);
+    assert.deepEqual(ids({ minPrice: null, maxPrice: 0 }), ["0"]);
+    assert.equal(ids({ minPrice: null, maxPrice: null }).length, 6);
     const ratings = { "0": { rating: 5 }, "99999": { rating: 4.5 }, "100000": { rating: 3 } };
-    assert.deepEqual(Array.from(model.selectCourses(courses, { rating: "4" }, ratings), row => row.id), ["0", "99999"]);
-    assert.equal(model.selectCourses(courses, { rating: "" }, ratings).length, 8);
+    assert.deepEqual(Array.from(model.selectCourses(courses, { rating: "4.5" }, ratings), row => row.id), ["0", "99999"]);
+    assert.equal(model.selectCourses(courses, { rating: "" }, ratings).length, 6);
+});
+test("course formats separate 1-on-1 classes from groups and sales need a real discount", () => {
+    vm.runInContext("this.formats = { courseFormat, isOnSale };", model);
+    const { courseFormat, isOnSale } = model.formats;
+    assert.equal(courseFormat({ type: "live", maxStudents: 1 }), "private");
+    assert.equal(courseFormat({ type: "live", maxStudents: 0 }), "group");
+    assert.equal(courseFormat({ type: "live" }), "group");
+    assert.equal(courseFormat({ type: "self", maxStudents: 1 }), "self");
+    assert.equal(isOnSale({ price: 100, originalPrice: 200 }), true);
+    assert.equal(isOnSale({ price: 100, originalPrice: 0 }), false);
 });
 test("card actions recover focus after a live replacement without stealing focus from another control", async () => {
     const source = fs.readFileSync(path.join(__dirname, "tutor-check.js"), "utf8");
@@ -409,7 +418,7 @@ test("card actions recover focus after a live replacement without stealing focus
     const courseCard = { dataset: { courseId: "course-1" }, querySelector: () => replacement };
     const nodes = {
         browseLayout: { hidden: false },
-        courseGrid: { querySelectorAll: () => [courseCard] },
+        catalog: { querySelectorAll: () => [courseCard] },
         resultCount: { focus() { document.activeElement = this; } }
     };
     const context = vm.createContext({

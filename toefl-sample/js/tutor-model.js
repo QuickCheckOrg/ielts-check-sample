@@ -122,16 +122,17 @@ export function courseStats(reviews = {}, requests = {}) {
     return { count: ratings.length, rating: ratings.length ? ratings.reduce((sum, row) => sum + row.rating, 0) / ratings.length : null,
         students: Object.values(requests).filter(row => row.status === "accepted").length };
 }
+// Live classes capped at one learner are 1-on-1; every other live class is a group.
+export const courseFormat = course => course.type !== "live" ? course.type : course.maxStudents === 1 ? "private" : "group";
+export const isOnSale = course => course.originalPrice > course.price;
 export function selectCourses(courses, filters = {}, stats = {}) {
     const search = String(filters.search || "").trim().toLocaleLowerCase();
     return Object.entries(courses).map(([id, course]) => ({ ...course, id })).filter(course => course.published && !course.archived &&
         (!filters.teacher || course.teacherId === filters.teacher) &&
         (!filters.category || course.category === filters.category) && (!filters.type || course.type === filters.type) &&
         (!search || `${course.title} ${course.teacherName} ${course.summary}`.toLocaleLowerCase().includes(search)) &&
-        (!filters.prices?.length || filters.prices.some(range => {
-            const [min, max] = range.split(":").map(Number);
-            return course.price >= min && course.price < max;
-        })) && (!filters.rating || (stats[course.id]?.rating || 0) >= Number(filters.rating)))
+        (filters.minPrice == null || course.price >= filters.minPrice) && (filters.maxPrice == null || course.price <= filters.maxPrice) &&
+        (!filters.rating || (stats[course.id]?.rating || 0) >= Number(filters.rating)))
         .sort((a, b) => filters.sort === "price-low" ? a.price - b.price : filters.sort === "price-high" ? b.price - a.price :
             filters.sort === "rating" ? (stats[b.id]?.rating || 0) - (stats[a.id]?.rating || 0) : b.createdAt - a.createdAt);
 }

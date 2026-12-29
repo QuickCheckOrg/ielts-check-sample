@@ -57,6 +57,7 @@ export function initAccountMenu() {
 
     const els = {
         avatar: avatarBtn.querySelector(".qcnav-avatar"),
+        buttonName: avatarBtn.querySelector("[data-account-button-name]"),
         menuAvatar: menu.querySelector("[data-account-avatar]"),
         name: menu.querySelector("[data-account-name]"),
         email: menu.querySelector("[data-account-email]"),
@@ -85,6 +86,7 @@ export function initAccountMenu() {
 
         if (!user) {
             paintAvatar(els.avatar, "U", "");
+            if (els.buttonName) els.buttonName.hidden = true;
             avatarBtn.setAttribute("aria-label", "Account menu");
             return;
         }
@@ -104,6 +106,7 @@ export function initAccountMenu() {
         paintAvatar(els.avatar, name, photo);
         paintAvatar(els.menuAvatar, name, photo);
         if (els.name) els.name.textContent = name;
+        if (els.buttonName) { els.buttonName.textContent = name; els.buttonName.hidden = false; }
         if (els.email) els.email.textContent = user.email || "";
         planLabel = resolvePlanLabel(subscription);
         paintPlan();
