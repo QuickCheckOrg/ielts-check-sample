@@ -1,0 +1,97 @@
+/* One button style for the whole site. Every page loads this file last.
+   Main buttons use the dark-to-teal pill, quiet buttons the pale pill, and switch bars
+   a pale track with the dark-to-teal pill on the chosen tab.
+   `:not(#_)` only raises priority, so older page rules cannot win. */
+:root {
+  --btn-from: #12465a; --btn-to: #0f8580; --btn-glow: #0b4f5a3d;
+  --btn-grad: linear-gradient(100deg, var(--btn-from), var(--btn-to));
+  --btn-track: #edf2f5; --btn-line: #d9e4ea; --btn-text: #4a5d6b; --btn-hover: #e0e9ee; --btn-dot: #4be3bd;
+}
+html[data-brand="ielts"], .month-panel.is-ielts .exam-switch { --btn-from: #7a1229; --btn-to: #c0243f; --btn-glow: #7a12293d; --btn-dot: #ffc2cd;
+  --btn-grad: linear-gradient(100deg, var(--btn-from), var(--btn-to)); --btn-track: #fbeef1; --btn-line: #efcfd6; --btn-text: #7a1f33; --btn-hover: #f6dfe4; }
+html[data-theme="dark"], html[data-theme="dark"] .month-panel.is-ielts .exam-switch { --btn-track: #1b2c33; --btn-line: #30474f; --btn-text: #c3d3d9; --btn-hover: #263b43; --btn-glow: #0006; }
+
+/* ---------- main buttons ---------- */
+:is(.qcnav-upgrade, .primary-button:not(.post-follow), .profile-button-primary, .acct-btn--primary, .btn-primary, .btn-action.primary,
+  .setup-primary, .submit-btn, .submit-buttton, .send-button, .simulation-start, .pc-explore, .agenda-zero-test-link,
+  .connection-button.primary, .modal-start, .reading-next-part, .listening-next-part, .section2-part-next,
+  .structure-intro__start, .reading-intro__start, .instruction-popup__play-button,
+  .mock-listening-directions__skip button.is-primary, .mock-listening-directions__retry, .header-next-btn, .btn-next-question,
+  .navigator-action-btn.next-question, .report-issue-submit, .btn-save, .btn-score, .drilldown-link, .btn-start, .hub-btn-main,
+  .mkt-btn:not(.mkt-btn--outline), .tutor-page .primary, .empty-state .retake-btn, .timer-btn.active):not(#_) {
+  border-color: transparent !important; border-radius: 999px !important;
+  background: var(--btn-grad) border-box !important; color: #fff !important;
+  box-shadow: 0 3px 8px var(--btn-glow) !important;
+  transition: filter .18s ease, transform .15s ease !important;
+}
+:is(.qcnav-upgrade, .primary-button:not(.post-follow), .profile-button-primary, .acct-btn--primary, .btn-primary, .btn-action.primary,
+  .setup-primary, .submit-btn, .submit-buttton, .send-button, .simulation-start, .pc-explore, .agenda-zero-test-link,
+  .connection-button.primary, .modal-start, .reading-next-part, .listening-next-part, .section2-part-next,
+  .structure-intro__start, .reading-intro__start, .instruction-popup__play-button, .header-next-btn, .btn-next-question,
+  .navigator-action-btn.next-question, .report-issue-submit, .btn-save, .btn-score, .drilldown-link, .btn-start, .hub-btn-main,
+  .mkt-btn:not(.mkt-btn--outline), .tutor-page .primary, .empty-state .retake-btn, .timer-btn.active):not(#_):hover:not(:disabled) { filter: brightness(1.1) !important; }
+:is(.primary-button, .profile-button-primary, .acct-btn--primary, .btn-primary, .btn-action.primary, .setup-primary, .submit-btn,
+  .submit-buttton, .header-next-btn, .tutor-page .primary):not(#_):is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+
+/* ---------- quiet buttons ---------- */
+:is(.secondary-button:not(.post-follow), .profile-button:not(.profile-button-primary), .acct-btn:not(.acct-btn--primary, .acct-btn--danger),
+  .btn-secondary, .btn-action.secondary, .setup-secondary, .connection-button.secondary, .reading-previous-part, .header-prev-btn,
+  .keep-learning-button, .explore-profile-link, .navigator-action-btn.next-section, .mock-listening-directions__skip-button,
+  .mode-switch-btn, .plan-btn, .btn-back, .setup-settings, #setupRetry, .timer-btn:not(.active), .tutor-page .filter-toggle):not(#_) {
+  border: 1px solid var(--btn-line) !important; border-radius: 999px !important;
+  background: var(--btn-track) !important; color: var(--btn-text) !important; box-shadow: none !important;
+}
+:is(.secondary-button:not(.post-follow), .profile-button:not(.profile-button-primary), .acct-btn:not(.acct-btn--primary, .acct-btn--danger),
+  .btn-secondary, .btn-action.secondary, .setup-secondary, .connection-button.secondary, .reading-previous-part, .header-prev-btn,
+  .keep-learning-button, .explore-profile-link, .mode-switch-btn, .plan-btn, .btn-back):not(#_):hover:not(:disabled) { background: var(--btn-hover) !important; filter: none; }
+
+/* Buttons that keep their own colour (warnings, buttons on dark pictures) only share the pill shape. */
+:is(.acct-btn--danger, .connection-button.danger, .mkt-btn--outline, .btn-ghost, .google-btn, .post-follow, .retake-btn, .premium-button):not(#_) { border-radius: 999px !important; }
+
+/* ---------- switch bars ---------- */
+:is(.qcnav-links, .exam-switch > span, .main-tabs, .tabs, .module-tabs, .feed-tabs, .profile-tabs, .teacher-tabs, .studio-filters, .plan-seg, .folder-tabs):not(#_) {
+  border: 1px solid var(--btn-line) !important; border-radius: 999px !important; background: var(--btn-track) !important;
+}
+:is(.main-tabs, .tabs, .module-tabs, .explore-content-tabs, .profile-tabs, .teacher-tabs, .studio-filters):not(#_) {
+  display: flex; flex-wrap: nowrap; gap: 2px; width: fit-content; max-width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: none;
+}
+:is(.qcnav-links > a, .exam-switch > span > a, :is(.main-tabs, .tabs, .module-tabs, .feed-tabs, .profile-tabs, .teacher-tabs, .studio-filters, .plan-seg, .folder-tabs) > button):not(#_) {
+  flex-shrink: 0; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--btn-text) !important; box-shadow: none !important;
+  transition: background-color .18s ease, color .18s ease;
+}
+:is(.qcnav-links > a, .exam-switch > span > a, :is(.main-tabs, .tabs, .module-tabs, .feed-tabs, .profile-tabs, .teacher-tabs, .studio-filters, .plan-seg, .folder-tabs) > button):not(#_):hover { background: var(--btn-hover) !important; }
+:is(.qcnav-links > a, .exam-switch > span > a, :is(.main-tabs, .tabs, .module-tabs, .feed-tabs, .profile-tabs, .teacher-tabs, .studio-filters, .plan-seg, .folder-tabs) > button):not(#_):is(.active, .is-on, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--btn-grad) !important; color: #fff !important; box-shadow: 0 3px 8px var(--btn-glow) !important;
+}
+
+.explore-controls .feed-tabs:not(#_) { height: auto; padding: 3px; }
+.folder-tabs:not(#_) { min-height: 0; margin: 10px 12px; padding: 3px; width: fit-content; max-width: calc(100% - 24px); scrollbar-width: none; }
+.folder-tabs > .folder-tab:not(#_) { min-height: 34px; }
+.folder-tab:not(#_)::after { content: none; }
+.tutor-page .filter-toggle:not(#_) { padding: 0 14px; }
+
+/* Main navigation: dot on the open page's icon, thin line between two unopened ones. */
+.qcnav-links:not(#_) { gap: 2px; padding: 3px; }
+.qcnav-links > .qcnav-link:not(#_) { position: relative; min-height: 34px; gap: 9px; padding: 0 18px; font-size: 14px; font-weight: 600; }
+.qcnav-links > .qcnav-link.active::after {
+  content: ""; position: absolute; top: calc(50% - 11px); left: 32px; width: 7px; height: 7px; border-radius: 50%; background: var(--btn-dot);
+}
+.qcnav-links > .qcnav-link:not(.active) + .qcnav-link:not(.active)::before {
+  content: ""; position: absolute; top: 25%; bottom: 25%; left: -1px; width: 1px; background: var(--btn-line);
+}
+.qcnav-link .qcnav-home-door { display: none; }
+.qcnav-link.active .qcnav-home-body { fill: currentColor; }
+.qcnav-link.active .qcnav-home-line { display: none; }
+.qcnav-link.active .qcnav-home-door { display: inline; }
+@media (min-width: 1024px) and (max-width: 1100px) {
+  .qcnav-links > .qcnav-link:not(#_) { gap: 6px; padding: 0 12px; font-size: 13px; }
+  .qcnav-links > .qcnav-link.active::after { left: 26px; }
+}
+:is(a, button):is(.qcnav-link, .qcnav-upgrade, .primary-button, .btn-primary, .btn-secondary, .secondary-button):focus-visible { outline: 3px solid var(--btn-to); outline-offset: 2px; }
+@media (max-width: 1023px) {
+  .qcnav-links > .qcnav-link:not(#_) { gap: 6px; padding: 0 11px; font-size: 13px; }
+  .qcnav-links > .qcnav-link.active::after { left: 25px; }
+}
+/* The logo file has a white background, so soften its corners on dark headers. */
+html[data-theme="dark"] .qcnav-brand img { border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { :is(button, a):not(#_) { transition: none !important; } }

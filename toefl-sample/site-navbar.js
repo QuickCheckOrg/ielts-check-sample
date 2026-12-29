@@ -36,7 +36,8 @@
   const cur = (key) => (pageKey === key ? ' aria-current="page"' : "");
   const roleKey = "qcnav-role";
   let navRole = (() => { try { return localStorage.getItem(roleKey) === "teacher" ? "teacher" : "student"; } catch { return "student"; } })();
-  const link = (href, icon, label, active, extra = "") => `<a class="qcnav-link${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}><i data-lucide="${icon}"></i><span data-i18n>${label}</span></a>`;
+  const homeIcon = `<svg class="lucide qcnav-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="qcnav-home-body" d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="qcnav-home-line" d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path class="qcnav-home-door" d="M12 14v3.5" stroke="#12465a" stroke-width="3"/></svg>`;
+  const link = (href, icon, label, active, extra = "") => `<a class="qcnav-link${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}>${icon === "house" ? homeIcon : `<i data-lucide="${icon}"></i>`}<span data-i18n>${label}</span></a>`;
   const homeHref = (role) => role === "teacher" ? "tutor-check.html?studio=1" : "index.html";
   // The marketplace has its own two-row header: search on top, these tabs below.
   const marketplaceLinks = (role) => role === "teacher"
@@ -56,10 +57,10 @@
   const topLinks = (role) => marketplacePage ? marketplaceLinks(role) : role === "teacher"
     ? link(homeHref(role), "house", "Home", marketplaceStudioPage, ' id="qcnavHomeLink"')
       + link("social.html#community", "globe", "Explore", pageKey === "social")
-      + link("tutor-check.html", "shopping-bag", "My Tutor", marketplacePage && !marketplaceStudioPage)
+      + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !marketplaceStudioPage)
     : link(homeHref(role), "house", "Home", pageKey === "dashboard", ' id="qcnavHomeLink"')
       + link("social.html#community", "globe", "Explore", pageKey === "social")
-      + link("tutor-check.html", "shopping-bag", "My Tutor", marketplacePage);
+      + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage);
   const marketplaceSearch = marketplacePage
     ? `<div class="mkt-categories">
          <button id="categoryMenuButton" class="mkt-categories-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="categoryMenu"><i data-lucide="layout-grid"></i><span data-i18n>Categories</span><i data-lucide="chevron-down"></i></button>

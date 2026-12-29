@@ -4200,7 +4200,7 @@ body {
     </style>
     <link rel="stylesheet" href="toefl-navigation.css?v=20260918b">
     <script src="qc-preferences.js?v=20261106-transitions"></script>
-    <link rel="stylesheet" href="site-navbar.css?v=20261228-collapsed-compact">
+    <link rel="stylesheet" href="site-navbar.css?v=20261229-pill">
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="card-calendar.css"/>
     <link rel="stylesheet" href="welcome-card.css?v=20261229-gaps"/>
@@ -4408,9 +4408,10 @@ body {
         html[data-theme="dark"] *::-webkit-scrollbar-thumb { background: #38535a; border: 2px solid #0f1a1d; }
         html[data-theme="dark"] :is(button, a, input, select, textarea):focus-visible { outline-color: #5fd4c4; }
     </style>
+    <link rel="stylesheet" href="buttons.css?v=20261229-pill">
 </head>
 <body>
-    <script src="site-navbar.js?v=20261107-cart"></script>
+    <script src="site-navbar.js?v=20261229-pill"></script>
     <div class="shell">
         <div class="page-content">
         <header class="hero">
@@ -4626,13 +4627,9 @@ body {
                             panel.classList.toggle('is-ielts', ielts);
                             panel.setAttribute('aria-labelledby', ielts ? 'ieltsPlannerHeading' : 'monthPlannerHeading');
                             document.querySelectorAll('[data-guide-exam]').forEach(function (el) { el.hidden = (el.dataset.guideExam === 'ielts') !== ielts; });
-                            toeflLink.style.background = ielts ? 'transparent' : '#3f8f84';
-                            toeflLink.style.color = ielts ? '#3f6f68' : '#fff';
-                            ieltsLink.style.background = ielts ? '#b1203f' : 'transparent';
-                            ieltsLink.style.color = ielts ? '#fff' : '#3f6f68';
-                            var pill = toeflLink.parentElement;
-                            pill.style.borderColor = ielts ? '#f0c4cd' : '#cfe3de';
-                            pill.style.background = ielts ? '#fdf2f4' : '#f4faf8';
+                            // buttons.css colours the chosen exam.
+                            (ielts ? ieltsLink : toeflLink).setAttribute('aria-current', 'page');
+                            (ielts ? toeflLink : ieltsLink).removeAttribute('aria-current');
                         }
                         // The IELTS month is chosen inside the frame, so copy its title into the shared header.
                         function watchMonth() {

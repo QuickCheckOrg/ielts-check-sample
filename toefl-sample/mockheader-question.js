@@ -181,7 +181,7 @@
 
         const identity = document.createElement("div");
         identity.className = "mock-test-header__identity";
-        identity.innerHTML = `<img class="logo-frame-icon" src="../asst/icon/QuickCheckLogo.png" alt="Quick Check">
+        identity.innerHTML = `<img class="logo-frame-icon" src="../asset/icon/logo.png" alt="Quick Check">
             <span class="mock-test-header__test-meta">
                 <span class="mock-test-header__test-name">Mock Test</span>
                 <span class="mock-test-header__test-date">${formatDate(date)}</span>

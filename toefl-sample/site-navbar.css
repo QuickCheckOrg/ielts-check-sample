@@ -42,7 +42,7 @@ body.qcnav.qcnav-collapsed { --qcnav-w: 76px; }
   display: flex; align-items: center; gap: 8px; width: auto; flex: none; 
 }
 .qcnav-brand img { 
-  height: 32px; width: auto; max-width: 160px; object-fit: contain; border-radius: 0; /* Clear rounded corners meant for square icons */
+  height: 60px; width: auto; max-width: 160px; object-fit: contain; border-radius: 0; /* Clear rounded corners meant for square icons */
 }
 .qcnav-links { display: flex; gap: 10px; align-items: center; flex: 1; justify-content: center; min-width: 0; }
 .qcnav-link, .qcnav-upgrade {
@@ -227,6 +227,7 @@ body.qcnav-collapsed .qcnav-divider { margin: 12px 7px; }
 @media (max-width: 1023px) {
   body.qcnav { padding-left: 0; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .qcnav-brand { width: auto; }
+  .qcnav-brand img { height: 50px; }
   .qcnav-links, .qcnav-upgrade { display: none; }
   .qcnav-actions { margin-left: auto; gap: 12px; }
   .qcnav-menu-btn { display: inline-grid; }

@@ -15,15 +15,11 @@ body.tutor-page.marketplace-browsing { background:var(--mp-page); color:var(--mp
 .tutor-page .qcnav-topbar { display:grid; grid-template-columns:auto auto auto minmax(0,1fr) auto; grid-template-rows:64px 48px; align-items:center; gap:0 20px; padding:0 32px; }
 .tutor-page .qcnav-menu-btn { grid-area:1/1; }
 .tutor-page .qcnav-brand { grid-area:1/2; }
-.tutor-page .qcnav-brand img { height:52px; max-width:none; margin:0 -8px 0 -10px; }
+.tutor-page .qcnav-brand img { height:58px; max-width:none; margin:0 -8px 0 -10px; }
 .mkt-categories { grid-area:1/3; position:relative; }
 .mkt-search { grid-area:1/4; }
 .tutor-page .qcnav-actions { grid-area:1/5; gap:14px; }
-.tutor-page .qcnav-links { grid-area:2/1/3/-1; align-self:stretch; justify-content:center; gap:clamp(8px,1.6vw,26px); margin:0 -32px; border-top:1px solid var(--mp-line); }
-.tutor-page .qcnav-links .qcnav-link { position:relative; align-self:stretch; gap:8px; padding:0 12px; border:0; border-radius:0; background:none; box-shadow:none; color:var(--mp-ink); font-size:14px; font-weight:600; }
-.tutor-page .qcnav-links .qcnav-link:hover { color:var(--mp-teal); }
-html body.tutor-page .qcnav-links .qcnav-link.active { background:none; color:var(--mp-teal); }
-.tutor-page .qcnav-links .qcnav-link.active::after { content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:3px 3px 0 0; background:currentColor; }
+.tutor-page .qcnav-links { grid-area:2/1/3/-1; justify-self:center; align-self:center; max-width:100%; margin:0; }
 .tutor-page .qcnav-links .lucide { width:18px; height:18px; }
 .tutor-page .qcnav-links .qcnav-ico { position:relative; display:inline-grid; }
 .market-tab-count { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--mp-soft); color:var(--mp-teal); font-size:12px; }
@@ -185,7 +181,6 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
 @media (max-width:1159px) { .course-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:1279px) {
     .tutor-page .qcnav-topbar { column-gap:14px; padding:0 20px; }
-    .tutor-page .qcnav-links { margin:0 -20px; }
     .mkt-user-name { display:none; }
     body.marketplace-browsing .marketplace { padding:20px 20px 56px; }
     .browse-layout { grid-template-columns:230px minmax(0,1fr); gap:20px; }
@@ -196,12 +191,11 @@ body.marketplace-browsing :is(.qcnav-sidebar,#qcnavMenuBtn) { display:none; }
     /* The dock carries navigation here, so the taller header scrolls away with the page. */
     body.tutor-page { --qcnav-top-height:146px; }
     .tutor-page .qcnav-topbar { position:absolute; grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-rows:54px 48px 44px; column-gap:10px; padding:0 16px; }
-    .tutor-page .qcnav-brand img { height:44px; }
+    .tutor-page .qcnav-brand img { height:50px; }
     .mkt-categories { display:none; }
     .mkt-search { grid-area:2/1/3/-1; align-self:start; max-width:none; }
     .tutor-page .qcnav-actions { grid-area:1/4; }
-    .tutor-page .qcnav-links { display:flex; grid-area:3/1/4/-1; justify-content:flex-start; gap:4px; margin:0 -16px; padding:0 8px; overflow-x:auto; scrollbar-width:none; }
-    .tutor-page .qcnav-links .qcnav-link { flex:none; }
+    .tutor-page .qcnav-links { display:flex; grid-area:3/1/4/-1; justify-self:start; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
     .course-results,.course-page,.my-classes { scroll-margin-top:16px; }
     body.marketplace-browsing .marketplace { padding:16px 16px 40px; }
     .browse-layout { grid-template-columns:minmax(0,1fr); gap:16px; }
