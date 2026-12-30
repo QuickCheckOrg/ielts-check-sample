@@ -94,18 +94,19 @@
        <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
        <a class="qcnav-item" href="../ielts/calendar.html"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
        <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
-  const marketplaceSidebar = marketplacePage
-    ? `<nav id="qcnavMarketplaceStudentSidebar" aria-label="Student navigation">
-         ${studentSidebar}
-         <div class="qcnav-promo">
+  const promoCard = `<div class="qcnav-promo">
            <img src="../asset/course/rocket.svg" alt="">
            <p data-i18n>Chat, learn, and grow together!</p>
            <a class="qcnav-promo-link" href="social.html#community"><span data-i18n>Explore More</span> →</a>
-         </div>
+         </div>`;
+  const marketplaceSidebar = marketplacePage
+    ? `<nav id="qcnavMarketplaceStudentSidebar" aria-label="Student navigation">
+         ${studentSidebar}
+         ${promoCard}
        </nav>
        ${teacherSidebar("qcnavMarketplaceTeacherSidebar", true)}`
     : "";
-  const sidebarFor = (role) => marketplacePage ? marketplaceSidebar : role === "teacher" ? teacherSidebar("qcnavTeacherSidebar", false) : studentSidebar;
+  const sidebarFor = (role) => marketplacePage ? marketplaceSidebar : role === "teacher" ? teacherSidebar("qcnavTeacherSidebar", false) : studentSidebar + (pageKey === "message" ? promoCard : "");
 
   const renderIcons = () => { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); };
   const ensureIcons = () => {
@@ -157,7 +158,7 @@
   </nav>
   <div class="qcnav-actions">
     ${marketplaceActions}
-    <a class="qcnav-upgrade" href="index.html#upgrade">${marketplacePage ? '<i data-lucide="crown"></i>' : ""}<span data-i18n>Upgrade</span></a>
+    <a class="qcnav-upgrade" href="index.html#upgrade">${marketplacePage || pageKey === "message" ? '<i data-lucide="crown"></i>' : ""}<span data-i18n>Upgrade</span></a>
     <div class="qcnav-settings-menu">
       <button class="qcnav-icon-btn qcnav-settings-btn" id="qcnavSettingsBtn" type="button" aria-label="Settings" data-i18n-attr="aria-label" aria-haspopup="true" aria-expanded="false" aria-controls="qcnavSettingsPanel"><i data-lucide="settings"></i></button>
       <section class="qcnav-account-panel qcnav-settings-panel" id="qcnavSettingsPanel" aria-label="Settings" data-i18n-attr="aria-label" hidden>

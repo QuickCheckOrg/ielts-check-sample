@@ -428,3 +428,13 @@ html[data-theme="dark"] :is(.skeleton, .acct-skeleton)::after { background: line
   body.qcnav-collapsed .qcnav-item .qcnav-ico svg, body.qcnav-collapsed .qcnav-item .qcnav-ico i { width: 18px; height: 18px; font-size: 18px; }
   body.qcnav-collapsed .qcnav-divider { margin: 6px 6px; }
 }
+
+/* Rocket card under the learner sidebar (Academy and Messages) */
+.qcnav-promo { display:grid; grid-template-columns:34px minmax(0,1fr); gap:9px 8px; align-items:center; margin-top:14px; padding:12px 10px; border:1px solid #d3eef1; border-radius:13px; background:linear-gradient(150deg,#e6f8fb,#d3f3f3); }
+.qcnav-promo img { width:34px; height:34px; }
+.qcnav-promo p { margin:0; color:#12314f; font-size:12px; font-weight:600; line-height:1.4; }
+.qcnav-promo-link { grid-column:1/-1; justify-self:center; padding:6px 14px; border-radius:999px; background:var(--btn-grad); color:#fff !important; font-size:12px; font-weight:700; }
+html[data-theme="dark"] .qcnav-promo { border-color:#2b4248; background:#1d3539; }
+html[data-theme="dark"] .qcnav-promo p { color:#e7f2f3; }
+.qcnav-collapsed .qcnav-promo { display:none; }
+@media (max-width: 1023px) { .qcnav-collapsed .qcnav-promo { display: grid; } }

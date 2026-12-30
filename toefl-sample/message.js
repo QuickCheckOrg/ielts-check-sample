@@ -1,9 +1,14 @@
-import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConversationRead, updateMessagePreferences, requestConnection, acceptConnection, removeConnection } from "./js/messaging.js?v=20261031-social-profile";
+import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConversationRead, updateMessagePreferences, requestConnection, acceptConnection, removeConnection, subscribeClassmates, loadTeacherInfo } from "./js/messaging.js?v=20261230-chat";
 
 (() => {
   let profiles = [];
   let byId = {};
   let threads = [];
+  let me = { name: "You", avatar: "" };
+  let classmates = new Set();
+  let stopClassmates = () => {};
+  let opened = false;
+  const teacherInfo = new Map();
   let contacts = {};
   let currentUid = null;
   let sending = false;
@@ -21,10 +26,6 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
   let deleteTarget = null;
   let deletingMessage = false;
   let requestedRecipient = new URLSearchParams(location.search).get("to");
-  const formatTime = (timestamp) => timestamp
-    ? new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(timestamp))
-    : "Sending...";
-
   const messageDayKey = (timestamp) => {
     const date = new Date(timestamp);
     return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -44,11 +45,23 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
   const formatMessageClock = (timestamp) => new Intl.DateTimeFormat(undefined, {
     hour: "numeric", minute: "2-digit"
   }).format(new Date(timestamp));
+  // The list shows the time for today, then "Yesterday", then the date.
+  const formatListTime = (timestamp, now = Date.now()) => {
+    if (!timestamp) return "";
+    const day = formatMessageDay(timestamp, now);
+    if (day === "Today") return formatMessageClock(timestamp);
+    if (day === "Yesterday") return day;
+    const sameYear = new Date(timestamp).getFullYear() === new Date(now).getFullYear();
+    return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(new Date(timestamp));
+  };
+  // "Today" and weekday labels also carry the full date, which the stylesheet appends.
+  const labelDay = (divider, timestamp) => {
+    const label = formatMessageDay(timestamp);
+    if (divider.textContent !== label) divider.textContent = label;
+    divider.dataset.date = /\d/.test(label) ? "" : `, ${new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(timestamp))}`;
+  };
 
   const layout = document.querySelector(".message-layout");
-  const conversationPanel = document.getElementById("conversationPanel");
-  const pinnedSection = document.getElementById("pinnedSection");
-  const pinnedList = document.getElementById("pinnedList");
   const conversationList = document.getElementById("conversationList");
   const conversationSearch = document.getElementById("conversationSearch");
   const conversationHeading = document.getElementById("conversationHeading");
@@ -74,12 +87,17 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
   const connectionCopy = document.getElementById("connectionCopy");
   const connectionPrimary = document.getElementById("connectionPrimary");
   const connectionSecondary = document.getElementById("connectionSecondary");
+  const folderMenu = document.getElementById("folderMenu");
+  const emojiMenu = document.getElementById("emojiMenu");
   const composeDialog = document.getElementById("composeDialog");
   const recipientSearch = document.getElementById("recipientSearch");
   const recipientList = document.getElementById("recipientList");
   const recipientEmpty = document.getElementById("recipientEmpty");
   const folders = ["inbox", "favorites", "archived", "sent", "deleted"];
+  const categories = ["all", "teacher", "partner", "class"];
+  const categoryLabels = { teacher: "teachers", partner: "practice partners", class: "your classes" };
   let currentFolder = "inbox";
+  let currentCategory = "all";
   let selectedId = null;
 
   const personFor = (thread) => byId[thread.id] || { id: thread.id, name: "Learner", detail: "Profile not listed", avatar: "" };
@@ -104,6 +122,24 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     if (folder === "favorites") return thread.favorite;
     if (folder === "sent") return thread.messages.some((message) => message.from === "me");
     return true;
+  };
+  const isInCategory = (thread, category) => {
+    if (category === "all") return true;
+    const teacher = teacherInfo.get(thread.id)?.teacher === true;
+    const classmate = classmates.has(thread.id);
+    return category === "teacher" ? teacher : category === "class" ? classmate : !teacher && !classmate;
+  };
+  const isListed = (thread) => isVisibleInFolder(thread, currentFolder) && isInCategory(thread, currentCategory);
+  // Opening a conversation marks it as read, so only one with nothing new opens by itself.
+  const firstToOpen = () => threads.find((thread) => isListed(thread) && !thread.unread && contactStatus(thread.id) !== "incoming");
+  const verifiedMark = (id) => {
+    if (!teacherInfo.get(id)?.verified) return [];
+    const mark = document.createElement("i");
+    mark.className = "ti ti-rosette-discount-check-filled verified-mark";
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "Verified teacher");
+    mark.title = "Verified teacher";
+    return [mark];
   };
   const folderCount = (folder) => threads.filter((thread) => isVisibleInFolder(thread, folder)).length;
   const folderLabel = (folder) => ({
@@ -182,9 +218,12 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
       const count = document.querySelector(`[data-count="${folder}"]`);
       if (count) count.textContent = String(folderCount(folder));
     });
+    categories.forEach((category) => {
+      document.querySelector(`[data-category-count="${category}"]`).textContent = String(threads.filter((thread) => isVisibleInFolder(thread, currentFolder) && isInCategory(thread, category)).length);
+    });
   };
 
-  const makeConversationRow = (thread, pinned = false) => {
+  const makeConversationRow = (thread) => {
     const person = personFor(thread);
     const row = document.createElement("button");
     row.type = "button";
@@ -196,32 +235,29 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
 
     const copy = document.createElement("span");
     copy.className = "conversation-copy";
-    const top = document.createElement("span");
-    top.className = "conversation-topline";
     const name = document.createElement("span");
     name.className = "conversation-name";
-    name.textContent = person.name;
-    const time = document.createElement("span");
-    time.className = "conversation-time";
-    time.textContent = thread.time;
-    top.append(name, time);
+    const label = document.createElement("span");
+    label.textContent = person.name;
+    name.append(label, ...verifiedMark(thread.id));
     const preview = document.createElement("span");
     preview.className = "conversation-preview";
     preview.textContent = latestPreview(thread);
-    copy.append(top, preview);
-    row.append(copy);
-
-    if (contactStatus(thread.id) === "incoming" && !pinned) {
-      const request = document.createElement("span");
-      request.className = "unread-badge request-badge";
-      request.textContent = "Request";
-      row.append(request);
-    } else if (thread.unread > 0 && !pinned) {
-      const unread = document.createElement("span");
-      unread.className = "unread-badge";
-      unread.textContent = String(thread.unread);
-      row.append(unread);
+    copy.append(name, preview);
+    const side = document.createElement("span");
+    side.className = "conversation-side";
+    const time = document.createElement("span");
+    time.className = "conversation-time";
+    time.textContent = formatListTime(thread.sentAt);
+    side.append(time);
+    const request = contactStatus(thread.id) === "incoming";
+    if (request || thread.unread > 0) {
+      const badge = document.createElement("span");
+      badge.className = `unread-badge${request ? " request-badge" : ""}`;
+      badge.textContent = request ? "Request" : String(thread.unread);
+      side.append(badge);
     }
+    row.append(copy, side);
     row.addEventListener("click", () => selectThread(thread.id));
     return row;
   };
@@ -229,17 +265,17 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
   const renderConversations = () => {
     const query = conversationSearch.value.trim().toLocaleLowerCase();
     const visible = threads.filter((thread) => {
-      if (!isVisibleInFolder(thread, currentFolder)) return false;
+      if (!isListed(thread)) return false;
       const person = personFor(thread);
       return `${person.name} ${latestPreview(thread)}`.toLocaleLowerCase().includes(query);
     });
-    const pinned = visible.filter((thread) => thread.pinned && currentFolder === "inbox");
-    pinnedList.replaceChildren(...pinned.map((thread) => makeConversationRow(thread, true)));
-    pinnedSection.hidden = currentFolder !== "inbox" || pinned.length === 0;
     conversationList.replaceChildren(...visible.map((thread) => makeConversationRow(thread)));
     conversationEmpty.hidden = visible.length > 0;
-    conversationEmpty.textContent = query ? "No conversations match your search." : `No conversations in ${folderLabel(currentFolder).toLowerCase()} yet.`;
-    conversationHeading.textContent = currentFolder === "inbox" ? "All messages" : folderLabel(currentFolder);
+    conversationEmpty.textContent = query ? "No conversations match your search." : currentCategory === "all"
+      ? `No conversations in ${folderLabel(currentFolder).toLowerCase()} yet.` : `No conversations with ${categoryLabels[currentCategory]} here yet.`;
+    conversationHeading.hidden = currentFolder === "inbox";
+    conversationHeading.textContent = folderLabel(currentFolder);
+    folderMenu.classList.toggle("is-filtered", currentFolder !== "inbox");
     renderCounts();
   };
 
@@ -257,8 +293,9 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
       connectionPanel.hidden = true;
       threadActionsHidden(true);
       emptyTitle.textContent = loading ? "Loading messages..." : !currentUid ? "Sign in to message learners"
-        : currentFolder === "deleted" ? "Recently deleted is empty" : `No ${folderLabel(currentFolder).toLowerCase()} conversations`;
-      emptyDescription.textContent = !currentUid ? "Use Sign In in the navigation to access your private conversations." : currentFolder === "deleted"
+        : threads.some(isListed) ? "Choose a conversation"
+        : currentFolder === "deleted" ? "Recently deleted is empty" : currentCategory === "all" ? `No ${folderLabel(currentFolder).toLowerCase()} conversations` : "Nothing here yet";
+      emptyDescription.textContent = !currentUid ? "Use Sign In in the navigation to access your private conversations." : threads.some(isListed) ? "Select a name to read your messages, or start a new conversation." : currentFolder === "deleted"
         ? "Conversations you delete will appear here."
         : "Choose another folder or start a new conversation.";
       return;
@@ -279,8 +316,11 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     threadPerson.replaceChildren(photoButton);
     const details = document.createElement("span");
     const name = document.createElement("strong");
-    name.textContent = person.name;
+    const label = document.createElement("span");
+    label.textContent = person.name;
+    name.append(label, ...verifiedMark(thread.id));
     const presence = document.createElement("small");
+    if (!thread.deleted && !thread.archived) presence.className = person.online ? "presence is-online" : "presence";
     presence.textContent = thread.deleted ? "Recently deleted" : thread.archived ? "Archived conversation" : person.detail;
     details.append(name, presence);
     threadPerson.append(details);
@@ -288,20 +328,19 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     favoriteButton.setAttribute("aria-label", thread.favorite ? "Remove from favorites" : "Add to favorites");
     favoriteButton.title = thread.favorite ? "Remove from favorites" : "Add to favorites";
     favoriteButton.querySelector("i").className = thread.favorite ? "ti ti-star-filled" : "ti ti-star";
-    archiveButton.setAttribute("aria-label", thread.archived ? "Restore to inbox" : "Archive conversation");
-    archiveButton.title = thread.archived ? "Restore to inbox" : "Archive conversation";
+    archiveButton.querySelector("span").textContent = thread.archived ? "Restore to inbox" : "Archive conversation";
     archiveButton.querySelector("i").className = thread.archived ? "ti ti-inbox" : "ti ti-archive";
-    deleteButton.setAttribute("aria-label", thread.deleted ? "Restore conversation" : "Move conversation to recently deleted");
-    deleteButton.title = thread.deleted ? "Restore conversation" : "Move to recently deleted";
+    deleteButton.querySelector("span").textContent = thread.deleted ? "Restore conversation" : "Move to recently deleted";
     deleteButton.querySelector("i").className = thread.deleted ? "ti ti-restore" : "ti ti-trash";
     renderMessages(thread);
+    addMessageAvatars(person);
     const status = contactStatus(thread.id);
     const connected = status === "connected";
     renderConnectionPanel(thread, person, status);
     messageForm.hidden = !connected || thread.deleted;
     messageInput.disabled = thread.deleted || sending || !currentUid || !connected;
     document.getElementById("sendButton").disabled = thread.deleted || sending || !currentUid || !connected;
-    messageInput.placeholder = thread.deleted ? "Restore this conversation to reply" : "Write a message...";
+    messageInput.placeholder = thread.deleted ? "Restore this conversation to reply" : "Type a message...";
     if (thread.messages.length === 0) {
       threadMessages.innerHTML = "";
       const placeholder = document.createElement("p");
@@ -313,6 +352,23 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
         : "Learners accept a message request before either of you can send messages."));
       threadMessages.append(placeholder);
     }
+  };
+
+  // Runs after renderMessages, which skips unchanged threads, so a new photo still appears.
+  const addMessageAvatars = (person) => {
+    threadMessages.querySelectorAll(".message-row").forEach((row) => {
+      const owner = row.classList.contains("outgoing") ? me : person;
+      const current = row.querySelector(".message-avatar");
+      const key = `${owner.name}|${owner.avatar}`;
+      if (current?.dataset.owner === key) return;
+      current?.remove();
+      const avatar = document.createElement("span");
+      avatar.className = "message-avatar";
+      avatar.dataset.owner = key;
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.append(makeAvatar(owner));
+      row.append(avatar);
+    });
   };
 
   const renderConnectionPanel = (thread, person, status) => {
@@ -378,7 +434,7 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
           divider.className = "day-divider";
           divider.dateTime = new Date(message.sentAt).toISOString();
           divider.dataset.timestamp = String(message.sentAt);
-          divider.textContent = formatMessageDay(message.sentAt);
+          labelDay(divider, message.sentAt);
           divider.title = new Date(message.sentAt).toLocaleDateString(undefined, { dateStyle: "full" });
           threadMessages.append(divider);
           previousDay = day;
@@ -612,7 +668,7 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     }
   });
 
-  const selectThread = (id) => {
+  const selectThread = (id, focus = true) => {
     if (selectedId !== id) editing = null;
     if (selectedId && selectedId !== id) composerDrafts.set(selectedId, messageInput.value);
     if (selectedId !== id) messageInput.value = composerDrafts.get(id) || "";
@@ -622,7 +678,12 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     renderConversations();
     renderThread();
     if (thread) requestAnimationFrame(() => { if (selectedId === id) markRead(thread); });
-    messageInput.focus({ preventScroll: true });
+    if (focus) messageInput.focus({ preventScroll: true });
+  };
+
+  const showFilters = () => {
+    document.querySelectorAll("[data-folder]").forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.folder === currentFolder)));
+    document.querySelectorAll("[data-category]").forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.category === currentCategory)));
   };
 
   const chooseFolder = (folder, preferredId = null) => {
@@ -632,14 +693,11 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     selectedId = null;
     messageInput.value = "";
     layout.classList.remove("show-thread");
-    document.querySelectorAll(".folder-tab").forEach((tab) => {
-      tab.setAttribute("aria-selected", String(tab.dataset.folder === folder));
-    });
+    showFilters();
     renderConversations();
-    const preferred = threads.find((thread) => thread.id === preferredId && isVisibleInFolder(thread, folder));
-    const first = preferred || threads.find((thread) => isVisibleInFolder(thread, folder));
+    const first = threads.find((thread) => thread.id === preferredId && isListed(thread)) || firstToOpen();
     if (first) {
-      selectThread(first.id);
+      selectThread(first.id, false);
       layout.classList.remove("show-thread");
     } else {
       renderThread();
@@ -667,7 +725,7 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
       const name = document.createElement("strong");
       name.textContent = person.name;
       const detail = document.createElement("small");
-      const relation = { incoming: " / Wants to message you", outgoing: " / Request sent", connected: " / Connected" }[contactStatus(person.id)] || "";
+      const relation = { incoming: " · Wants to message you", outgoing: " · Request sent", connected: " · Connected" }[contactStatus(person.id)] || "";
       detail.textContent = `${person.detail}${relation}`;
       copy.append(name, detail);
       option.append(copy);
@@ -683,16 +741,15 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
     drafts.add(id);
     let thread = threads.find((item) => item.id === id);
     if (!thread) {
-      thread = { id, pinned: false, favorite: false, archived: false, deleted: false, unread: 0, time: "Now", messages: [] };
+      thread = { id, favorite: false, archived: false, deleted: false, unread: 0, sentAt: Date.now(), messages: [] };
       threads.unshift(thread);
     }
     if (thread.archived || thread.deleted) {
       updateMessagePreferences(id, { archived: false, deleted: false }).catch(showError);
     }
     currentFolder = "inbox";
-    document.querySelectorAll(".folder-tab").forEach((tab) => {
-      tab.setAttribute("aria-selected", String(tab.dataset.folder === "inbox"));
-    });
+    currentCategory = "all";
+    showFilters();
     composeDialog.close();
     conversationSearch.value = "";
     selectThread(id);
@@ -730,9 +787,40 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
   connectionPrimary.addEventListener("click", runConnectionAction);
   connectionSecondary.addEventListener("click", runConnectionAction);
 
-  document.querySelectorAll(".folder-tab").forEach((tab) => {
-    tab.addEventListener("click", () => chooseFolder(tab.dataset.folder));
+  document.querySelectorAll("[data-folder]").forEach((item) => {
+    item.addEventListener("click", () => chooseFolder(item.dataset.folder));
   });
+  document.querySelectorAll("[data-category]").forEach((item) => {
+    item.addEventListener("click", () => {
+      currentCategory = item.dataset.category;
+      chooseFolder(currentFolder, selectedId);
+    });
+  });
+  // The small menus close after a choice, a click elsewhere, or Escape.
+  document.addEventListener("click", (event) => {
+    document.querySelectorAll(".chat-menu[open]").forEach((menu) => {
+      if (!menu.contains(event.target) || event.target.closest(".chat-menu-item")) menu.open = false;
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    const menu = event.key === "Escape" && document.querySelector(".chat-menu[open]");
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+  document.getElementById("emojiList").append(...["😊", "😂", "😍", "🥰", "😎", "🤔", "😅", "😢", "😮", "🙏", "👍", "👏", "🙌", "💪", "👋", "🤝", "❤️", "🔥", "🎉", "✨", "✅", "⭐", "📚", "📝"].map((emoji) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = emoji;
+    button.addEventListener("click", () => {
+      if (messageInput.disabled || messageInput.value.length + emoji.length > messageInput.maxLength) return;
+      messageInput.setRangeText(emoji, messageInput.selectionStart, messageInput.selectionEnd, "end");
+      messageInput.dispatchEvent(new Event("input"));
+      emojiMenu.open = false;
+      messageInput.focus();
+    });
+    return button;
+  }));
   conversationSearch.addEventListener("input", renderConversations);
   document.getElementById("newMessageButton").addEventListener("click", openCompose);
   document.getElementById("emptyComposeButton").addEventListener("click", openCompose);
@@ -867,18 +955,28 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
       composeDialog.close();
       layout.classList.remove("show-thread");
       currentFolder = "inbox";
-      document.querySelectorAll(".folder-tab").forEach((tab) => {
-        tab.setAttribute("aria-selected", String(tab.dataset.folder === "inbox"));
-      });
+      currentCategory = "all";
+      showFilters();
+      opened = false;
+      stopClassmates();
+      classmates = new Set();
+      stopClassmates = snapshot.uid ? subscribeClassmates(snapshot.uid, (people) => {
+        classmates = people;
+        renderConversations();
+      }, (error) => console.error("[Messages] Classes could not load:", error)) : () => {};
     }
     currentUid = snapshot.uid;
     loading = snapshot.loading;
+    const own = snapshot.profiles[currentUid];
+    me = { name: own?.displayName || "You", avatar: own?.photoURL || "" };
     profiles = Object.entries(snapshot.profiles)
       .filter(([id]) => id !== currentUid)
       .map(([id, profile]) => ({
         id, name: profile.displayName || "Learner", avatar: profile.photoURL || "",
-        detail: `${Object.values(profile.presence || {}).some((online) => online === true) ? "Online" : "Offline"}${profile.nationality ? ` / ${profile.nationality}` : ""}${profile.level ? ` / ${profile.level}` : ""}`
-      }));
+        online: Object.values(profile.presence || {}).some((online) => online === true),
+        details: [profile.nationality, profile.level].filter(Boolean)
+      }))
+      .map((person) => ({ ...person, detail: [person.online ? "Online" : "Offline", ...person.details].join(" · ") }));
     byId = Object.fromEntries(profiles.map((profile) => [profile.id, profile]));
     contacts = Object.fromEntries(Object.entries(snapshot.contacts || {})
       .filter(([id, contact]) => id !== currentUid && ["incoming", "outgoing", "connected"].includes(contact?.status)));
@@ -889,18 +987,30 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
         .map(([messageId, message]) => ({
           id: messageId, text: message.text, sentAt: Number(message.sentAt) || 0,
           editedAt: Number(message.editedAt) || 0, deletedAt: Number(message.deletedAt) || 0,
-          time: formatTime(message.sentAt),
           from: message.senderId === currentUid ? "me" : "them"
         }))
         .sort((left, right) => left.sentAt - right.sentAt || left.id.localeCompare(right.id));
       return {
-        id, messages, readAt: Number(snapshot.receipts?.[id]?.readAt) || 0, pinned: false, favorite: preference.favorite === true,
+        id, messages, readAt: Number(snapshot.receipts?.[id]?.readAt) || 0, favorite: preference.favorite === true,
         archived: preference.archived === true, deleted: preference.deleted === true,
         unread: messages.filter((message) => message.from === "them" && message.sentAt > (preference.readAt || 0)).length,
-        time: messages.length ? formatTime(messages.at(-1).sentAt) : contacts[id]?.updatedAt ? formatTime(contacts[id].updatedAt) : "",
         sentAt: Math.max(messages.at(-1)?.sentAt || 0, Number(contacts[id]?.updatedAt) || 0)
       };
     }).sort((left, right) => right.sentAt - left.sentAt);
+    const version = accountVersion;
+    ids.forEach((id) => {
+      if (teacherInfo.has(id)) return;
+      teacherInfo.set(id, {});
+      loadTeacherInfo(id).then((info) => {
+        teacherInfo.set(id, info);
+        if (version !== accountVersion || (!info.teacher && !info.verified)) return;
+        renderConversations();
+        renderThread();
+      }).catch((error) => {
+        teacherInfo.delete(id);
+        console.error("[Messages] Teacher details could not load:", error);
+      });
+    });
     const status = document.getElementById("messagingStatus");
     status.dataset.state = connectionError ? "error" : loading ? "loading" : "ready";
     status.textContent = connectionError || (loading ? "Loading your conversations..." : currentUid && !snapshot.connected
@@ -919,6 +1029,11 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
       requestedRecipient = null;
       startConversation(recipient);
     }
+    if (!loading && !opened) {
+      opened = true;
+      const first = !selectedId && !window.matchMedia("(max-width: 780px)").matches && firstToOpen();
+      if (first) selectThread(first.id, false);
+    }
     const active = threads.find((thread) => thread.id === selectedId);
     if (active && !document.hidden) markRead(active);
   }, showError);
@@ -933,8 +1048,7 @@ import { subscribeMessaging, sendMessage, editMessage, deleteMessage, markConver
   });
   function refreshMessageDayLabels() {
     threadMessages.querySelectorAll(".day-divider[data-timestamp]").forEach((divider) => {
-      const label = formatMessageDay(Number(divider.dataset.timestamp));
-      if (divider.textContent !== label) divider.textContent = label;
+      labelDay(divider, Number(divider.dataset.timestamp));
     });
   }
   window.setInterval(refreshMessageDayLabels, 60000);

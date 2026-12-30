@@ -1,6 +1,6 @@
 import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { onValue, push, ref, serverTimestamp, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { equalTo, get, onValue, orderByChild, push, query, ref, serverTimestamp, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 export function subscribeMessaging(callback, onError) {
     let generation = 0;
@@ -148,4 +148,20 @@ export async function removeConnection(peerId) {
 
 export function subscribeContacts(uid, callback, onError) {
     return onValue(ref(db, `message_contacts/${uid}`), (snapshot) => callback(snapshot.val() || {}), onError);
+}
+
+// Everyone the user shares an accepted class with, as either the learner or the teacher.
+export function subscribeClassmates(uid, callback, onError) {
+    const sides = { studentId: [], teacherId: [] };
+    const stops = Object.keys(sides).map((side) => onValue(query(ref(db, "tutor_requests"), orderByChild(side), equalTo(uid)), (snapshot) => {
+        const other = side === "studentId" ? "teacherId" : "studentId";
+        sides[side] = Object.values(snapshot.val() || {}).filter((request) => request?.status === "accepted").map((request) => request[other]);
+        callback(new Set([...sides.studentId, ...sides.teacherId]));
+    }, onError));
+    return () => stops.forEach((stop) => stop());
+}
+
+export async function loadTeacherInfo(peerId) {
+    const [role, teacher] = await Promise.all([get(ref(db, `tutor_roles/${peerId}`)), get(ref(db, `tutor_public_teachers/${peerId}`))]);
+    return { teacher: role.val() === "teacher", verified: teacher.val()?.verified === true };
 }
