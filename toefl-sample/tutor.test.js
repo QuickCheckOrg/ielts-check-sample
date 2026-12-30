@@ -254,6 +254,7 @@ test("inline saves preserve media, remove it only on request, and keep failed ed
                 editorFaqCustomized: true, editorFaq: [{ question: "Materials?", answer: "Included." }],
                 teacherEditDirty: false, teacherEditBusy: false,
                 showCourseProblems: () => false, updateEditorSummary() {},
+                autosaving: null, autosaveTimer: 0, clearTimeout,
                 FormData: class extends Map { constructor() { super(Object.entries(course)); } },
                 validateCourse: model.validateCourse, courseAgreement: model.courseAgreement,
                 saveCourse: async (data, id) => {
@@ -327,23 +328,32 @@ test("course pencils reveal only the selected component and stay on the course p
     context.activateCourseField({ name: "whatYouLearn", add: true });
     assert.deepEqual(calls, ["overview", "add"]);
 });
-test("leaving the course editor confirms dirty edits and blocks navigation during saves", () => {
+test("leaving the course editor keeps saved work, asks when saving fails, and blocks navigation during saves", async () => {
     const source = fs.readFileSync(path.join(__dirname, "tutor-check.js"), "utf8");
     const calls = [];
     const context = vm.createContext({
         editorBusy: false, editorDirty: false, teacherEditBusy: false, teacherEditDirty: false, pendingEditorExit: null,
+        autosaved: false, draftBaseline: null, cancellingEdits: false, setTimeout: () => 0, autosaveDraft: async () => saves,
         closeEditor: () => calls.push("close"), openDialog: id => calls.push(id),
         $: () => ({ focus: () => calls.push("focus") })
     });
+    let saves = false;
     vm.runInContext(source.slice(source.indexOf("function requestEditorExit("), source.indexOf('$("keepCourseEdit").addEventListener')), context);
     const exit = () => calls.push("exit");
     context.requestEditorExit(exit);
     assert.deepEqual(calls, ["close", "exit"]);
     calls.length = 0;
     context.editorDirty = true;
-    context.requestEditorExit(exit);
+    await context.requestEditorExit(exit);
     assert.deepEqual(calls, ["discardCourseDialog", "focus"]);
     assert.equal(context.pendingEditorExit, exit);
+    calls.length = 0;
+    saves = true;
+    await context.requestEditorExit(exit);
+    assert.deepEqual(calls, ["close", "exit"], "work saved to the draft needs no question");
+    calls.length = 0;
+    context.requestEditorExit(exit, true);
+    assert.deepEqual(calls, ["discardCourseDialog", "focus"], "Cancel changes always asks first");
     calls.length = 0;
     context.editorBusy = true;
     context.requestEditorExit(exit);

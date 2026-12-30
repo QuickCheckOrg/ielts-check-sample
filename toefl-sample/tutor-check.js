@@ -110,7 +110,8 @@ let editorFaqCustomized = false;
 let teacherEditDirty = false, teacherEditBusy = false;
 let editorProfileStop = () => {};
 let removedPreview = false;
-let pendingEditorExit = null;
+let pendingEditorExit = null, cancellingEdits = false;
+let autosaveTimer = 0, autosaving = null, autosaved = false, draftBaseline = null, editRevision = 0;
 const editorLabels = [...$("editorFieldBank").querySelectorAll("label, :scope > p, #mediaPreview")];
 const storage = getStorage(auth.app);
 // The default keeps retrying a blocked download for two minutes.
@@ -2077,6 +2078,14 @@ function openEditor(id = "", edit = { name: "title" }, draftId = "", free = fals
     form.elements.namedItem("agreementEnabled").checked = course?.agreementEnabled === true;
     form.elements.namedItem("free").checked = free || course?.price === 0;
     if (free) form.elements.namedItem("price").value = 0;
+    if (draftId && course.price === 0 && course.originalPrice > 0) {
+        // Drafts must store a price, so an unset one is saved as 0 with an original price.
+        form.elements.namedItem("price").value = "";
+        form.elements.namedItem("free").checked = false;
+        if (course.originalPrice === 1) form.elements.namedItem("originalPrice").value = "";
+    }
+    autosaved = false;
+    draftBaseline = drafts[draftId] || null;
     removedPreview = false;
     editorDirty = false;
     $("browseLayout").hidden = true;
@@ -2321,7 +2330,7 @@ function createEditorList(name, target, noun) {
             item.querySelector("[data-move='down']").disabled = index === list.children.length - 1;
         });
     };
-    const addRow = (value = "", focus = false) => {
+    const addRow = (value = "", focus = false, after = null) => {
         const item = el("li");
         const input = el("input");
         input.type = "text";
@@ -2330,6 +2339,9 @@ function createEditorList(name, target, noun) {
         input.placeholder = `Add a ${noun}`;
         input.hidden = !focus;
         input.addEventListener("input", sync);
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter" && !event.isComposing && input.value.trim()) { event.preventDefault(); addRow("", true, item); }
+        });
         const text = el("span", "course-item-text", value || `Add a ${noun}`);
         text.hidden = focus;
         const edit = editIcon(`Edit ${noun}`, () => {
@@ -2370,7 +2382,8 @@ function createEditorList(name, target, noun) {
         const marker = el("span", "editor-item-number");
         if (name === "whatYouLearn") marker.append(icon("circle-check"));
         item.append(marker, content, controls);
-        list.append(item);
+        if (after) after.after(item);
+        else list.append(item);
         renumber();
         if (focus) input.focus();
     };
@@ -2493,12 +2506,18 @@ function updateEditorSummary() {
         });
     }
     $("removeCoursePreview").hidden = !form.elements.namedItem("previewFile").files?.length && (removedPreview || !(editorSource()?.previewPath || editorSource()?.coverURL));
+    if (editorDirty) {
+        editRevision++;
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(autosaveDraft, 1500);
+    }
 }
 function closeEditor() {
     editorProfileStop();
     editorProfileStop = () => {};
     if (editorPreviewURL) URL.revokeObjectURL(editorPreviewURL);
     editorPreviewURL = "";
+    clearTimeout(autosaveTimer);
     editorDirty = false;
     teacherEditDirty = false;
     $("courseEditor").hidden = true;
@@ -2509,19 +2528,42 @@ function closeEditor() {
     editingId = "";
     editingDraftId = "";
 }
-function requestEditorExit(callback) {
+function requestEditorExit(callback, cancelling = false) {
     if (editorBusy || teacherEditBusy) return;
-    if (!editorDirty && !teacherEditDirty) { closeEditor(); callback(); return; }
-    pendingEditorExit = callback;
-    openDialog("discardCourseDialog");
-    $("keepCourseEdit").focus();
+    if (!editorDirty && !teacherEditDirty && !(cancelling && autosaved)) { closeEditor(); callback(); return; }
+    const ask = () => {
+        pendingEditorExit = callback;
+        cancellingEdits = cancelling;
+        $("discardCourseText").textContent = cancelling
+            ? draftBaseline ? "This puts your private draft back to how it was when you opened it." : "This also removes the private draft that was saved for you while you typed."
+            : "Some changes could not be saved to your private draft. Keep editing or leave without them.";
+        openDialog("discardCourseDialog");
+        $("keepCourseEdit").focus();
+    };
+    if (cancelling || teacherEditDirty) return ask();
+    // Leaving keeps the work: save what was just typed, and only ask if that fails.
+    return Promise.race([autosaveDraft(), new Promise(resolve => setTimeout(resolve, 5000, false))]).then(saved => {
+        if ($("courseEditor").hidden) return;
+        if (!saved) return ask();
+        closeEditor();
+        callback();
+    });
 }
 $("keepCourseEdit").addEventListener("click", () => $("discardCourseDialog").close());
-$("discardCourseEdit").addEventListener("click", () => {
-    const next = pendingEditorExit;
+$("discardCourseEdit").addEventListener("click", async () => {
+    const next = pendingEditorExit, undo = cancellingEdits, before = draftBaseline;
     $("discardCourseDialog").close();
+    clearTimeout(autosaveTimer);
+    editorDirty = false;
+    if (undo && autosaving) await autosaving;
+    const draftId = editingDraftId, courseId = editingId, saved = autosaved;
     closeEditor();
     next?.();
+    if (!undo || !saved) return;
+    try {
+        if (before) await saveCourseDraft(before, draftId, courseId);
+        else await deleteCourseDraft(draftId);
+    } catch (failure) { error(`Your changes could not be undone. ${failure.message}`); }
 });
 $("cancelCourseEdit").addEventListener("click", () => {
     const courseId = editorReturnCourse;
@@ -2531,7 +2573,13 @@ $("cancelCourseEdit").addEventListener("click", () => {
             showCourse(courseId, false);
             if (tab) selectDetailTab(tab);
         } else setStudioView(true);
-    });
+    }, true);
+});
+$("courseForm").addEventListener("keydown", event => {
+    // Enter would press "Save private draft" and close the editor.
+    if (event.key !== "Enter" || event.defaultPrevented || event.isComposing || !event.target.matches("input,select")) return;
+    event.preventDefault();
+    event.target.closest(".course-inline-control")?.querySelector(".course-inline-inputs > .text-link")?.click();
 });
 $("archiveEditorCourse").addEventListener("click", () => {
     archiveId = editingId;
@@ -2628,13 +2676,15 @@ $("courseForm").addEventListener("submit", async event => {
         return error("Save or cancel the teacher introduction changes before saving the course.", $("editorError"));
     }
     if (!savingDraft && showCourseProblems()) return;
+    clearTimeout(autosaveTimer);
+    if (autosaving) {
+        editorBusy = true;
+        await autosaving;
+        editorBusy = false;
+    }
     const form = $("courseForm"), fields = [...form.elements];
     const disabledStates = fields.map(field => field.disabled);
-    const data = Object.fromEntries(new FormData(form));
-    data.faqCustomized = editorFaqCustomized;
-    data.faq = editorFaqCustomized ? editorFaq.map(row => ({ ...row })) : null;
-    data.price = Number(data.price); data.originalPrice = Number(data.originalPrice || 0); data.maxStudents = Number(data.maxStudents || 0); data.published = form.elements.namedItem("published").checked;
-    data.agreementEnabled = form.elements.namedItem("agreementEnabled").checked;
+    const data = readCourseForm(savingDraft);
     let file = form.elements.namedItem("previewFile").files?.[0];
     const existing = editorSource();
     data.coverURL = removedPreview ? "" : existing?.coverURL || "";
@@ -2727,6 +2777,49 @@ $("courseForm").addEventListener("submit", async event => {
     }
     finally { editorBusy = false; fields.forEach((field, index) => field.disabled = disabledStates[index]); }
 });
+function readCourseForm(asDraft) {
+    const form = $("courseForm");
+    const data = Object.fromEntries(new FormData(form));
+    data.faqCustomized = editorFaqCustomized;
+    data.faq = editorFaqCustomized ? editorFaq.map(row => ({ ...row })) : null;
+    data.price = Number(data.price); data.originalPrice = Number(data.originalPrice || 0); data.maxStudents = Number(data.maxStudents || 0); data.published = form.elements.namedItem("published").checked;
+    data.agreementEnabled = form.elements.namedItem("agreementEnabled").checked;
+    if (asDraft && form.elements.namedItem("price").value === "" && !data.originalPrice) data.originalPrice = 1;
+    return data;
+}
+/* Saves the text to a private draft shortly after typing stops. Pictures and publishing still need a button. */
+async function autosaveDraft() {
+    clearTimeout(autosaveTimer);
+    if (autosaving) await autosaving;
+    if (!editorDirty) return true;
+    if (editorBusy || $("courseEditor").hidden) return false;
+    autosaving = writeAutosave();
+    try { return await autosaving; }
+    finally { autosaving = null; }
+}
+async function writeAutosave() {
+    const form = $("courseForm"), current = version, id = editingId, revision = editRevision;
+    const data = readCourseForm(true), existing = editorSource();
+    if (!existing && !["title", "summary", "whatYouLearn", "curriculum", "schedule"].some(name => data[name].trim())) return true;
+    for (const key of ["coverURL", "previewURL", "previewPath", "previewType"]) data[key] = existing?.[key] || "";
+    $("editorStatus").textContent = "Saving draft…";
+    try {
+        const checked = validateCourse(data, { draft: true });
+        const savedId = await saveCourseDraft(data, editingDraftId, id);
+        if (current !== version) return false;
+        drafts[savedId] = { ...checked, courseId: id, teacherId: uid, createdAt: drafts[savedId]?.createdAt || Date.now(), updatedAt: Date.now() };
+        editingDraftId = savedId;
+        autosaved = true;
+        if (revision !== editRevision) return false;
+        const picture = removedPreview || form.elements.namedItem("previewFile").files?.length;
+        editorDirty = Boolean(picture);
+        $("editorStatus").textContent = `Draft saved at ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date())}.${picture ? " Press Save private draft to keep the picture change." : ""}`;
+        return !picture;
+    } catch (failure) {
+        if (current === version) $("editorStatus").textContent = `Not saved yet. ${failure.message}`;
+        return false;
+    }
+}
 $("checkoutButton").addEventListener("click", async () => {
     if (!requireLogin() || checkoutBusy) return;
     checkoutBusy = true; renderCart();
