@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply to teach | Quick Check</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
+    <script src="qc-preferences.js?v=20261230-apply"></script>
+    <link rel="stylesheet" href="site-navbar.css?v=20261230-apply">
+    <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
+    <link rel="stylesheet" href="teacher-apply.css?v=20261230-apply">
+    <link rel="stylesheet" href="buttons.css?v=20261229-pill">
+</head>
+<body class="apply-page">
+    <script src="site-navbar.js?v=20261230-apply"></script>
+    <main class="apply-shell">
+        <header class="apply-hero">
+            <div>
+                <h1>Teach English on Quick Check</h1>
+                <p>Tell us about your teaching. Once the Quick Check team approves you, your teacher dashboard opens and you can publish classes.</p>
+            </div>
+            <img src="../asset/home/teacher-hero.svg" alt="">
+        </header>
+        <div id="applyStatus" role="status" aria-live="polite"></div>
+        <form id="applyForm" class="apply-card apply-form" hidden>
+            <h2>Your application</h2>
+            <label>Full name<input name="name" maxlength="100" autocomplete="name" required></label>
+            <div class="apply-row">
+                <label>Highest qualification or certificate<input name="qualification" maxlength="200" placeholder="IELTS 8.0, TESOL, BA in English" required></label>
+                <label>Years of teaching experience<input name="experience" type="number" min="0" max="80" step="1" inputmode="numeric" required></label>
+            </div>
+            <label>What would you like to teach?<input name="subjects" maxlength="200" placeholder="IELTS Speaking, TOEFL Reading, Business English" required></label>
+            <label>About you and how you teach<textarea name="about" minlength="30" maxlength="1500" rows="5" aria-describedby="aboutHint" required></textarea></label>
+            <p id="aboutHint" class="apply-hint">At least 30 characters. Only the Quick Check team reads this.</p>
+            <label>Link to your CV, certificate or intro video <span class="apply-optional">Optional</span><input name="link" type="url" maxlength="1000" placeholder="https://"></label>
+            <p class="apply-hint">Make sure anyone with the link can open it.</p>
+            <p id="applyError" class="apply-error" role="alert" hidden></p>
+            <button id="applySubmit" class="mkt-btn" type="submit">Send application</button>
+        </form>
+    </main>
+    <script type="module" src="apply-teacher.js?v=20261230-apply"></script>
+    <script src="site-footer.js" defer></script>
+</body>
+</html>

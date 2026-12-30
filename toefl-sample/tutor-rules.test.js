@@ -14,8 +14,10 @@ async function request(path, uid, method = "GET", data, filters = {}) {
     for (const [key, value] of Object.entries(filters)) url.searchParams.set(key, JSON.stringify(value));
     return fetch(url, { method, headers: { "Content-Type": "application/json" }, body: data === undefined ? undefined : JSON.stringify(data) });
 }
-test("teacher self-registration cannot grant developer privileges; listing ownership is enforced", { skip: !host }, async () => {
-    assert.equal((await request("tutor_roles/tutor-teacher", "tutor-teacher", "PUT", "teacher")).status, 200);
+const makeTeacher = uid => fetch(`http://${host}/tutor_roles/${uid}.json?ns=demo-toefl-messaging-default-rtdb`, { method: "PUT", headers: { Authorization: "Bearer owner" }, body: '"teacher"' });
+test("nobody can make themselves a teacher or developer; listing ownership is enforced", { skip: !host }, async () => {
+    assert.equal((await request("tutor_roles/tutor-teacher", "tutor-teacher", "PUT", "teacher")).status, 401, "teachers need an approved application");
+    await makeTeacher("tutor-teacher");
     assert.equal((await request("tutor_roles/tutor-teacher", null)).status, 200);
     assert.equal((await request("tutor_roles", null)).status, 401);
     assert.equal((await request("tutor_roles/tutor-teacher", "stranger", "PUT", "teacher")).status, 401);
@@ -52,7 +54,7 @@ test("teacher self-registration cannot grant developer privileges; listing owner
 });
 test("unfinished drafts are private, owner-written and removed atomically only on successful publishing", { skip: !host }, async () => {
     const uid = "draft-teacher", path = `tutor_drafts/${uid}/saved`;
-    await request(`tutor_roles/${uid}`, uid, "PUT", "teacher");
+    await makeTeacher(uid);
     const draft = { teacherId: uid, courseId: "", teacherName: "Teacher", title: "", summary: "", whatYouLearn: "", curriculum: "", schedule: "", category: "ielts", type: "live", price: 0, originalPrice: 0, coverURL: "", previewURL: "", previewPath: "", previewType: "", published: false, createdAt: stamp, updatedAt: stamp };
     assert.equal((await request(path, uid, "PUT", draft)).status, 200);
     assert.equal((await request(path, uid, "PATCH", { faqCustomized: true, faq: { 0: { question: "", answer: "" } }, updatedAt: stamp })).status, 200);
@@ -78,7 +80,7 @@ test("unfinished drafts are private, owner-written and removed atomically only o
 test("public teaching backgrounds remain owner-written and require a teacher role", { skip: !host }, async () => {
     const profile = { experience: 8, qualification: "TESOL (self-reported)", about: "My teaching approach", imageURL: "", updatedAt: stamp };
     assert.equal((await request("tutor_profiles/profile-teacher", "profile-teacher", "PUT", profile)).status, 401);
-    await request("tutor_roles/profile-teacher", "profile-teacher", "PUT", "teacher");
+    await makeTeacher("profile-teacher");
     assert.equal((await request("tutor_profiles/profile-teacher", "profile-teacher", "PUT", profile)).status, 200);
     assert.equal((await request("tutor_profiles/profile-teacher", null)).status, 200);
     assert.equal((await request("tutor_profiles/profile-teacher", "stranger", "PATCH", { about: "Changed", updatedAt: stamp })).status, 401);
@@ -95,7 +97,7 @@ test("tutor review state is private and can only be changed by trusted backend c
 });
 test("enrollment prices and transitions are protected, inboxes are private, only accepted learners review", { skip: !host }, async () => {
     const course = { teacherId: "enroll-teacher", teacherName: "Teacher", title: "Speaking", summary: "Practice", whatYouLearn: "Speaking", curriculum: "Speaking", schedule: "Monday WIB", category: "speaking", type: "live", price: 100000, originalPrice: 0, coverURL: "", previewURL: "", previewPath: "", previewType: "", published: true, createdAt: stamp, updatedAt: stamp };
-    await request("tutor_roles/enroll-teacher", "enroll-teacher", "PUT", "teacher");
+    await makeTeacher("enroll-teacher");
     assert.equal((await request("tutor_courses/enroll-course", "enroll-teacher", "PUT", course)).status, 200);
     const row = { courseId: "enroll-course", studentId: "enroll-student", teacherId: "enroll-teacher", studentName: "Learner", price: 100000, status: "pending", createdAt: stamp, updatedAt: stamp };
     assert.equal((await request("tutor_requests/enroll-course_enroll-student", "enroll-student", "PUT", { ...row, price: 1 })).status, 401);

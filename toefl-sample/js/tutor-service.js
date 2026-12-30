@@ -14,9 +14,10 @@ export async function registerMarketplaceRole(role) {
     if (!["student", "teacher"].includes(role)) throw new Error("Choose Student or Teacher.");
     const target = ref(db, `tutor_roles/${user().uid}`);
     const existing = await get(target);
-    if (existing.val() === "teacher" || existing.val() === role) return existing.val();
-    await set(target, role);
-    return role;
+    // Only an approved application makes someone a teacher.
+    if (existing.val() === "teacher" || existing.val() === "student") return existing.val();
+    await set(target, "student");
+    return "student";
 }
 export const watchCatalog = (callback, error) => onValue(ref(db, "tutor_courses"), snap => callback(snap.val() || {}), error);
 export const watchReviews = (callback, error) => onValue(ref(db, "tutor_reviews"), snap => callback(snap.val() || {}), error);
@@ -171,3 +172,28 @@ export async function postDiscussion(courseId, text) {
     await set(push(room(courseId, "discussion")), { uid: current.uid, name: (current.displayName || "Learner").slice(0, 100), text: text.trim(), createdAt: serverTimestamp() });
 }
 export const removeDiscussion = (courseId, id) => set(room(courseId, `discussion/${id}`), null);
+
+/* Teacher applications. Database rules let only the Quick Check admin read them all or decide. */
+export const watchTeacherApplication = (uid, callback, error) => onValue(ref(db, `teacher_applications/${uid}`), snap => callback(snap.val()), error);
+export const watchTeacherApplications = (callback, error) => onValue(ref(db, "teacher_applications"), snap => callback(snap.val() || {}), error);
+export async function applyToTeach(input) {
+    const current = user(), value = { status: "pending", email: current.email, appliedAt: serverTimestamp() };
+    for (const [key, min, max, label] of [["name", 1, 100, "your name"], ["qualification", 1, 200, "your qualification"], ["subjects", 1, 200, "what you would like to teach"], ["about", 30, 1500, "at least 30 characters about your teaching"]]) {
+        value[key] = String(input[key] || "").trim();
+        if (value[key].length < min || value[key].length > max) throw new Error(`Enter ${label}.`);
+    }
+    value.experience = Number(input.experience);
+    if (String(input.experience ?? "").trim() === "" || !Number.isInteger(value.experience) || value.experience < 0 || value.experience > 80) throw new Error("Enter your years of experience as a whole number.");
+    if (String(input.link || "").trim()) value.link = httpsLink(input.link);
+    // The admin check reads the email in the sign-in token, so make sure it is current.
+    await current.getIdToken?.(true);
+    await set(ref(db, `teacher_applications/${current.uid}`), value);
+}
+export async function reviewTeacherApplication(uid, status, note = "") {
+    if (!["approved", "rejected"].includes(status)) throw new Error("Choose approve or do not approve.");
+    const base = `teacher_applications/${uid}`;
+    await update(ref(db), {
+        [`${base}/status`]: status, [`${base}/reviewedAt`]: serverTimestamp(), [`${base}/reviewerNote`]: note.trim().slice(0, 500) || null,
+        ...(status === "approved" ? { [`tutor_roles/${uid}`]: "teacher" } : {})
+    });
+}

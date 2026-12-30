@@ -561,10 +561,10 @@ test("public subscriptions retain missing course stats and observe public teache
         assert.equal(writes[0][0], "tutor_profiles/teacher");
         assert.equal(writes[0][1].updatedAt, 123);
     });
-test("teacher role is self-service but separate from developer claims; existing teachers stay teachers", async () => {
+test("choosing Teacher never grants the role; existing teachers stay teachers", async () => {
     const { context, data, writes } = fixture();
-    assert.equal(await context.registerMarketplaceRole("teacher"), "teacher");
-    assert.deepEqual(writes[0], ["tutor_roles/teacher", "teacher"]);
+    assert.equal(await context.registerMarketplaceRole("teacher"), "student");
+    assert.deepEqual(writes[0], ["tutor_roles/teacher", "student"]);
     data["tutor_roles/teacher"] = "teacher";
     assert.equal(await context.registerMarketplaceRole("student"), "teacher");
     assert.equal(writes.length, 1);

@@ -2,8 +2,8 @@ import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions, monthlyEarnings } from "./js/tutor-model.js?v=20261230-room";
-import { createClassRoom } from "./class-room.js?v=20261230-room";
-import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-room";
+import { createClassRoom } from "./class-room.js?v=20261230-apply";
+import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-apply";
 
 const $ = id => document.getElementById(id);
 $("editorFieldBank").append($("courseEditorFields").content.cloneNode(true));
@@ -581,7 +581,7 @@ function syncMarketplaceNavigation() {
     $("cartButton").hidden = teacher;
     const classesShown = classesView && $("teacherStudio").hidden;
     [["startTeaching", "tutor-check.html?studio=1"], ["createClass", "tutor-check.html?studio=1&create=1"]]
-        .forEach(([id, href]) => { $(id).href = teacher ? href : "signup.html?role=teacher"; });
+        .forEach(([id, href]) => { $(id).href = teacher ? href : "apply-teacher.html"; });
     const params = new URLSearchParams(location.search);
     const studio = teacher && params.get("studio") === "1";
     const classes = params.get("classes") === "1";

@@ -28,8 +28,29 @@
     "tutor_roles": {
       "$uid": {
         ".read": true,
-        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".write": "auth != null && newData.exists() && ((auth.uid === $uid && newData.val() === 'student' && data.val() !== 'teacher') || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true))",
         ".validate": "newData.val() === 'student' || newData.val() === 'teacher'"
+      }
+    },
+    "teacher_applications": {
+      ".read": "auth != null && auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true",
+      ".indexOn": ["status"],
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && newData.exists() && ((auth.uid === $uid && auth.token.email_verified === true && newData.child('status').val() === 'pending' && !newData.child('reviewedAt').exists() && !newData.child('reviewerNote').exists() && data.child('status').val() !== 'pending' && data.child('status').val() !== 'approved' && root.child('tutor_roles').child($uid).val() !== 'teacher') || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true && data.child('status').val() === 'pending' && newData.child('status').val() !== 'pending'))",
+        ".validate": "newData.hasChildren(['status','name','email','qualification','experience','subjects','about','appliedAt'])",
+        "status": { ".validate": "newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected'" },
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+        "email": { ".validate": "newData.isString() && (newData.val() === auth.token.email || newData.val() === data.val())" },
+        "qualification": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+        "experience": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 80 && newData.val() % 1 === 0" },
+        "subjects": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+        "about": { ".validate": "newData.isString() && newData.val().length >= 30 && newData.val().length <= 1500" },
+        "link": { ".validate": "newData.isString() && newData.val().length <= 2000 && newData.val().beginsWith('https://')" },
+        "appliedAt": { ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())" },
+        "reviewedAt": { ".validate": "newData.val() === now" },
+        "reviewerNote": { ".validate": "newData.isString() && newData.val().length <= 500" },
+        "$other": { ".validate": false }
       }
     },
     "tutor_profiles": {

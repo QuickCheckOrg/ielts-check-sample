@@ -498,7 +498,7 @@ async function chooseLearningPreferences(page, { viewTracking = false, discovera
 }
 
 for (const role of ["student", "teacher"]) {
-    test(`new ${role} Google accounts receive skippable learning onboarding`, async ({ page }) => {
+    test(`new ${role} Google accounts reach ${role === "teacher" ? "the teacher application" : "skippable learning onboarding"}`, async ({ page }) => {
         await page.goto(`/toefl-sample/signup.html?role=${role}`);
         await page.evaluate(role => {
             const data = JSON.parse(localStorage.getItem("beta-db"));
@@ -509,12 +509,17 @@ for (const role of ["student", "teacher"]) {
         }, role);
         await page.locator("#marketplaceRole").selectOption(role);
         await page.locator("#google-signin-button").click();
+        if (role === "teacher") {
+            await expect(page).toHaveURL(/apply-teacher\.html$/);
+            await expect(page.locator("#applyForm")).toBeVisible();
+            return;
+        }
         await expect(page).toHaveURL(/learning-setup\.html\?welcome=1$/);
         await expect(page.locator("#setupForm")).toBeVisible();
         await expect(page.locator("#stepTitle")).toHaveText("What are you working toward?");
         await expect(page.locator("#setupNext")).toBeDisabled();
         await page.locator("#setupSkip").click();
-        await expect(page).toHaveURL(role === "teacher" ? /tutor-check\.html\?studio=1$/ : /toefl-sample\/index\.html$/);
+        await expect(page).toHaveURL(/toefl-sample\/index\.html$/);
         expect(await page.evaluate(role => JSON.parse(localStorage.getItem("beta-db")).explore_preferences?.[role] || null, role)).toBeNull();
     });
 }

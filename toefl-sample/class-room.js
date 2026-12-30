@@ -1,6 +1,6 @@
 /* One class: attendance, materials, discussion and reviews for its teacher and accepted learners. */
 import { classSessions, dateKey } from "./js/tutor-model.js?v=20261230-room";
-import { watchClassRoom, checkIn, markAttendance, saveClassLink, addMaterial, removeMaterial, postDiscussion, removeDiscussion, submitReview } from "./js/tutor-service.js?v=20261230-room";
+import { watchClassRoom, checkIn, markAttendance, saveClassLink, addMaterial, removeMaterial, postDiscussion, removeDiscussion, submitReview } from "./js/tutor-service.js?v=20261230-apply";
 
 const TABS = [["attendance", "Attendance", "circle-check"], ["materials", "Materials", "book-2"], ["discussion", "Discussion", "messages"], ["reviews", "Reviews", "star"]];
 const FILTERS = [["all", "All Sessions"], ["past", "Past Sessions"], ["upcoming", "Upcoming"]];

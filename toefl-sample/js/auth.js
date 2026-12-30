@@ -1,5 +1,5 @@
 import { auth, db, googleProvider } from "./firebase-config.js";
-import { registerMarketplaceRole } from "./tutor-service.js";
+import { registerMarketplaceRole } from "./tutor-service.js?v=20261230-apply";
 import { saveDeveloperSession } from "./developer-session.js";
 import {
     getAdditionalUserInfo,
@@ -294,7 +294,9 @@ export async function handleEmailAuth(event) {
             }
         }
         const role = await registerMarketplaceRole(marketplaceRoleInput.value);
-        window.location.assign(isCompletingSignUp ? "learning-setup.html?welcome=1" : role === "teacher" ? "tutor-check.html?studio=1" : "index.html");
+        // Choosing Teacher starts an application; the Quick Check admin approves it.
+        const applying = marketplaceRoleInput.value === "teacher" && role !== "teacher";
+        window.location.assign(applying ? "apply-teacher.html" : isCompletingSignUp ? "learning-setup.html?welcome=1" : role === "teacher" ? "tutor-check.html?studio=1" : "index.html");
     } catch (error) {
         console.error(isSignUp ? "Sign-up error:" : "Sign-in error:", error);
         if (isCompletingSignUp && !activatedUser && ["auth/invalid-action-code", "auth/expired-action-code"].includes(error.code)) {
@@ -319,7 +321,9 @@ export async function handleGoogleSignIn() {
             await saveDeveloperSession(user);
         }
         const role = await registerMarketplaceRole(marketplaceRoleInput.value);
-        window.location.assign(getAdditionalUserInfo(result)?.isNewUser ? "learning-setup.html?welcome=1" : role === "teacher" ? "tutor-check.html?studio=1" : "index.html");
+        // Choosing Teacher starts an application; the Quick Check admin approves it.
+        const applying = marketplaceRoleInput.value === "teacher" && role !== "teacher";
+        window.location.assign(applying ? "apply-teacher.html" : getAdditionalUserInfo(result)?.isNewUser ? "learning-setup.html?welcome=1" : role === "teacher" ? "tutor-check.html?studio=1" : "index.html");
     } catch (error) {
         console.error("Google sign-in error:", error);
         showMessage(getErrorMessage(error));

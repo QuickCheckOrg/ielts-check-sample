@@ -22,7 +22,9 @@
     "social.html": "social",
     "tutor-check.html": "tutor",
     "message.html": "message",
-    "profile.html": "profile"
+    "profile.html": "profile",
+    "apply-teacher.html": "apply",
+    "teacher-applications.html": "applications"
   };
   const pageKey = shellPages[page] || "";
 
@@ -59,6 +61,9 @@
     : "";
   const sideItem = (href, icon, label, active) => `<a class="qcnav-item${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}><span class="qcnav-ico"><i data-lucide="${icon}"></i></span><span class="qcnav-text" data-i18n>${label}</span></a>`;
   const sidePanelButton = (icon, label, opens, badge = "") => `<button type="button" class="qcnav-item" data-nav-open="${opens}" aria-haspopup="true"><span class="qcnav-ico"><i data-lucide="${icon}"></i></span><span class="qcnav-text" data-i18n>${label}</span>${badge}</button>`;
+  // Shown only to the Quick Check admin; database rules enforce the same.
+  const applicationBadge = '<span class="qcnav-badge" data-application-badge aria-hidden="true" hidden></span>';
+  const applicationsItem = (badgeAtEnd) => `<a class="qcnav-item${cls("applications")}" href="teacher-applications.html"${cur("applications")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="user-check"></i>${badgeAtEnd ? "" : applicationBadge}</span><span class="qcnav-text" data-i18n>Teacher Applications</span>${badgeAtEnd ? applicationBadge : ""}</a>`;
   const teacherSidebar = (id, hidden) => `<nav id="${id}" class="qcnav-teacher" aria-label="Teacher navigation"${hidden ? " hidden" : ""}>
          <div class="qcnav-teacher-id">
            <span class="qcnav-teacher-photo" aria-hidden="true"><span data-side-avatar>T</span></span>
@@ -74,6 +79,7 @@
          ${sidePanelButton("bell", "Notifications", "qcnavNotifyBtn", '<span class="qcnav-badge" data-notify-badge aria-hidden="true" hidden></span>')}
          ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}
          ${sidePanelButton("settings", "Settings", "qcnavSettingsBtn")}
+         ${applicationsItem(true)}
          <div class="qcnav-teach-free">
            <i data-lucide="gift"></i>
            <strong data-i18n>Teach for Free</strong>
@@ -98,6 +104,7 @@
        <div class="qcnav-divider"></div>
        <div class="qcnav-label" data-developer-only hidden data-i18n>Admin</div>
        <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
+       ${applicationsItem(false)}
        <a class="qcnav-item" href="../ielts/calendar.html"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
        <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
   const promoCard = `<div class="qcnav-promo">
@@ -260,11 +267,29 @@ ${dockFor(navRole)}</div>`;
 
   ensureIcons();
 
-  let developerAccess = false;
+  let developerAccess = false, waitingApplications = 0, stopApplications = () => {};
+  const paintApplications = () => doc.querySelectorAll("[data-application-badge]").forEach((el) => {
+    el.hidden = !waitingApplications;
+    el.textContent = waitingApplications > 99 ? "99+" : waitingApplications;
+    const count = waitingApplications ? `, ${waitingApplications} waiting` : "";
+    el.closest("a").setAttribute("aria-label", tr("Teacher Applications") + count);
+  });
+  const watchApplications = (isDeveloper) => {
+    stopApplications(); stopApplications = () => {}; waitingApplications = 0; paintApplications();
+    if (!isDeveloper) return;
+    import("./js/tutor-service.js?v=20261230-apply").then(({ watchTeacherApplications }) => {
+      if (!developerAccess) return;
+      stopApplications = watchTeacherApplications((rows) => {
+        waitingApplications = Object.values(rows).filter((row) => row.status === "pending").length;
+        paintApplications();
+      }, (error) => console.error("[TeacherApplications] Could not count applications:", error));
+    }).catch((error) => console.error("[TeacherApplications] Could not count applications:", error));
+  };
   import("./js/developer-access.js").then(({ watchDeveloperAccess }) => {
     watchDeveloperAccess((isDeveloper) => {
       developerAccess = isDeveloper;
       doc.querySelectorAll("[data-developer-only]").forEach((el) => { el.hidden = !isDeveloper; });
+      watchApplications(isDeveloper);
     });
   }).catch((error) => {
     console.error("[DeveloperAccess] Could not check developer access:", error);
@@ -368,6 +393,7 @@ ${dockFor(navRole)}</div>`;
     doc.querySelector(".qcnav-dock").outerHTML = dockFor(role);
     bindDock();
     doc.querySelectorAll("[data-developer-only]").forEach((el) => { el.hidden = !developerAccess; });
+    paintApplications();
     renderIcons();
     window.dispatchEvent(new CustomEvent("qcnav:rolechange", { detail: { role } }));
   };
