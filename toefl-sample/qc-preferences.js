@@ -48,7 +48,7 @@
     "English Materials": "Materi Bahasa Inggris",
     "Upgrade": "Tingkatkan",
     "Settings": "Pengaturan",
-    "Teacher Applications": "Pendaftaran Guru",
+    "Monitor": "Pantauan",
     "Notifications": "Notifikasi",
     "Sign in to see notifications.": "Masuk untuk melihat notifikasi.",
     "Account menu": "Menu akun",

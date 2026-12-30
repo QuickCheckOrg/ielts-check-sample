@@ -72,6 +72,11 @@ export const httpsCallable = (_, name) => async input => {
         setTimeout(() => window.dispatchEvent(new Event("beta-db-updated")), 0);
         return { data: { status } };
     }
+    if (name === "getMonitorStats") {
+        const saved = localStorage.getItem("beta-monitor");
+        if (user()?.role !== "developer" || !saved) throw new Error("Only the Quick Check account can see these statistics.");
+        return { data: JSON.parse(saved) };
+    }
     if (name === "getExploreSetup") {
         const data = readDb(), uid = user()?.uid;
         return { data: {

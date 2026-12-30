@@ -476,3 +476,7 @@ html[data-theme="dark"] .qcnav-teach-free p { color: #bfd0d5; }
   body.qcnav-collapsed .qcnav-teacher-photo > span { font-size: 18px; }
   body.qcnav-collapsed .qcnav-teacher .qcnav-item .qcnav-badge { top: 4px; right: 4px; translate: none; }
 }
+
+/* Admin Monitor link: a top tab on wide screens, a menu item on small ones. */
+.qcnav-link .qcnav-badge { position: static; }
+@media (min-width: 1024px) { .qcnav-small-only { display: none !important; } }
