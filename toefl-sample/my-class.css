@@ -106,13 +106,14 @@ html[data-theme="dark"] .class-hero { border-color:var(--mc-line); background:li
 .class-room ul { margin:0; padding:0; list-style:none; }
 .class-room .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .tutor-page .room-back .class-link { display:inline-flex; align-items:center; gap:6px; }
-.room-hero { position:relative; display:grid; grid-template-columns:minmax(0,250px) minmax(0,1fr); gap:20px; align-items:center; overflow:hidden; border:1px solid #cdebf2; border-radius:18px; background:linear-gradient(100deg,#e9f8fd 30%,#c9f1f4); }
+.room-hero { position:relative; display:grid; grid-template-columns:minmax(0,270px) minmax(0,1fr); gap:20px; align-items:center; padding:12px; overflow:hidden; border:1px solid #cdebf2; border-radius:18px; background:linear-gradient(100deg,#e9f8fd 30%,#c9f1f4); }
 html[data-theme="dark"] .room-hero { border-color:var(--mc-line); background:linear-gradient(100deg,#16262b 35%,#1b4148); }
-.room-hero .class-card-media { align-self:stretch; border-radius:17px; }
-.room-hero .class-card-media .course-cover { height:100%; min-height:190px; aspect-ratio:auto; }
+/* The same picture shape as the My Class card, whatever the photo's own shape. */
+.room-hero .class-card-media { align-self:center; border-radius:12px; }
+.room-hero .class-card-media .course-cover { height:auto; min-height:0; aspect-ratio:1.36; }
 .room-badge { position:absolute; top:12px; left:12px; display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border-radius:999px; background:#0a7a4b; color:#fff; font-size:12.5px; font-weight:700; }
 .room-badge::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
-.room-hero__copy { position:relative; z-index:1; display:grid; gap:8px; justify-items:start; padding:16px 16px 16px 0; min-width:0; }
+.room-hero__copy { position:relative; z-index:1; display:grid; gap:8px; justify-items:start; padding:4px 4px 4px 0; min-width:0; }
 .room-hero h2 { max-width:calc(100% - 140px); font-size:clamp(20px,2vw,27px); font-weight:800; line-height:1.2; letter-spacing:-.02em; overflow-wrap:anywhere; outline:none; }
 .room-by { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
 .room-hero__art { position:absolute; right:0; top:0; width:158px; height:auto; pointer-events:none; }
@@ -184,7 +185,7 @@ html[data-theme="dark"] .room-mark.is-bad { color:#ffb4ab; }
 @media (max-width:1180px) { .room-hero__art { display:none; } .room-hero h2 { max-width:100%; } }
 @media (max-width:860px) { .class-room { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:600px) {
-    .room-hero { grid-template-columns:minmax(0,1fr); gap:0; } .room-hero .class-card-media .course-cover { height:190px; } .room-hero__copy { padding:14px 16px 16px; }
+    .room-hero { grid-template-columns:minmax(0,1fr); gap:14px; } .room-hero__copy { padding:0 4px 4px; }
     .room-table thead { display:none; }
     .room-table tbody tr { display:grid; gap:7px; padding:12px 0; border-bottom:1px solid var(--mc-line); } .room-table tbody tr:last-child { border:0; }
     .room-table :is(th,td) { padding:0; border:0; } .room-table .room-more td { padding:10px 12px; border-radius:10px; }
