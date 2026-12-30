@@ -113,6 +113,8 @@ let removedPreview = false;
 let pendingEditorExit = null;
 const editorLabels = [...$("editorFieldBank").querySelectorAll("label, :scope > p, #mediaPreview")];
 const storage = getStorage(auth.app);
+// The default keeps retrying a blocked download for two minutes.
+storage.maxOperationRetryTime = 10000;
 async function updateCourseState(id, state) {
     const current = version;
     await setCourseState(id, state);
@@ -2099,12 +2101,13 @@ function openEditor(id = "", edit = { name: "title" }, draftId = "", free = fals
     $("editorError").hidden = true;
     if (course?.previewPath?.startsWith("tutor-drafts/")) {
         const current = version;
-        getBlob(storageRef(storage, course.previewPath), 20 * 1024 * 1024).then(blob => {
+        // A link displays the picture without the storage permission a download needs.
+        getDownloadURL(storageRef(storage, course.previewPath)).then(previewURL => {
             if (current !== version || editingDraftId !== draftId || $("courseEditor").hidden || removedPreview || form.elements.namedItem("previewFile").files?.length) return;
-            renderMediaPreview(blob, course);
+            renderMediaPreview(null, { ...course, previewURL });
         }).catch(failure => {
             console.error("[TutorCheck] Private draft preview could not load:", failure);
-            if (current === version && editingDraftId === draftId && !$("courseEditor").hidden) error("Your draft text was restored, but its preview could not load. Retry by reopening the draft.", $("editorError"));
+            if (current === version && editingDraftId === draftId && !$("courseEditor").hidden) error("Your draft text is here, but its picture could not load. Choose the picture again before publishing.", $("editorError"));
         });
     }
     $("editorHeading").textContent = id ? "Unsaved course changes" : "New course";
@@ -2644,11 +2647,15 @@ $("courseForm").addEventListener("submit", async event => {
     editorBusy = true;
     fields.forEach(field => field.disabled = true);
     $("editorError").hidden = true;
-    $("editorStatus").textContent = savingDraft ? "Saving your draft…" : "Saving your course…";
+    $("editorStatus").textContent = `Saving your ${savingDraft ? "draft" : "course"}…${file || data.previewPath.startsWith("tutor-drafts/") ? " Copying the picture can take a few seconds." : ""}`;
     let uploadedRef = null;
     try {
         if (!savingDraft && !file && data.previewPath.startsWith("tutor-drafts/")) {
-            file = await getBlob(storageRef(storage, data.previewPath), 20 * 1024 * 1024);
+            try { file = await getBlob(storageRef(storage, data.previewPath), 20 * 1024 * 1024); }
+            catch (failure) {
+                console.error("[TutorCheck] Draft picture could not be copied:", failure);
+                throw new Error("The picture saved with this draft could not be copied. Choose the picture again with the pencil on the course picture, then press Publish course.");
+            }
         }
         // Private preview paths are validated as drafts until their public copy exists.
         validateCourse(data, { draft: savingDraft || data.previewPath.startsWith("tutor-drafts/") });
