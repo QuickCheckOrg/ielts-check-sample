@@ -189,6 +189,57 @@
         }
       }
     },
+    "tutor_classrooms": {
+      "$course": {
+        "link": {
+          ".read": "auth != null && (root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid || root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted')",
+          ".write": "auth != null && root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length <= 2000 && newData.val().beginsWith('https://')"
+        },
+        "materials": {
+          ".read": "auth != null && (root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid || root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted')",
+          "$item": {
+            ".write": "auth != null && root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid",
+            ".validate": "newData.hasChildren(['title','url','createdAt'])",
+            "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+            "url": { ".validate": "newData.isString() && newData.val().length <= 2000 && newData.val().beginsWith('https://')" },
+            "createdAt": { ".validate": "newData.isNumber() && newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "discussion": {
+          ".read": "auth != null && (root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid || root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted')",
+          ".indexOn": ["createdAt"],
+          "$post": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && (root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid || root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted')) || (data.exists() && !newData.exists() && (root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid || (data.child('uid').val() === auth.uid && root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted'))))",
+            ".validate": "newData.hasChildren(['uid','name','text','createdAt'])",
+            "uid": { ".validate": "newData.isString()" },
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+            "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000" },
+            "createdAt": { ".validate": "newData.isNumber() && newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "attendance": {
+          ".read": "auth != null && root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid",
+          "$student": {
+            ".read": "auth != null && auth.uid === $student && root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted'",
+            "$session": {
+              ".validate": "$session.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+              "student": {
+                ".write": "auth != null && auth.uid === $student && root.child('tutor_requests').child($course + '_' + auth.uid).child('status').val() === 'accepted' && !data.exists() && newData.exists()",
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "teacher": {
+                ".write": "auth != null && root.child('tutor_courses').child($course).child('teacherId').val() === auth.uid && root.child('tutor_requests').child($course + '_' + $student).child('status').val() === 'accepted'",
+                ".validate": "newData.val() === 'present' || newData.val() === 'absent'"
+              },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      }
+    },
     "user_history_summaries": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true))",

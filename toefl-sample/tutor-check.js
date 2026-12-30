@@ -1,8 +1,9 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions, monthlyEarnings } from "./js/tutor-model.js?v=20261230-dash";
-import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-draft";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions, monthlyEarnings } from "./js/tutor-model.js?v=20261230-room";
+import { createClassRoom } from "./class-room.js?v=20261230-room";
+import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-room";
 
 const $ = id => document.getElementById(id);
 $("editorFieldBank").append($("courseEditorFields").content.cloneNode(true));
@@ -102,7 +103,8 @@ let initialCourse = pageParams.get("course") || "";
 let initialStudio = pageParams.get("studio") === "1";
 let initialCreate = ["1", "free"].includes(pageParams.get("create"));
 let initialClasses = pageParams.get("classes") === "1";
-let classesView = false, requestsReady = false;
+let initialRoom = initialClasses ? pageParams.get("class") || "" : "";
+let classesView = false, requestsReady = false, inboxReady = false;
 let archiveId = "";
 let editorDirty = false, editorBusy = false, editorReturnCourse = "";
 let editorFaq = [];
@@ -124,7 +126,7 @@ async function updateCourseState(id, state) {
 async function sendEnrollment(course) {
     if (pendingEnrollments.has(course.id)) throw new Error("This enrollment request is already being sent.");
     const agreement = courseAgreement(course);
-    if (agreement && !window.confirm(`Agree to the course terms for "${course.title}" ${course.price === 0 ? "(free class)" : `at ${rupiah(course.price)}`}?\n\n${agreementText(agreement)}\n\nNo payment is collected yet. Attendance, payouts and refunds are not active.`)) {
+    if (agreement && !window.confirm(`Agree to the course terms for "${course.title}" ${course.price === 0 ? "(free class)" : `at ${rupiah(course.price)}`}?\n\n${agreementText(agreement)}\n\nNo payment is collected yet. Payouts and refunds are not active.`)) {
         throw new Error("Enrollment was not sent because the course agreement was not confirmed.");
     }
     const current = version;
@@ -561,6 +563,7 @@ function renderCatalog() {
     }
     if (initialClasses && authReady && (!uid || roleReady)) {
         initialClasses = false;
+        if (initialRoom) { const id = initialRoom; initialRoom = ""; showClassRoom(id, false); return; }
         showClasses(false);
     }
 }
@@ -574,7 +577,7 @@ function syncMarketplaceNavigation() {
     document.body.classList.toggle("marketplace-browsing", browsing);
     document.body.classList.toggle("marketplace-classes", browsing && classesView);
     $("qcnavMarketplaceStudentSidebar").hidden = teacher;
-    $("qcnavMarketplaceTeacherSidebar").hidden = browsing || !teacher;
+    $("qcnavMarketplaceTeacherSidebar").hidden = browsing && !classRoom.id || !teacher;
     $("cartButton").hidden = teacher;
     const classesShown = classesView && $("teacherStudio").hidden;
     [["startTeaching", "tutor-check.html?studio=1"], ["createClass", "tutor-check.html?studio=1&create=1"]]
@@ -691,6 +694,19 @@ function classMedia(course) {
     media.append(play, length);
     return media;
 }
+function classAvatar(course) {
+    const avatar = el("span", "class-card-avatar", courseTeacher(course).trim().charAt(0).toUpperCase());
+    avatar.setAttribute("aria-hidden", "true");
+    const photo = teacherIdentities[course.teacherId]?.photoURL;
+    if (photo) {
+        const image = el("img"); image.src = photo; image.alt = ""; image.loading = "lazy";
+        image.addEventListener("error", () => image.remove(), { once: true });
+        avatar.append(image);
+    }
+    return avatar;
+}
+/* Teachers can also put a public meeting link in the course's schedule or access details. */
+const meetingLink = course => String(course.schedule || "").match(/https:\/\/[^\s<>"')]+/)?.[0].replace(/[.,;]+$/, "") || "";
 function classCard(id, request) {
     const course = courses[request.courseId];
     const group = classGroup(request);
@@ -706,15 +722,7 @@ function classCard(id, request) {
     if (course) {
         const name = courseTeacher(course);
         const teacher = el("p", "class-card-teacher");
-        const avatar = el("span", "class-card-avatar", name.trim().charAt(0).toUpperCase());
-        avatar.setAttribute("aria-hidden", "true");
-        const photo = teacherIdentities[course.teacherId]?.photoURL;
-        if (photo) {
-            const image = el("img"); image.src = photo; image.alt = ""; image.loading = "lazy";
-            image.addEventListener("error", () => image.remove(), { once: true });
-            avatar.append(image);
-        }
-        teacher.append(avatar, `by ${name}`);
+        teacher.append(classAvatar(course), `by ${name}`);
         const statistics = stats()[request.courseId];
         const rating = el("p", "class-card-rating");
         rating.append(icon(statistics.count ? "star-filled" : "star"), statistics.count
@@ -750,13 +758,14 @@ function classCard(id, request) {
     const itemLink = (text, glyph, href) => { const link = el("a", "", text); link.href = href; link.prepend(icon(glyph)); list.append(link); };
     if (accepted && done < total) item("Mark next lesson done", "circle-check", () => setLessonsDone(request.courseId, done + 1));
     if (accepted && done) item("Undo last lesson", "arrow-back-up", () => setLessonsDone(request.courseId, done - 1));
+    if (accepted && course) item("Course page", "book-2", () => showCourse(request.courseId));
     if (accepted) itemLink("Message teacher", "message-circle", `message.html?to=${encodeURIComponent(request.teacherId)}`);
     itemLink("Teacher profile", "user", `profile.html?uid=${encodeURIComponent(request.teacherId)}`);
     if (request.status === "pending") item("Cancel request", "x", () => changeRequest(id, "cancelled")).classList.add("is-danger");
     menu.append(toggle, list);
     node.append(classMedia(course), body, menu);
     if (course) {
-        const open = action(`${accepted ? group === "completed" ? "Review Class" : "Continue Learning" : "View Course"} →`, "class-open", () => showCourse(request.courseId));
+        const open = action(`${accepted ? group === "completed" ? "Review Class" : "Continue Learning" : "View Course"} →`, "class-open", () => accepted ? showClassRoom(request.courseId) : showCourse(request.courseId));
         open.setAttribute("aria-label", `${open.textContent.replace(" →", "")}: ${title}`);
         open.dataset.focusKey = "open";
         node.append(open);
@@ -791,8 +800,7 @@ function renderClassSchedule() {
         row.append(day, copy);
         target.append(row);
         if (index) return;
-        // Teachers can put the meeting link in the course's schedule or access details.
-        const meeting = String(course.schedule || "").match(/https:\/\/[^\s<>"')]+/)?.[0].replace(/[.,;]+$/, "");
+        const meeting = meetingLink(course);
         const join = el("a", "class-join", meeting ? "Join Class" : "Ask for Class Link");
         join.href = meeting || `message.html?to=${encodeURIComponent(request.teacherId)}`;
         if (meeting) { join.target = "_blank"; join.rel = "noopener noreferrer"; }
@@ -801,6 +809,7 @@ function renderClassSchedule() {
     });
 }
 function renderClasses() {
+    classRoom.render();
     if ($("myClasses").hidden) return;
     const content = $("classesContent"), tabs = $("classTabs");
     const focused = $("myClasses").contains(document.activeElement) ? document.activeElement : null;
@@ -1076,6 +1085,7 @@ function renderStudio() {
         if (course.archived) actions.append(action("Restore as paused", "text-button", () => updateCourseState(id, "paused")));
         else {
             actions.append(action("Edit Course →", "primary", () => openEditor(id)),
+                action("Open Class", "text-button", () => showClassRoom(id)),
                 action(course.published ? "Pause" : "Publish", "text-button", () => updateCourseState(id, course.published ? "paused" : "published")),
                 action("Archive", "text-button", () => {
                     archiveId = id; $("archiveCourseName").textContent = course.title; $("archiveError").hidden = true;
@@ -1291,10 +1301,11 @@ function showCourse(id, scroll = true) {
     if (courses[detailId]?.teacherId !== courses[id]?.teacherId) { detailProfile = {}; detailProfileReady = false; }
     detailId = id;
     const url = new URL(location.href);
-    if (url.searchParams.get("course") !== id || url.searchParams.has("studio") || url.searchParams.has("classes")) {
+    if (url.searchParams.get("course") !== id || url.searchParams.has("studio") || url.searchParams.has("classes") || url.searchParams.has("class")) {
         url.searchParams.set("course", id);
         url.searchParams.delete("studio");
         url.searchParams.delete("classes");
+        url.searchParams.delete("class");
         rememberScroll();
         history.pushState({ marketplaceCourse: id }, "", url);
     }
@@ -1316,10 +1327,12 @@ function showCourse(id, scroll = true) {
         }, err => error(`Teacher profile could not load. ${err.message}`));
     }
 }
-function setBrowseSection(showClassesSection) {
+function setBrowseSection(showClassesSection, roomId = "") {
     classesView = showClassesSection;
     document.querySelectorAll("[data-browse-only]").forEach(node => node.hidden = showClassesSection);
-    $("myClasses").hidden = !showClassesSection;
+    $("myClasses").hidden = !showClassesSection || Boolean(roomId);
+    $("classRoom").hidden = !roomId;
+    classRoom.open(roomId);
 }
 function showCatalog(scroll = true) {
     if (!$("courseEditor").hidden) return requestEditorExit(() => showCatalog(scroll));
@@ -1347,6 +1360,7 @@ function setStudioView(show, updateHistory = true, scroll = true) {
         const url = new URL(location.href);
         url.searchParams.delete("course");
         url.searchParams.delete("classes");
+        url.searchParams.delete("class");
         if (show) url.searchParams.set("studio", "1");
         else url.searchParams.delete("studio");
         url.hash = "";
@@ -1365,6 +1379,38 @@ function setStudioView(show, updateHistory = true, scroll = true) {
     if (scroll) (target.contains(section) ? section : target).scrollIntoView({ block: "start" });
     if (wasHidden) revealView(target, $(show ? "studioTitle" : "marketplaceHeading"), show ? "Teacher studio" : "", moveFocus);
 }
+function showClassRoom(id, updateHistory = true, scroll = true) {
+    if (!$("courseEditor").hidden) return requestEditorExit(() => showClassRoom(id, updateHistory, scroll));
+    if (updateHistory) {
+        const url = new URL(location.href);
+        for (const key of ["course", "studio", "create"]) url.searchParams.delete(key);
+        url.searchParams.set("classes", "1");
+        url.searchParams.set("class", id);
+        url.hash = "";
+        rememberScroll();
+        history.pushState({ marketplaceRoom: id }, "", url);
+    }
+    detailProfileStop();
+    detailProfileStop = () => {};
+    detailId = "";
+    $("teacherStudio").hidden = true;
+    $("coursePage").hidden = true;
+    $("browseLayout").hidden = false;
+    setBrowseSection(true, id);
+    syncMarketplaceNavigation();
+    classRoom.render();
+    if (scroll) window.scrollTo(0, 0);
+    revealView($("classRoom"), $("classRoomTitle"), courses[id]?.title || "My class", updateHistory);
+}
+const classRoom = createClassRoom({
+    root: $("classRoom"), el, icon, action, media: classMedia, badge: reviewedBadge,
+    state: () => ({ ready: authReady && catalogReady && (!uid || roleReady && requestsReady && inboxReady), uid, courses, requests, inbox }),
+    teacherName: courseTeacher, avatar: classAvatar, meetingLink,
+    rating: id => stats()[id] || { count: 0 }, reviews: id => reviews[id] || {},
+    progress: classProgress, setLessons: setLessonsDone,
+    say: text => { $("marketStatus").textContent = text; },
+    back: () => role === "teacher" ? setStudioView(true) : showClasses()
+});
 function showClasses(updateHistory = true, scroll = true) {
     if (role === "teacher") {
         setStudioView(true, false);
@@ -1373,12 +1419,13 @@ function showClasses(updateHistory = true, scroll = true) {
     }
     if (!$("courseEditor").hidden) return requestEditorExit(() => showClasses(updateHistory, scroll));
     const moveFocus = userHasFocus() && !$("myClasses").contains(document.activeElement) && !document.querySelector(".qcnav-links").contains(document.activeElement);
-    const wasHidden = $("browseLayout").hidden || !classesView;
+    const wasHidden = $("browseLayout").hidden || !classesView || Boolean(classRoom.id);
     if (updateHistory) {
         const url = new URL(location.href);
         url.searchParams.delete("course");
         url.searchParams.delete("studio");
         url.searchParams.set("classes", "1");
+        url.searchParams.delete("class");
         rememberScroll();
         history.pushState({ marketplaceClasses: true }, "", url);
     }
@@ -1573,7 +1620,7 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     }
     const agreementCard = agreementSection(agreement);
     agreementCard.dataset.courseSection = "agreement";
-    agreementCard.append(el("p", "muted", "Session terms are saved when you request enrollment. Payments, attendance verification, payouts and refunds are not active yet."));
+    agreementCard.append(el("p", "muted", "Session terms are saved when you request enrollment. Payments, payouts and refunds are not active yet."));
     if (agreementFailure) {
         const failure = el("p", "error", agreementFailure);
         failure.setAttribute("role", "alert");
@@ -2884,7 +2931,7 @@ $("seeAllDeals").addEventListener("click", () => {
 function openCatalog() {
     if (!classesView && !$("browseLayout").hidden) return;
     const url = new URL(location.href);
-    for (const key of ["classes", "course", "studio"]) url.searchParams.delete(key);
+    for (const key of ["classes", "class", "course", "studio"]) url.searchParams.delete(key);
     rememberScroll();
     history.pushState({ marketplaceClasses: false }, "", url);
     showCatalog(false);
@@ -2959,6 +3006,7 @@ window.addEventListener("popstate", () => {
     const restore = typeof savedY === "number";
     if (courseId) showCourse(courseId, !restore);
     else if (params.get("studio") === "1" && role === "teacher") setStudioView(true, false, !restore);
+    else if (params.get("classes") === "1" && params.get("class")) showClassRoom(params.get("class"), false, !restore);
     else if (params.get("classes") === "1") showClasses(false, !restore);
     else showCatalog(!restore);
     if (restore) requestAnimationFrame(() => window.scrollTo(0, savedY));
@@ -3009,7 +3057,7 @@ const authStop = onAuthStateChanged(auth, user => {
     accountStop(); version++;
     pendingEnrollments.clear();
     authReady = true;
-    uid = user?.uid || ""; role = "student"; roleReady = false; library = {}; requests = {}; requestsReady = false; inbox = {}; drafts = {};
+    uid = user?.uid || ""; role = "student"; roleReady = false; library = {}; requests = {}; requestsReady = false; inboxReady = false; inbox = {}; drafts = {};
     verificationStatus = { status: "loading" }; verificationLoading = false; verificationBusy = false; isMarketplaceModerator = false;
     $("verificationError").hidden = true;
     $("moderatorVerificationPanel").hidden = true;
@@ -3033,7 +3081,7 @@ const authStop = onAuthStateChanged(auth, user => {
         }),
         library: guarded(data => { library = data; if (!$("coursePage").hidden) renderDetail(); }),
         requests: guarded(data => { requests = data; requestsReady = true; if (!$("coursePage").hidden) renderDetail(); }),
-        inbox: guarded(data => { inbox = data; if (!$("coursePage").hidden) renderDetail(); }),
+        inbox: guarded(data => { inbox = data; inboxReady = true; if (!$("coursePage").hidden) renderDetail(); }),
         drafts: guarded(data => { drafts = data; })
     }, err => { if (current === version) error(`Your Academy account could not sync. Refresh to retry. ${err.message}`); });
 });

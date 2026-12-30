@@ -48,6 +48,24 @@ export function upcomingSessions(course, { now = new Date(), limit = 3, until = 
     }
     return sessions;
 }
+export const dateKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+/* Every planned class date, past and future, as YYYY-MM-DD. Without a session count, one session is planned per lesson. */
+export function classSessions(course, { joined = 0, until = "", count = 0 } = {}) {
+    const days = classDays(course.scheduleDays);
+    if (!course.startDate && (!days.length || !joined)) return [];
+    const start = course.startDate ? new Date(`${course.startDate}T00:00:00`) : new Date(joined);
+    if (!days.length) return [dateKey(start)];
+    const lessons = String(course.curriculum || "").split(/\r?\n/).filter(line => line.trim()).length;
+    const total = Math.min(count || course.sessionCount || lessons || 1, 100);
+    const keys = [];
+    for (let offset = 0; keys.length < total && offset < 7 * total + 7; offset++) {
+        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
+        const key = dateKey(date);
+        if (until && key > until) break;
+        if (days.includes(date.getDay())) keys.push(key);
+    }
+    return keys;
+}
 /* Value of accepted enrollments for each of the last 12 months, oldest first. */
 export function monthlyEarnings(requests, now = new Date()) {
     const months = Array.from({ length: 12 }, (_, index) => ({ date: new Date(now.getFullYear(), now.getMonth() - 11 + index, 1), total: 0 }));

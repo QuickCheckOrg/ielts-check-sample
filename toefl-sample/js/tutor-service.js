@@ -1,7 +1,7 @@
 import { auth, db } from "./firebase-config.js";
-import { ref, get, set, update, push, onValue, query, orderByChild, equalTo, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { ref, get, set, update, push, onValue, query, orderByChild, equalTo, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
-import { validateCourse, validateTeachingProfile, courseAgreement } from "./tutor-model.js?v=20261230-free";
+import { validateCourse, validateTeachingProfile, courseAgreement } from "./tutor-model.js?v=20261230-room";
 
 const marketplaceFunctions = getFunctions(auth.app, "asia-southeast1");
 const callMarketplace = name => httpsCallable(marketplaceFunctions, name);
@@ -137,3 +137,37 @@ export async function submitReview(courseId, rating, text) {
         rating, text: text.trim(), studentName: (current.displayName || "Learner").slice(0, 100), updatedAt: serverTimestamp()
     });
 }
+
+/* Class pages. Database rules allow only the course's teacher and its accepted learners. */
+const room = (courseId, path) => ref(db, `tutor_classrooms/${courseId}/${path}`);
+const httpsLink = value => {
+    let link;
+    try { link = new URL(String(value).trim()); } catch { throw new Error("Paste a full link that starts with https://"); }
+    if (link.protocol !== "https:" || link.href.length > 2000) throw new Error("Paste a full link that starts with https://");
+    return link.href;
+};
+/* Pass a learner's id to read only their attendance; the teacher reads everyone's. */
+export function watchClassRoom(courseId, studentId, callback, error) {
+    const watch = (part, target, fallback) => onValue(target, snap => callback(part, snap.val() || fallback), problem => error(part, problem));
+    const stops = [
+        watch("link", room(courseId, "link"), ""),
+        watch("materials", room(courseId, "materials"), {}),
+        watch("discussion", query(room(courseId, "discussion"), orderByChild("createdAt"), limitToLast(100)), {}),
+        watch("attendance", room(courseId, studentId ? `attendance/${studentId}` : "attendance"), {})
+    ];
+    return () => stops.forEach(stop => stop());
+}
+export const checkIn = (courseId, session) => set(room(courseId, `attendance/${user().uid}/${session}/student`), serverTimestamp());
+export const markAttendance = (courseId, studentId, session, status) => set(room(courseId, `attendance/${studentId}/${session}/teacher`), status);
+export const saveClassLink = async (courseId, link) => set(room(courseId, "link"), link.trim() ? httpsLink(link) : null);
+export async function addMaterial(courseId, title, url) {
+    if (!title.trim() || title.trim().length > 120) throw new Error("Give this material a title of up to 120 characters.");
+    await set(push(room(courseId, "materials")), { title: title.trim(), url: httpsLink(url), createdAt: serverTimestamp() });
+}
+export const removeMaterial = (courseId, id) => set(room(courseId, `materials/${id}`), null);
+export async function postDiscussion(courseId, text) {
+    const current = user();
+    if (!text.trim() || text.trim().length > 1000) throw new Error("Write a message of up to 1,000 characters.");
+    await set(push(room(courseId, "discussion")), { uid: current.uid, name: (current.displayName || "Learner").slice(0, 100), text: text.trim(), createdAt: serverTimestamp() });
+}
+export const removeDiscussion = (courseId, id) => set(room(courseId, `discussion/${id}`), null);

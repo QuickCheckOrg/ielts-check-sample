@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="marketplace.css?v=20261229-myclass">
     <link rel="stylesheet" href="buttons.css?v=20261229-pill">
     <link rel="stylesheet" href="course-detail.css?v=20261229-simple">
-    <link rel="stylesheet" href="my-class.css?v=20261230-chat">
+    <link rel="stylesheet" href="my-class.css?v=20261230-room">
     <link rel="stylesheet" href="teacher-dashboard.css?v=20261230-dash">
 </head>
 <body class="tutor-page">
@@ -161,6 +161,7 @@
                     </section>
                 </aside>
             </section>
+            <section id="classRoom" class="my-classes class-room" aria-labelledby="classRoomTitle" hidden></section>
         </div>
         <section id="coursePage" class="course-page" hidden aria-labelledby="coursePageTitle">
             <div class="course-page-breadcrumb"><button id="backToCatalog" type="button"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Academy</button><span aria-hidden="true">›</span><span id="coursePageTitle"></span></div>
@@ -309,6 +310,6 @@
             <div id="mediaPreview" class="media-preview" hidden aria-live="polite"></div>
             <label class="checkbox-label"><input name="published" type="checkbox" checked> Published and open for enrollment</label>
     </template>
-    <script type="module" src="tutor-check.js?v=20261230-autosave"></script>
+    <script type="module" src="tutor-check.js?v=20261230-room"></script>
 </body>
 </html>
