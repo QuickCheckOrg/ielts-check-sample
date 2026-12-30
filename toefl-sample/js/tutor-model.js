@@ -48,6 +48,17 @@ export function upcomingSessions(course, { now = new Date(), limit = 3, until = 
     }
     return sessions;
 }
+/* Value of accepted enrollments for each of the last 12 months, oldest first. */
+export function monthlyEarnings(requests, now = new Date()) {
+    const months = Array.from({ length: 12 }, (_, index) => ({ date: new Date(now.getFullYear(), now.getMonth() - 11 + index, 1), total: 0 }));
+    for (const request of requests) {
+        if (request.status !== "accepted" || !Number.isFinite(request.price) || !Number.isFinite(request.createdAt)) continue;
+        const at = new Date(request.createdAt);
+        const index = 11 - ((now.getFullYear() - at.getFullYear()) * 12 + now.getMonth() - at.getMonth());
+        if (months[index]) months[index].total += request.price;
+    }
+    return months;
+}
 export function courseFaq(input, { draft = false } = {}) {
     if (input.faqCustomized !== true) return [
         input.price === 0 ? { question: "How do I join this course?", answer: "Choose Join for Free. You are in straight away, without waiting for approval." }

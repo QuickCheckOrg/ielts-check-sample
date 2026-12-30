@@ -58,22 +58,28 @@
        </div>`
     : "";
   const sideItem = (href, icon, label, active) => `<a class="qcnav-item${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}><span class="qcnav-ico"><i data-lucide="${icon}"></i></span><span class="qcnav-text" data-i18n>${label}</span></a>`;
-  const teacherSidebar = (id, hidden) => `<nav id="${id}" aria-label="Teacher navigation"${hidden ? " hidden" : ""}>
-         <div class="qcnav-label" data-i18n>Dashboard</div>
+  const sidePanelButton = (icon, label, opens, badge = "") => `<button type="button" class="qcnav-item" data-nav-open="${opens}" aria-haspopup="true"><span class="qcnav-ico"><i data-lucide="${icon}"></i></span><span class="qcnav-text" data-i18n>${label}</span>${badge}</button>`;
+  const teacherSidebar = (id, hidden) => `<nav id="${id}" class="qcnav-teacher" aria-label="Teacher navigation"${hidden ? " hidden" : ""}>
+         <div class="qcnav-teacher-id">
+           <span class="qcnav-teacher-photo" aria-hidden="true"><span data-side-avatar>T</span></span>
+           <strong data-side-name></strong>
+           <span class="qcnav-teacher-role" data-i18n>Teacher</span>
+         </div>
          ${sideItem("tutor-check.html?studio=1", "house", "Home", marketplacePage)}
-         <div class="qcnav-divider"></div>
-         <div class="qcnav-label" data-i18n>Teaching</div>
-         ${sideItem("tutor-check.html?studio=1#ownCourses", "book-open", "My Courses", false)}
-         ${sideItem("tutor-check.html?studio=1&create=1", "circle-plus", "Create Course", false)}
-         ${sideItem("tutor-check.html?studio=1#teacherInbox", "users-round", "Students", false)}
-         ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
-         <div class="qcnav-divider"></div>
-         <div class="qcnav-label" data-i18n>Community</div>
-         ${sideItem("message.html", "message-circle", "Messages", pageKey === "message")}
-         ${sideItem("social.html#community", "globe", "Explore", pageKey === "social")}
-         <div class="qcnav-divider"></div>
-         <div class="qcnav-label" data-i18n>Account</div>
+         ${sideItem("tutor-check.html?studio=1#ownCourses", "graduation-cap", "My Courses", false)}
+         ${sideItem("tutor-check.html?studio=1#teacherInbox", "users-round", "My Students", false)}
+         ${sideItem("tutor-check.html?studio=1#studioSchedule", "calendar-days", "Schedule", false)}
+         ${sideItem("tutor-check.html?studio=1#studioEarnings", "wallet", "Earnings", false)}
+         <a class="qcnav-item${cls("message")}" href="message.html" data-message-link="Messages"${cur("message")}><span class="qcnav-ico"><i data-lucide="message-square-more"></i></span><span class="qcnav-text" data-i18n>Messages</span><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></a>
+         ${sidePanelButton("bell", "Notifications", "qcnavNotifyBtn", '<span class="qcnav-badge" data-notify-badge aria-hidden="true" hidden></span>')}
          ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}
+         ${sidePanelButton("settings", "Settings", "qcnavSettingsBtn")}
+         <div class="qcnav-teach-free">
+           <i data-lucide="gift"></i>
+           <strong data-i18n>Teach for Free</strong>
+           <p data-i18n>Open a free class and meet new learners!</p>
+           <a class="qcnav-promo-link" href="tutor-check.html?studio=1&create=free"><span data-i18n>Create Free Class</span> →</a>
+         </div>
        </nav>`;
   const studentSidebar = `${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
        ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
@@ -263,7 +269,7 @@ ${dockFor(navRole)}</div>`;
   }).catch((error) => {
     console.error("[DeveloperAccess] Could not check developer access:", error);
   });
-  import("./js/account-menu.js?v=20261229-name").then(({ initAccountMenu }) => initAccountMenu()).catch((error) => {
+  import("./js/account-menu.js?v=20261230-dash").then(({ initAccountMenu }) => initAccountMenu()).catch((error) => {
     console.error("[AccountMenu] Could not load account menu:", error);
   });
   const setCollapsed = (value, persist = false) => {
@@ -319,6 +325,15 @@ ${dockFor(navRole)}</div>`;
     body.classList.toggle("qcnav-menu-open", open);
   });
   doc.getElementById("qcnavScrim").addEventListener("click", closeAll);
+  // Notifications and Settings in the teacher sidebar open the same panels as the top bar.
+  doc.getElementById("qcnavSidebar").addEventListener("click", (e) => {
+    const opener = e.target.closest("[data-nav-open]");
+    if (!opener) return;
+    e.stopPropagation();
+    const target = doc.getElementById(opener.dataset.navOpen);
+    target.click();
+    target.focus({ preventScroll: true });
+  });
   const bindDock = () => {
     doc.querySelectorAll(".qcnav-dock [data-tab]").forEach((b) => b.addEventListener("click", () => toggleQuick(b.dataset.tab, b)));
     doc.getElementById("qcnavProfileBtn")?.addEventListener("click", (e) => {

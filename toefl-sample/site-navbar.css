@@ -438,3 +438,41 @@ html[data-theme="dark"] .qcnav-promo { border-color:#2b4248; background:#1d3539;
 html[data-theme="dark"] .qcnav-promo p { color:#e7f2f3; }
 .qcnav-collapsed .qcnav-promo { display:none; }
 @media (max-width: 1023px) { .qcnav-collapsed .qcnav-promo { display: grid; } }
+
+/* ---------- teacher sidebar ---------- */
+.qcnav-sidebar:has(.qcnav-teacher:not([hidden])) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 150' preserveAspectRatio='none'%3E%3Cpath d='M0 14C50 20 70 80 120 84s52 20 70 34v32H0Z' fill='%23dff3f8'/%3E%3Cpath d='M0 74c40-14 70 4 100 34s60 24 90 30v12H0Z' fill='%2316908e'/%3E%3Cpath d='M0 88c44-6 66 14 96 40 16 12 40 16 60 22H0Z' fill='%230c4f63'/%3E%3C/svg%3E") left bottom / 100% 130px no-repeat #fff;
+}
+.qcnav-sidebar:has(.qcnav-teacher:not([hidden])) .qcnav-sidebar-top { position: absolute; top: 12px; right: 10px; margin: 0; }
+.qcnav-sidebar:has(.qcnav-teacher:not([hidden])) .qcnav-label { display: none; }
+.qcnav-teacher { padding-bottom: 96px; }
+.qcnav-teacher-id { display: grid; justify-items: center; gap: 7px; margin-bottom: 16px; text-align: center; }
+.qcnav-teacher-id strong { max-width: 100%; color: #12264a; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.qcnav-teacher-id strong:empty { display: none; }
+.qcnav-teacher-photo { position: relative; width: 74px; height: 74px; }
+.qcnav-teacher-photo > span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: #d3f0f1; color: #0d6e6b; font-size: 28px; font-weight: 800; }
+.qcnav-teacher-photo img { width: 100%; height: 100%; object-fit: cover; }
+.qcnav-teacher-photo::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; border: 2.5px solid #fff; border-radius: 50%; background: #21a85b; }
+.qcnav-teacher-role { padding: 2px 12px; border-radius: 999px; background: #d3f3f3; color: #0c5b5c; font-size: 11.5px; font-weight: 600; }
+.qcnav-teacher .qcnav-item { position: relative; min-height: 40px; margin: 2px 0; padding: 9px 12px; border: 0; background: transparent; color: #233a5c; font: inherit; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer; }
+.qcnav-teacher .qcnav-item:is(:hover, .active) { background: #d5f3f3; color: #0c5b5c; font-weight: 700; }
+.qcnav-teacher .qcnav-item .qcnav-badge { top: 50%; right: 8px; translate: 0 -50%; }
+.qcnav-teach-free { display: grid; justify-items: center; gap: 5px; margin-top: 16px; padding: 14px 10px; border: 1px solid #cdebf0; border-radius: 14px; background: linear-gradient(150deg, #eefafd, #d8f3f5); text-align: center; }
+.qcnav-teach-free > svg { width: 26px; height: 26px; color: #d99412; }
+.qcnav-teach-free strong { color: #12264a; font-size: 13.5px; }
+.qcnav-teach-free p { margin: 0 0 4px; color: #3f566d; font-size: 12px; line-height: 1.4; }
+html[data-theme="dark"] .qcnav-sidebar:has(.qcnav-teacher:not([hidden])) { background-color: #14252a; background-image: none; }
+html[data-theme="dark"] .qcnav-teacher-id strong, html[data-theme="dark"] .qcnav-teach-free strong { color: #eaf4f5; }
+html[data-theme="dark"] .qcnav-teacher .qcnav-item { color: #cfdee2; }
+html[data-theme="dark"] .qcnav-teacher .qcnav-item:is(:hover, .active) { background: #1f4246; color: #a7ece6; }
+html[data-theme="dark"] .qcnav-teacher-photo::after { border-color: #14252a; }
+html[data-theme="dark"] .qcnav-teach-free { border-color: #2b4248; background: #1d3539; }
+html[data-theme="dark"] .qcnav-teach-free p { color: #bfd0d5; }
+@media (min-width: 1024px) {
+  body.qcnav-collapsed :is(.qcnav-teacher-id strong, .qcnav-teacher-role, .qcnav-teach-free) { display: none; }
+  body.qcnav-collapsed .qcnav-teacher { padding-top: 46px; }
+  body.qcnav-collapsed .qcnav-teacher-photo { width: 40px; height: 40px; }
+  body.qcnav-collapsed .qcnav-teacher-photo::after { right: 0; bottom: 0; width: 11px; height: 11px; border-width: 2px; }
+  body.qcnav-collapsed .qcnav-teacher-photo > span { font-size: 18px; }
+  body.qcnav-collapsed .qcnav-teacher .qcnav-item .qcnav-badge { top: 4px; right: 4px; translate: none; }
+}

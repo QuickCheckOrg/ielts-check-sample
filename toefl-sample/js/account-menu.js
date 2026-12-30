@@ -78,6 +78,14 @@ export function initAccountMenu() {
     paintPlan();
     window.addEventListener("qc:langchange", paintPlan);
 
+    // The teacher sidebar can be drawn after the profile loads, so remember who to show.
+    let person = { name: "", photo: "" };
+    const paintSidebar = () => {
+        doc.querySelectorAll("[data-side-avatar]").forEach((el) => paintAvatar(el, person.name || "T", person.photo));
+        doc.querySelectorAll("[data-side-name]").forEach((el) => { el.textContent = person.name; });
+    };
+    window.addEventListener("qcnav:rolechange", paintSidebar);
+
     let version = 0;
     onAuthStateChanged(auth, async (user) => {
         const current = ++version;
@@ -86,6 +94,8 @@ export function initAccountMenu() {
 
         if (!user) {
             paintAvatar(els.avatar, "U", "");
+            person = { name: "", photo: "" };
+            paintSidebar();
             if (els.buttonName) els.buttonName.hidden = true;
             avatarBtn.setAttribute("aria-label", "Account menu");
             return;
@@ -105,6 +115,8 @@ export function initAccountMenu() {
         const photo = user.photoURL || profile.photoURL || "";
         paintAvatar(els.avatar, name, photo);
         paintAvatar(els.menuAvatar, name, photo);
+        person = { name, photo };
+        paintSidebar();
         if (els.name) els.name.textContent = name;
         if (els.buttonName) { els.buttonName.textContent = name; els.buttonName.hidden = false; }
         if (els.email) els.email.textContent = user.email || "";

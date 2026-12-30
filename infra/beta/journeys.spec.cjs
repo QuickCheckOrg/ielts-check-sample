@@ -684,7 +684,7 @@ test("navigation follows the account role across home, marketplace and Explore",
         ["Explore", "social.html#community", "page"]
     ]);
     await expect(page.locator(".qcnav-brand")).toHaveAttribute("href", "tutor-check.html?studio=1");
-    await expect(page.locator('#qcnavTeacherSidebar a[href="tutor-check.html?studio=1&create=1"]')).toHaveCount(1);
+    await expect(page.locator('#qcnavTeacherSidebar a[href="tutor-check.html?studio=1&create=free"]')).toHaveCount(1);
     await page.screenshot({ path: testInfo.outputPath("teacher-explore-navigation.png") });
     await expect(page.locator(".tutor-promotion")).toBeHidden();
     await expect(page.locator(".qcnav-upgrade")).toBeHidden();
@@ -788,7 +788,6 @@ test("teachers reach Explore from their dashboard and manage their own posts", a
         data[".info"] = { connected: true };
         localStorage.setItem("beta-db", JSON.stringify(data));
     });
-    await expect(page.locator("#qcnavMarketplaceTeacherSidebar").getByRole("link", { name: "Explore", exact: true })).toHaveAttribute("href", "social.html#community");
     const navigation = page.locator(testInfo.project.name === "mobile" ? "#teacherMobileNav" : ".qcnav-links");
     const explore = navigation.getByRole("link", { name: "Explore", exact: true });
     await expect(explore).toBeVisible();
@@ -1195,17 +1194,16 @@ test("tutor home shows real teaching data, filters courses and keeps editing inl
     await signIn(page);
     await expect(page.locator("#teacherStudio")).toBeVisible();
     await expect(page.locator("#studioTitle")).toContainText("Beta");
-    await expect(page.locator("#studioMetrics .studio-metric").nth(0)).toContainText("1");
-    await expect(page.locator("#studioMetrics .studio-metric").nth(1).locator("strong")).toHaveText("1");
-    await expect(page.locator("#studioMetrics")).toContainText("Not tracked");
-    await expect(page.locator("#studioMetrics")).toContainText("4.0 / 5");
+    await expect(page.locator("#studioMetrics .studio-metric").nth(0).locator("strong")).toHaveText("1");
+    await expect(page.locator("#studioMetrics")).toContainText("200.000");
+    await expect(page.locator("#studioMetrics")).toContainText("4.0");
     await expect(page.locator("#studioClasses")).toContainText("Beta listening course");
     await expect(page.locator("#studioActivity")).toContainText("4-star review");
     await page.evaluate(async () => {
         const { ref, set, db } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
         await set(ref(db, "tutor_reviews/beta/learner"), { rating: 5, text: "Updated review", studentName: "Beta Learner", updatedAt: 4 });
     });
-    await expect(page.locator("#studioMetrics")).toContainText("5.0 / 5");
+    await expect(page.locator("#studioMetrics")).toContainText("5.0");
     await expect(page.locator("#studioActivity")).toContainText("5-star review");
     await expect(page.locator("#ownCourses .studio-course")).toHaveCount(3);
     await page.evaluate(() => scrollTo(0, 0));

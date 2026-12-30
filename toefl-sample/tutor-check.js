@@ -1,7 +1,7 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions } from "./js/tutor-model.js?v=20261230-free";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions, monthlyEarnings } from "./js/tutor-model.js?v=20261230-dash";
 import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-free";
 
 const $ = id => document.getElementById(id);
@@ -100,7 +100,7 @@ function syncPublicCourseData() {
 const pageParams = new URLSearchParams(location.search);
 let initialCourse = pageParams.get("course") || "";
 let initialStudio = pageParams.get("studio") === "1";
-let initialCreate = pageParams.get("create") === "1";
+let initialCreate = ["1", "free"].includes(pageParams.get("create"));
 let initialClasses = pageParams.get("classes") === "1";
 let classesView = false, requestsReady = false;
 let archiveId = "";
@@ -554,7 +554,7 @@ function renderCatalog() {
     if (initialCreate && role === "teacher") {
         initialCreate = false;
         setStudioView(true, false);
-        openEditor();
+        openEditor("", { name: "title" }, "", pageParams.get("create") === "free");
     }
     if (initialClasses && authReady && (!uid || roleReady)) {
         initialClasses = false;
@@ -882,6 +882,152 @@ document.addEventListener("keydown", event => {
     menu.open = false;
     menu.querySelector("summary").focus();
 });
+const studioExpanded = { classes: false, courses: false, activity: false };
+function studioMore(id, key, needed, label) {
+    $(id).hidden = !needed;
+    $(id).setAttribute("aria-expanded", String(studioExpanded[key]));
+    $(id).textContent = studioExpanded[key] ? "Show Less" : label;
+}
+for (const [id, key] of [["studioClassesAll", "classes"], ["studioCoursesAll", "courses"], ["studioActivityAll", "activity"]]) {
+    $(id).addEventListener("click", () => { studioExpanded[key] = !studioExpanded[key]; renderStudio(); });
+}
+$("studioEarningsPeriod").addEventListener("change", renderStudioEarnings);
+$("studioEarningsDetails").addEventListener("click", () => {
+    $("teacherEnrollmentFilter").value = "accepted";
+    renderStudio();
+    $("teacherInbox").closest("section").scrollIntoView({ block: "start" });
+    $("teacherEnrollmentFilter").focus({ preventScroll: true });
+});
+/* Dated classes come first; live classes with learners but no dates follow. */
+function studioSessions(ownedRows, accepted) {
+    const rows = ownedRows.filter(([, course]) => course.type === "live" && !course.archived).map(([id, course]) => ({
+        id, course, learners: accepted.filter(request => request.courseId === id)
+    })).filter(row => row.course.published || row.learners.length);
+    const dated = rows.flatMap(row => upcomingSessions(row.course, { limit: 7 }).map(date => ({ ...row, date }))).sort((a, b) => a.date - b.date);
+    const undated = rows.filter(row => row.learners.length && !dated.some(session => session.id === row.id));
+    return { dated, undated };
+}
+function renderStudioMetrics({ accepted, pending, averageRating, ownedReviews }, { dated }) {
+    const now = new Date();
+    const monthStart = +new Date(now.getFullYear(), now.getMonth(), 1);
+    const joined = new Set(accepted.filter(request => request.createdAt >= monthStart).map(request => request.studentId)).size;
+    const week = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+    const metrics = $("studioMetrics");
+    metrics.replaceChildren();
+    [
+        ["users-group", new Set(accepted.map(request => request.studentId)).size, "Total Students",
+            pending.length ? `${pending.length} request${pending.length === 1 ? "" : "s"} waiting` : joined ? `↑ ${joined} this month` : "", Boolean(!pending.length && joined)],
+        ["calendar-event", dated.filter(session => session.date < week).length, "Upcoming Classes", "Next 7 days"],
+        ["star-filled", averageRating === null ? "–" : averageRating.toFixed(1), "Average Rating",
+            ownedReviews.length ? `${ownedReviews.length} review${ownedReviews.length === 1 ? "" : "s"}` : "No reviews yet"],
+        ["wallet", rupiah(accepted.reduce((sum, request) => sum + (Number(request.price) || 0), 0)), "Est. Earnings", "All time"]
+    ].forEach(([glyph, value, label, note, up]) => {
+        const metric = el("article", "studio-metric");
+        metric.dataset.metric = glyph;
+        const copy = el("div");
+        copy.append(el("strong", "", String(value)), el("p", "", label));
+        metric.append(icon(glyph), copy, el("span", up ? "is-up" : "", note));
+        metrics.append(metric);
+    });
+}
+function renderStudioEarnings() {
+    const months = monthlyEarnings(Object.values(inbox));
+    const period = $("studioEarningsPeriod").value;
+    const at = period === "last" ? 10 : 11;
+    const total = period === "year" ? months.reduce((sum, month) => sum + month.total, 0) : months[at].total;
+    const before = months[at - 1].total;
+    $("studioEarningsTotal").textContent = rupiah(total);
+    const change = before ? Math.round((total / before - 1) * 100) : null;
+    $("studioEarningsNote").textContent = period === "year" ? "Across the last 12 months"
+        : change === null ? "Nothing to compare with the month before" : !change ? "Same as the month before" : `${change < 0 ? "↓" : "↑"} ${Math.abs(change)}% from the month before`;
+    const chart = $("studioEarningsChart");
+    const peak = Math.max(...months.map(month => month.total), 1);
+    const name = new Intl.DateTimeFormat("en", { month: "short", year: "numeric" });
+    chart.replaceChildren(...months.map((month, index) => {
+        const bar = el("span", period === "year" || index === at ? "is-current" : "");
+        bar.style.setProperty("--bar", `${Math.max(month.total / peak * 100, 5)}%`);
+        bar.title = `${name.format(month.date)}: ${rupiah(month.total)}`;
+        bar.append(el("i"), el("small", "", name.format(month.date).slice(0, 1)));
+        return bar;
+    }));
+    chart.setAttribute("aria-label", `Estimated earnings by month. ${months.filter(month => month.total).map(month => `${name.format(month.date)}: ${rupiah(month.total)}`).join(", ") || "None yet"}.`);
+}
+function renderStudioClasses({ dated, undated }) {
+    const target = $("studioClasses");
+    const rows = [...dated, ...undated];
+    target.replaceChildren();
+    rows.slice(0, studioExpanded.classes ? 12 : 3).forEach(({ id, course, learners, date }) => {
+        const row = el("div", "studio-class");
+        const day = el(date ? "time" : "div", "studio-class-date");
+        if (date) {
+            day.dateTime = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+            day.append(el("strong", "", new Intl.DateTimeFormat("en", { weekday: "short" }).format(date)), el("span", "", new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date)));
+        } else day.append(el("strong", "", "Date"), el("span", "", "Not set"));
+        const faces = el("div", "studio-class-faces");
+        faces.setAttribute("aria-hidden", "true");
+        learners.slice(0, 2).forEach(request => faces.append(el("span", "", (request.studentName || "L").trim().charAt(0).toUpperCase())));
+        if (!learners.length) { faces.append(el("span", "is-empty")); faces.lastChild.append(icon("user")); }
+        const copy = el("div", "studio-class-copy");
+        const title = el("h4", "", course.title);
+        copy.append(title);
+        if (course.mode) {
+            const mode = el("span", "studio-class-mode", course.mode === "online" ? "Online" : "In person");
+            mode.prepend(icon(course.mode === "online" ? "video" : "map-pin"));
+            copy.append(mode);
+        }
+        const time = course.startTime ? [course.startTime, course.endTime].filter(Boolean).join(" – ") : course.schedule || "Time not set";
+        copy.append(el("p", "", `${time} • ${learners.length} Student${learners.length === 1 ? "" : "s"}`));
+        const meeting = date?.toDateString() === new Date().toDateString()
+            && String(course.schedule || "").match(/https:\/\/[^\s<>"')]+/)?.[0].replace(/[.,;]+$/, "");
+        let open;
+        if (meeting) {
+            open = el("a", "primary studio-class-open", "Join Class →");
+            open.href = meeting;
+            open.target = "_blank";
+            open.rel = "noopener noreferrer";
+        } else open = action("View Details →", "studio-class-open", () => showCourse(id));
+        row.append(day, faces, copy, open);
+        target.append(row);
+    });
+    if (!rows.length) target.append(el("p", "studio-empty-note", "No classes planned yet. Add class days and a start date to a live course and they will appear here."));
+    studioMore("studioClassesAll", "classes", rows.length > 3, "See All →");
+}
+function timeAgo(at) {
+    const minutes = Math.max(0, Math.round((Date.now() - at) / 60000));
+    if (minutes < 1) return "Now";
+    if (minutes < 60) return `${minutes}m ago`;
+    if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
+    if (minutes < 10080) return `${Math.floor(minutes / 1440)}d ago`;
+    return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(at);
+}
+function renderStudioActivity(ownedRows) {
+    const verbs = { pending: "asked to join your class", accepted: "is in your class", declined: "was declined", cancelled: "cancelled their request" };
+    const events = Object.values(inbox).map(request => ({
+        at: request.updatedAt || request.createdAt, detail: courses[request.courseId]?.title || "A course",
+        text: `${request.studentName || "A learner"} ${request.price === 0 && request.status === "accepted" ? "joined your free class" : verbs[request.status] || "updated a request"}`
+    }));
+    ownedRows.forEach(([id, course]) => Object.values(reviews[id] || {}).forEach(review => {
+        events.push({ at: review.updatedAt, detail: course.title, star: true, text: `${review.studentName || "A learner"} left a ${review.rating}-star review` });
+    }));
+    const target = $("studioActivity");
+    target.replaceChildren();
+    events.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, studioExpanded.activity ? 15 : 4).forEach(event => {
+        const item = el("div", "studio-event");
+        const copy = el("div");
+        const detail = el("p", "", event.detail);
+        if (event.star) detail.prepend(icon("star-filled"));
+        copy.append(el("strong", "", event.text), detail);
+        item.append(copy);
+        if (Number.isFinite(event.at)) {
+            const time = el("time", "", timeAgo(event.at));
+            time.dateTime = new Date(event.at).toISOString();
+            item.append(time);
+        }
+        target.append(item);
+    });
+    if (!events.length) target.append(el("p", "studio-empty-note", "New requests and learner reviews will appear here."));
+    studioMore("studioActivityAll", "activity", events.length > 4, "View All Activity →");
+}
 function renderStudio() {
     if (role !== "teacher") { $("teacherStudio").hidden = true; return; }
     renderVerificationStatus();
@@ -890,24 +1036,12 @@ function renderStudio() {
     const accepted = Object.values(inbox).filter(request => request.status === "accepted");
     const pending = Object.values(inbox).filter(request => request.status === "pending");
     const averageRating = ownedReviews.length ? ownedReviews.reduce((sum, review) => sum + review.rating, 0) / ownedReviews.length : null;
-    $("studioTeacherName").textContent = auth.currentUser?.displayName?.trim().split(/\s+/)[0] || "teacher";
-    const today = new Date(), hour = today.getHours();
-    $("studioGreeting").textContent = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-    $("studioDate").dateTime = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    $("studioDate").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(today);
-    const metrics = $("studioMetrics");
-    metrics.replaceChildren();
-    [
-        ["Active courses", ownedRows.filter(([, course]) => course.published && !course.archived).length, "Published listings", "book-2"],
-        ["Total students", new Set(accepted.map(request => request.studentId)).size, `${pending.length} pending request${pending.length === 1 ? "" : "s"}`, "users"],
-        ["Monthly earnings", "Not tracked", "No payments collected here", "wallet"],
-        ["Average rating", averageRating === null ? "No reviews" : `${averageRating.toFixed(1)} / 5`, `${ownedReviews.length} learner review${ownedReviews.length === 1 ? "" : "s"}`, "star"]
-    ].forEach(([label, value, note, glyph]) => {
-        const metric = el("article", "studio-metric");
-        metric.dataset.metric = glyph;
-        metric.append(icon(glyph), el("p", "muted", label), el("strong", "", String(value)), el("span", "muted", note));
-        metrics.append(metric);
-    });
+    $("studioTeacherName").textContent = auth.currentUser?.displayName?.trim() || "Teacher";
+    const hour = new Date().getHours();
+    $("studioGreeting").textContent = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+    const sessions = studioSessions(ownedRows, accepted);
+    renderStudioMetrics({ accepted, pending, averageRating, ownedReviews }, sessions);
+    renderStudioEarnings();
     const owned = $("ownCourses");
     owned.replaceChildren();
     const visibleRows = ownedRows.filter(([, course]) => studioCourseFilter === "all"
@@ -918,22 +1052,27 @@ function renderStudio() {
         button.setAttribute("aria-pressed", String(button.dataset.studioFilter === studioCourseFilter));
     });
     $("studioCourseCount").textContent = `${visibleRows.length} course${visibleRows.length === 1 ? "" : "s"}`;
+    visibleRows.sort(([, a], [, b]) => (b.published && !b.archived) - (a.published && !a.archived) || (b.createdAt || 0) - (a.createdAt || 0));
     visibleRows.forEach(([id, course]) => {
         const node = el("article", "studio-course");
-        node.append(cover(course));
+        const media = el("div", "studio-course-media");
+        media.append(cover(course), el("span", "studio-course-tag", TUTOR_CATEGORIES.find(([key]) => key === course.category)?.[1] || "English"));
+        media.lastChild.dataset.category = course.category;
+        node.append(media);
         const content = el("div", "studio-course-copy");
         const rating = stats()[id];
         const learners = Object.values(inbox).filter(request => request.courseId === id && request.status === "accepted").length;
+        const facts = el("p", "studio-course-facts");
+        if (rating?.rating) facts.append(icon("star-filled"), `${rating.rating.toFixed(1)} `);
+        facts.append(`${rating?.rating ? "(" : ""}${learners} student${learners === 1 ? "" : "s"}${rating?.rating ? ")" : " · No reviews yet"}`);
         content.append(
-            el("span", `course-state${course.archived ? " is-archived" : course.published ? " is-published" : ""}`, course.archived ? "Archived" : course.published ? "Published" : "Draft"),
-            el("h4", "", course.title),
-            el("p", "muted", `${learners} student${learners === 1 ? "" : "s"} | ${rating?.rating ? `${rating.rating.toFixed(1)} / 5` : "No reviews"}`),
-            price(course)
+            el("span", `course-state${course.archived ? " is-archived" : course.published ? " is-published" : ""}`, course.archived ? "Archived" : course.published ? "Published" : "Paused"),
+            el("h4", "", course.title), facts, price(course)
         );
         const actions = el("div", "row-actions");
         if (course.archived) actions.append(action("Restore as paused", "text-button", () => updateCourseState(id, "paused")));
         else {
-            actions.append(action("Edit course", "text-button", () => openEditor(id)),
+            actions.append(action("Edit Course →", "primary", () => openEditor(id)),
                 action(course.published ? "Pause" : "Publish", "text-button", () => updateCourseState(id, course.published ? "paused" : "published")),
                 action("Archive", "text-button", () => {
                     archiveId = id; $("archiveCourseName").textContent = course.title; $("archiveError").hidden = true;
@@ -974,45 +1113,14 @@ function renderStudio() {
     if (!owned.children.length) {
         const empty = el("div", "studio-empty");
         empty.append(icon("book-upload"), el("h4", "", ownedRows.length ? "No courses in this view" : "Your first course starts here"),
-            el("p", "muted", ownedRows.length ? "Choose another filter to see your courses." : "Use Create a course above to fill in your live course template."));
+            el("p", "muted", ownedRows.length ? "Choose another filter to see your courses." : "Choose Create a course to fill in your live course template."));
         owned.append(empty);
     }
-    const classes = $("studioClasses");
-    classes.replaceChildren();
-    const liveCourses = ownedRows.filter(([id, course]) => course.type === "live" && !course.archived
-        && accepted.some(request => request.courseId === id));
-    liveCourses.slice(0, 3).forEach(([id, course]) => {
-        const item = el("div", "studio-update");
-        item.append(icon("calendar-event"));
-        const text = el("div");
-        text.append(el("strong", "", course.title), el("p", "muted", course.schedule));
-        item.append(text, action("View", "text-button", () => showCourse(id)));
-        classes.append(item);
-    });
-    if (!classes.children.length) classes.append(el("p", "studio-empty-note", "No live classes with accepted learners yet."));
-    const activity = $("studioActivity");
-    activity.replaceChildren();
-    const events = Object.entries(inbox).map(([id, request]) => ({
-        at: request.updatedAt || request.createdAt, glyph: "user-plus", courseId: request.courseId, key: id,
-        text: `${request.studentName || "A learner"}: ${request.price === 0 && request.status === "accepted" ? "joined free class" : `${request.status} enrollment for`} ${courses[request.courseId]?.title || "a course"}.`
-    }));
-    ownedRows.forEach(([id, course]) => Object.entries(reviews[id] || {}).forEach(([reviewId, review]) => {
-        events.push({ at: review.updatedAt, glyph: "star", courseId: id, key: `${id}_${reviewId}`,
-            text: `${review.studentName || "A learner"} left a ${review.rating}-star review for ${course.title}.` });
-    }));
-    events.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5).forEach(event => {
-        const item = el("div", "studio-update");
-        const text = el("div");
-        text.append(el("p", "", event.text));
-        if (Number.isFinite(event.at)) {
-            const time = el("time", "muted", new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(event.at));
-            time.dateTime = new Date(event.at).toISOString();
-            text.append(time);
-        }
-        item.append(icon(event.glyph), text);
-        activity.append(item);
-    });
-    if (!activity.children.length) activity.append(el("p", "studio-empty-note", "New requests and learner reviews will appear here."));
+    const allCourses = [...owned.children].filter(node => node.matches(".studio-course"));
+    allCourses.forEach((node, index) => { node.hidden = !studioExpanded.courses && index > 2; });
+    studioMore("studioCoursesAll", "courses", allCourses.length > 3, "See All →");
+    renderStudioClasses(sessions);
+    renderStudioActivity(ownedRows);
     const items = $("teacherInbox");
     items.replaceChildren();
     const enrollmentLabels = { "": "All enrollments", pending: "Pending requests", accepted: "Accepted learners", declined: "Declined requests", cancelled: "Cancelled requests" };
@@ -1238,6 +1346,7 @@ function setStudioView(show, updateHistory = true, scroll = true) {
         url.searchParams.delete("classes");
         if (show) url.searchParams.set("studio", "1");
         else url.searchParams.delete("studio");
+        url.hash = "";
         rememberScroll();
         history.pushState({ marketplaceStudio: show }, "", url);
     }
@@ -1249,7 +1358,8 @@ function setStudioView(show, updateHistory = true, scroll = true) {
     $("teacherStudio").hidden = !show;
     if (!show) setBrowseSection(false);
     syncMarketplaceNavigation();
-    if (scroll) target.scrollIntoView({ block: "start" });
+    const section = show && !updateHistory && location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (scroll) (target.contains(section) ? section : target).scrollIntoView({ block: "start" });
     if (wasHidden) revealView(target, $(show ? "studioTitle" : "marketplaceHeading"), show ? "Teacher studio" : "", moveFocus);
 }
 function showClasses(updateHistory = true, scroll = true) {

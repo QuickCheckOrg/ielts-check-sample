@@ -675,3 +675,15 @@ test("free classes show as Free and explain that learners join without approval"
     assert.equal(validateCourse({ title: "Free talk", summary: "s", whatYouLearn: "w", curriculum: "c", schedule: "s", teacherName: "T",
         category: "speaking", type: "live", price: 0, originalPrice: 0, published: true, free: "on" }).free, undefined);
 });
+
+test("estimated earnings add up accepted enrollments by month and ignore the rest", async () => {
+    const { monthlyEarnings } = await import("./js/tutor-model.js");
+    const at = (year, month) => +new Date(year, month, 15);
+    const months = monthlyEarnings([
+        { status: "accepted", price: 100, createdAt: at(2026, 11) }, { status: "accepted", price: 50, createdAt: at(2026, 11) },
+        { status: "pending", price: 900, createdAt: at(2026, 11) }, { status: "accepted", price: 30, createdAt: at(2026, 0) },
+        { status: "accepted", price: 700, createdAt: at(2025, 11) }, { status: "accepted", price: 7, createdAt: at(2027, 0) }
+    ], new Date(2026, 11, 30));
+    assert.equal(months.length, 12);
+    assert.deepEqual([months[0].total, months[10].total, months[11].total], [30, 0, 150]);
+});

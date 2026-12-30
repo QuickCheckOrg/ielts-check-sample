@@ -11,18 +11,19 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
     <script src="qc-preferences.js?v=20261106-transitions"></script>
-    <link rel="stylesheet" href="site-navbar.css?v=20261230-chat">
+    <link rel="stylesheet" href="site-navbar.css?v=20261230-dash">
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="tutor-brand.css?v=20261229-market">
-    <link rel="stylesheet" href="tutor-check.css?v=20261230-free">
+    <link rel="stylesheet" href="tutor-check.css?v=20261230-dash">
     <link rel="stylesheet" href="marketplace.css?v=20261229-myclass">
     <link rel="stylesheet" href="buttons.css?v=20261229-pill">
     <link rel="stylesheet" href="course-detail.css?v=20261229-simple">
     <link rel="stylesheet" href="my-class.css?v=20261230-chat">
+    <link rel="stylesheet" href="teacher-dashboard.css?v=20261230-dash">
 </head>
 <body class="tutor-page">
     <a class="skip-link" href="#catalog">Skip to courses</a>
-    <script src="site-navbar.js?v=20261230-chat"></script>
+    <script src="site-navbar.js?v=20261230-dash"></script>
     <main class="marketplace">
         <h1 id="marketplaceHeading" class="sr-only">Academy</h1>
         <div class="market-notices">
@@ -182,55 +183,57 @@
             </section>
         </section>
         <section id="teacherStudio" class="panel teacher-studio" hidden aria-labelledby="studioTitle">
-            <div class="studio-welcome">
-                <div>
-                    <h2 id="studioTitle"><span id="studioGreeting">Good morning</span>, <span id="studioTeacherName">teacher</span>!</h2>
-                    <p class="muted">Here's what's happening with your teaching today.</p>
+            <div class="studio-hero">
+                <div class="studio-hero__copy">
+                    <h2 id="studioTitle"><span class="studio-hero__greet"><span id="studioGreeting">Good Morning</span>,</span> <span class="studio-hero__name"><span id="studioTeacherName">Teacher</span>! <span aria-hidden="true">👋</span></span></h2>
+                    <p>Inspire more students, share your knowledge, and grow together with Quick Check!</p>
+                    <a class="primary studio-hero__cta" href="#studioSchedule">View My Schedule <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
                 </div>
-                <p class="studio-date"><i class="ti ti-calendar" aria-hidden="true"></i><time id="studioDate"></time></p>
+                <img class="studio-hero__art" src="../asset/home/teacher-hero.svg" alt="">
             </div>
-            <div id="studioMetrics" class="studio-metrics" aria-label="Teaching overview"></div>
+            <div id="studioMetrics" class="studio-metrics" role="group" aria-label="Teaching overview"></div>
             <div class="studio-layout">
-                <div class="studio-main">
-                    <section class="studio-create" aria-labelledby="studioCreateHeading">
-                        <div>
-                            <h3 id="studioCreateHeading">Ready to teach something new?</h3>
-                            <p>Create a course and reach more English learners.</p>
-                            <div class="studio-create__actions">
-                                <button id="newCourse" class="primary" type="button"><i class="ti ti-plus" aria-hidden="true"></i> Create a course</button>
-                                <button id="newFreeClass" class="studio-free" type="button"><i class="ti ti-gift" aria-hidden="true"></i> Create a free class</button>
-                            </div>
-                        </div>
-                        <img src="tutor-illustration.png" width="292" height="159" alt="Teacher presenting an online lesson">
-                    </section>
-                    <div class="section-heading studio-course-heading">
-                        <h3>Your courses</h3>
+                <section id="studioSchedule" class="studio-card" aria-labelledby="studioClassesHeading">
+                    <div class="studio-card__head"><i class="ti ti-calendar-event" aria-hidden="true"></i><h3 id="studioClassesHeading">Upcoming Classes</h3><button id="studioClassesAll" class="studio-more" type="button" aria-expanded="false" hidden>See All →</button></div>
+                    <div id="studioClasses"></div>
+                </section>
+                <section id="studioEarnings" class="studio-earnings" aria-labelledby="studioEarningsHeading">
+                    <div class="studio-card__head"><i class="ti ti-wallet" aria-hidden="true"></i><h3 id="studioEarningsHeading">Est. Earnings</h3>
+                        <select id="studioEarningsPeriod" aria-label="Earnings period"><option value="month">This Month</option><option value="last">Last Month</option><option value="year">Last 12 Months</option></select></div>
+                    <strong id="studioEarningsTotal"></strong>
+                    <p id="studioEarningsNote"></p>
+                    <div id="studioEarningsChart" class="studio-bars" role="img"></div>
+                    <p class="studio-earnings__terms">Based on accepted classes. Learners pay you directly.</p>
+                    <button id="studioEarningsDetails" type="button">View Details <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+                </section>
+                <section class="studio-card" aria-labelledby="studioCoursesHeading">
+                    <div class="studio-card__head"><i class="ti ti-star-filled" aria-hidden="true"></i><h3 id="studioCoursesHeading">Your Courses</h3><button id="studioCoursesAll" class="studio-more" type="button" aria-expanded="false" hidden>See All →</button></div>
+                    <div class="studio-course-tools">
                         <div id="studioCourseFilters" class="studio-filters" role="group" aria-label="Filter your courses">
-                            <button type="button" data-studio-filter="all" aria-pressed="true">All courses</button>
+                            <button type="button" data-studio-filter="all" aria-pressed="true">All</button>
                             <button type="button" data-studio-filter="published" aria-pressed="false">Published</button>
                             <button type="button" data-studio-filter="draft" aria-pressed="false">Drafts</button>
                             <button type="button" data-studio-filter="archived" aria-pressed="false">Archived</button>
                         </div>
+                        <div class="studio-create__actions">
+                            <button id="newCourse" class="primary" type="button"><i class="ti ti-plus" aria-hidden="true"></i> Create a course</button>
+                            <button id="newFreeClass" class="studio-free" type="button"><i class="ti ti-gift" aria-hidden="true"></i> Create a free class</button>
+                        </div>
                     </div>
                     <p id="studioCourseCount" class="sr-only" role="status" aria-live="polite"></p>
                     <div id="ownCourses" class="studio-courses"></div>
-                </div>
-                <aside class="studio-side" aria-label="Teaching updates">
-                    <section class="studio-side-panel" aria-labelledby="studioClassesHeading">
-                        <div class="section-heading"><h3 id="studioClassesHeading">Upcoming classes</h3><a href="#teacherInbox">View learners <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
-                        <p class="muted">Class times and meeting links are not tracked here. Confirm arrangements directly with your learners.</p>
-                        <div id="studioClasses"></div>
-                    </section>
-                    <section class="studio-side-panel" aria-labelledby="studioActivityHeading">
-                        <div class="section-heading"><h3 id="studioActivityHeading">Recent activity</h3><a href="#teacherInbox">View requests <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
-                        <div id="studioActivity"></div>
-                    </section>
-                    <section class="studio-tips" aria-labelledby="studioTipsHeading">
-                        <i class="ti ti-bulb" aria-hidden="true"></i>
-                        <div><h3 id="studioTipsHeading">Teaching tips</h3><p>Add a clear preview, learning outcomes and curriculum to help learners choose your course.</p><a href="#studioCreateHeading">Start with your course template <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
-                    </section>
-                </aside>
+                </section>
+                <section class="studio-card" aria-labelledby="studioActivityHeading">
+                    <div class="studio-card__head"><i class="ti ti-bolt-filled" aria-hidden="true"></i><h3 id="studioActivityHeading">Recent Activity</h3></div>
+                    <div id="studioActivity"></div>
+                    <button id="studioActivityAll" class="studio-more studio-more--wide" type="button" aria-expanded="false" hidden>View All Activity →</button>
+                </section>
             </div>
+            <section class="studio-card studio-students" aria-labelledby="studioStudentsHeading">
+                <div class="studio-card__head"><i class="ti ti-users" aria-hidden="true"></i><h3 id="studioStudentsHeading">My Students</h3>
+                    <select id="teacherEnrollmentFilter" aria-label="Show enrollments"><option value="">All enrollments</option><option value="pending">Pending requests</option><option value="accepted">Accepted learners</option><option value="declined">Declined requests</option><option value="cancelled">Cancelled requests</option></select></div>
+                <div id="teacherInbox"></div>
+            </section>
             <section id="tutorVerificationPanel" class="verification-panel" aria-labelledby="verificationHeading">
                 <div>
                     <h3 id="verificationHeading">Tutor profile review</h3>
@@ -243,8 +246,6 @@
                     <button id="refreshVerificationButton" type="button">Refresh profile review status</button>
                 </div>
             </section>
-            <label>Show enrollments<select id="teacherEnrollmentFilter"><option value="">All enrollments</option><option value="pending">Pending requests</option><option value="accepted">Accepted learners</option><option value="declined">Declined requests</option><option value="cancelled">Cancelled requests</option></select></label>
-            <h3>Enrollment requests and learners</h3><div id="teacherInbox"></div>
         </section>
         <section id="moderatorVerificationPanel" class="panel teacher-studio" hidden aria-labelledby="moderatorVerificationHeading">
             <h2 id="moderatorVerificationHeading">Tutor profile review queue</h2>
@@ -308,6 +309,6 @@
             <div id="mediaPreview" class="media-preview" hidden aria-live="polite"></div>
             <label class="checkbox-label"><input name="published" type="checkbox" checked> Published and open for enrollment</label>
     </template>
-    <script type="module" src="tutor-check.js?v=20261230-free"></script>
+    <script type="module" src="tutor-check.js?v=20261230-dash"></script>
 </body>
 </html>
