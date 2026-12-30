@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported posts | Quick Check</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
+    <script src="qc-preferences.js?v=20261230-monitor"></script>
+    <link rel="stylesheet" href="site-navbar.css?v=20261230-admin">
+    <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
+    <link rel="stylesheet" href="teacher-apply.css?v=20261230-monitor">
+    <link rel="stylesheet" href="monitor.css?v=20261230-admin">
+    <link rel="stylesheet" href="buttons.css?v=20261229-pill">
+</head>
+<body class="apply-page">
+    <script src="site-navbar.js?v=20261230-admin"></script>
+    <main class="apply-shell">
+        <nav class="monitor-nav" id="monitorNav" aria-label="Monitor" data-developer-only hidden>
+            <a class="apply-tab" href="monitor.html">Statistics</a>
+            <a class="apply-tab" href="teacher-applications.html">Teacher applications <span class="qcnav-badge" data-application-badge aria-hidden="true" hidden></span></a>
+            <a class="apply-tab" href="reported-posts.html" aria-current="page">Reported posts <span class="qcnav-badge" data-report-badge aria-hidden="true" hidden></span></a>
+        </nav>
+        <header class="apply-head"><h1>Reported posts</h1><p>Posts and comments that people reported in Explore. Decide if each one stays up or is taken down.</p></header>
+        <div id="reviewTabs" class="apply-tabs" role="group" aria-label="Choose which reports to show" hidden></div>
+        <p id="reviewError" class="apply-error" role="alert" hidden></p>
+        <p id="reviewStatus" class="apply-hint" role="status" aria-live="polite"></p>
+        <div id="reviewList" class="review-list"></div>
+    </main>
+    <script type="module" src="reported-posts.js?v=20261230-admin"></script>
+    <script src="site-footer.js" defer></script>
+</body>
+</html>

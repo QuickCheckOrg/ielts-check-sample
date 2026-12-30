@@ -28,7 +28,7 @@
     "tutor_roles": {
       "$uid": {
         ".read": true,
-        ".write": "auth != null && newData.exists() && ((auth.uid === $uid && newData.val() === 'student' && data.val() !== 'teacher') || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && newData.exists() && ((auth.uid === $uid && newData.val() === 'student' && data.val() !== 'teacher') || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true && (auth.uid !== $uid || newData.val() === 'student')))",
         ".validate": "newData.val() === 'student' || newData.val() === 'teacher'"
       }
     },
@@ -37,7 +37,7 @@
       ".indexOn": ["status"],
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && newData.exists() && ((auth.uid === $uid && auth.token.email_verified === true && newData.child('status').val() === 'pending' && !newData.child('reviewedAt').exists() && !newData.child('reviewerNote').exists() && data.child('status').val() !== 'pending' && data.child('status').val() !== 'approved' && root.child('tutor_roles').child($uid).val() !== 'teacher') || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true && data.child('status').val() === 'pending' && newData.child('status').val() !== 'pending'))",
+        ".write": "auth != null && newData.exists() && ((auth.uid === $uid && auth.token.email_verified === true && auth.token.email !== 'quickcheck.edu@gmail.com' && newData.child('status').val() === 'pending' && !newData.child('reviewedAt').exists() && !newData.child('reviewerNote').exists() && data.child('status').val() !== 'pending' && data.child('status').val() !== 'approved' && root.child('tutor_roles').child($uid).val() !== 'teacher') || (auth.token.role === 'developer' && auth.token.email === 'quickcheck.edu@gmail.com' && auth.token.email_verified === true && data.child('status').val() === 'pending' && newData.child('status').val() !== 'pending'))",
         ".validate": "newData.hasChildren(['status','name','email','qualification','experience','subjects','about','appliedAt'])",
         "status": { ".validate": "newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected'" },
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },

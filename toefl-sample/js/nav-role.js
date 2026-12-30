@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase-config.js";
+import { isDeveloperUser } from "./developer-access.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
@@ -9,6 +10,8 @@ export function watchNavRole(callback) {
         stopRole();
         stopRole = () => {};
         if (!user) return callback("student");
+        // The Quick Check account is only an admin, never a teacher.
+        if (isDeveloperUser(user)) return callback("admin");
         stopRole = onValue(ref(db, `tutor_roles/${user.uid}`),
             (snap) => callback(snap.val() === "teacher" ? "teacher" : "student"),
             (error) => console.error("[NavRole] Could not load account role:", error));

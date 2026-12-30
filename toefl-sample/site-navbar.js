@@ -25,6 +25,7 @@
     "profile.html": "profile",
     "apply-teacher.html": "apply",
     "teacher-applications.html": "monitor",
+    "reported-posts.html": "monitor",
     "monitor.html": "monitor"
   };
   const pageKey = shellPages[page] || "";
@@ -38,19 +39,19 @@
   const cls = (key) => (pageKey === key ? " active" : "");
   const cur = (key) => (pageKey === key ? ' aria-current="page"' : "");
   const roleKey = "qcnav-role";
-  let navRole = (() => { try { return localStorage.getItem(roleKey) === "teacher" ? "teacher" : "student"; } catch { return "student"; } })();
+  let navRole = (() => { try { const saved = localStorage.getItem(roleKey); return ["teacher", "admin"].includes(saved) ? saved : "student"; } catch { return "student"; } })();
   const homeIcon = `<svg class="lucide qcnav-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="qcnav-home-body" d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="qcnav-home-line" d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path class="qcnav-home-door" d="M12 14v3.5" stroke="#12465a" stroke-width="3"/></svg>`;
   const link = (href, icon, label, active, extra = "") => `<a class="qcnav-link${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}>${icon === "house" ? homeIcon : `<i data-lucide="${icon}"></i>`}<span data-i18n>${label}</span></a>`;
   const homeHref = (role) => role === "teacher" ? "tutor-check.html?studio=1" : "index.html";
   // Monitor is only for the Quick Check admin; database rules and the server enforce the same.
-  const applicationBadge = '<span class="qcnav-badge" data-application-badge aria-hidden="true" hidden></span>';
+  const monitorBadge = '<span class="qcnav-badge" data-monitor-badge aria-hidden="true" hidden></span>';
   // Same links on every page; the marketplace script needs the ids to switch views without reloading.
   const classesPage = marketplacePage && marketplaceParams.get("classes") === "1";
   const topLinks = (role) => link(homeHref(role), "house", "Home", role === "teacher" ? marketplaceStudioPage : pageKey === "dashboard", ' id="qcnavHomeLink"')
     + link("social.html#community", "globe", "Explore", pageKey === "social")
     + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !(role === "teacher" ? marketplaceStudioPage : classesPage), marketplacePage ? ' id="browseTab"' : "")
     + (role === "teacher" ? "" : link("tutor-check.html?classes=1", "circle-play", "My Class", classesPage, marketplacePage ? ' id="classesTab"' : ""))
-    + link("monitor.html", "activity", "Monitor", pageKey === "monitor", " data-developer-only hidden").replace("</a>", `${applicationBadge}</a>`);
+    + link("monitor.html", "activity", "Monitor", pageKey === "monitor", " data-developer-only hidden").replace("</a>", `${monitorBadge}</a>`);
   // The Academy catalog has no sidebar, so Messages also lives in its account menu.
   const marketplaceAccountLinks = marketplacePage
     ? `<a class="qcnav-account-item" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`
@@ -65,8 +66,6 @@
     : "";
   const sideItem = (href, icon, label, active) => `<a class="qcnav-item${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}><span class="qcnav-ico"><i data-lucide="${icon}"></i></span><span class="qcnav-text" data-i18n>${label}</span></a>`;
   const sidePanelButton = (icon, label, opens, badge = "") => `<button type="button" class="qcnav-item" data-nav-open="${opens}" aria-haspopup="true"><span class="qcnav-ico"><i data-lucide="${icon}"></i></span><span class="qcnav-text" data-i18n>${label}</span>${badge}</button>`;
-  // Phones and tablets have no top tabs, so the menu carries the same admin link.
-  const monitorItem = `<a class="qcnav-item qcnav-small-only${cls("monitor")}" href="monitor.html"${cur("monitor")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="activity"></i></span><span class="qcnav-text" data-i18n>Monitor</span></a>`;
   const teacherSidebar = (id, hidden) => `<nav id="${id}" class="qcnav-teacher" aria-label="Teacher navigation"${hidden ? " hidden" : ""}>
          <div class="qcnav-teacher-id">
            <span class="qcnav-teacher-photo" aria-hidden="true"><span data-side-avatar>T</span></span>
@@ -82,7 +81,6 @@
          ${sidePanelButton("bell", "Notifications", "qcnavNotifyBtn", '<span class="qcnav-badge" data-notify-badge aria-hidden="true" hidden></span>')}
          ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}
          ${sidePanelButton("settings", "Settings", "qcnavSettingsBtn")}
-         ${monitorItem}
          <div class="qcnav-teach-free">
            <i data-lucide="gift"></i>
            <strong data-i18n>Teach for Free</strong>
@@ -105,11 +103,17 @@
        <a class="qcnav-item${cls("social")}" href="social.html#community"${cur("social")}><span class="qcnav-ico"><i data-lucide="globe"></i></span><span class="qcnav-text" data-i18n>Explore</span></a>
        ${sideItem("tutor-check.html?classes=1", "circle-play", "My Classes", classesPage)}
        <div class="qcnav-divider"></div>
-       <div class="qcnav-label" data-developer-only hidden data-i18n>Admin</div>
-       <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
-       ${monitorItem}
        <a class="qcnav-item" href="../ielts/calendar.html"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
        <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
+  const adminSidebar = `<div class="qcnav-label" data-i18n>Admin</div>
+       <a class="qcnav-item${cls("monitor")}" href="monitor.html"${cur("monitor")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="activity"></i></span><span class="qcnav-text" data-i18n>Monitor</span></a>
+       <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
+       <div class="qcnav-divider"></div>
+       ${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
+       ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
+       ${sideItem("social.html#community", "globe", "Explore", pageKey === "social")}
+       <a class="qcnav-item${cls("message")}" href="message.html" data-message-link="Message"${cur("message")}><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span class="qcnav-text" data-i18n>Message</span></a>
+       ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}`;
   const promoCard = `<div class="qcnav-promo">
            <img src="../asset/course/rocket.svg" alt="">
            <p data-i18n>Chat, learn, and grow together!</p>
@@ -117,12 +121,11 @@
          </div>`;
   const marketplaceSidebar = marketplacePage
     ? `<nav id="qcnavMarketplaceStudentSidebar" aria-label="Student navigation">
-         ${studentSidebar}
-         ${promoCard}
+         ${navRole === "admin" ? adminSidebar : studentSidebar + promoCard}
        </nav>
        ${teacherSidebar("qcnavMarketplaceTeacherSidebar", true)}`
     : "";
-  const sidebarFor = (role) => marketplacePage ? marketplaceSidebar : role === "teacher" ? teacherSidebar("qcnavTeacherSidebar", false) : studentSidebar + (pageKey === "message" ? promoCard : "");
+  const sidebarFor = (role) => marketplacePage ? marketplaceSidebar : role === "admin" ? adminSidebar : role === "teacher" ? teacherSidebar("qcnavTeacherSidebar", false) : studentSidebar + (pageKey === "message" ? promoCard : "");
 
   const renderIcons = () => { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); };
   const ensureIcons = () => {
@@ -149,7 +152,15 @@
   };
   const R = 120;
   const dockLink = (href, icon, label, active, extra = "", className = "") => `<a class="${[className, active ? "active" : ""].filter(Boolean).join(" ")}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}><i data-lucide="${icon}"></i><em data-i18n>${label}</em></a>`;
-  const dockFor = (role) => role === "teacher"
+  const dockFor = (role) => role === "admin"
+    ? `<nav class="qcnav-dock" aria-label="Admin navigation">
+  ${dockLink("index.html", "house", "Home", pageKey === "dashboard")}
+  ${dockLink("social.html#community", "globe", "Explore", pageKey === "social")}
+  ${dockLink("monitor.html", "activity", "Monitor", pageKey === "monitor")}
+  ${dockLink("tutor-check.html", "shopping-bag", "Academy", marketplacePage)}
+  ${dockLink("profile.html", "user", "Profile", pageKey === "profile")}
+</nav>`
+    : role === "teacher"
     ? `<nav class="qcnav-dock qcnav-dock-teacher" aria-label="Tutor navigation" data-i18n-attr="aria-label">
   ${dockLink("tutor-check.html?studio=1", "house", "Home", false)}
   ${dockLink("tutor-check.html?studio=1#ownCourses", "book-open", "Courses", false)}
@@ -231,9 +242,9 @@
   </div>
 </header>
 <div class="qcnav-scrim" id="qcnavScrim"></div>
-<aside class="qcnav-sidebar" id="qcnavSidebar" aria-label="${marketplacePage || navRole === "teacher" ? "Quick Check navigation" : "TOEFL navigation"}" data-i18n-attr="aria-label">
+<aside class="qcnav-sidebar" id="qcnavSidebar" aria-label="${marketplacePage || navRole !== "student" ? "Quick Check navigation" : "TOEFL navigation"}" data-i18n-attr="aria-label">
   <div class="qcnav-sidebar-top">
-    <span class="qcnav-label" id="qcnavSidebarLabel">${navRole === "teacher" ? "Quick Check" : "TOEFL ITP"}</span>
+    <span class="qcnav-label" id="qcnavSidebarLabel">${navRole !== "student" ? "Quick Check" : "TOEFL ITP"}</span>
     <button class="qcnav-collapse" id="qcnavCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
   </div>
   ${sidebarFor(navRole)}
@@ -270,29 +281,35 @@ ${dockFor(navRole)}</div>`;
 
   ensureIcons();
 
-  let developerAccess = false, waitingApplications = 0, stopApplications = () => {};
-  const paintApplications = () => doc.querySelectorAll("[data-application-badge]").forEach((el) => {
-    el.hidden = !waitingApplications;
-    el.textContent = waitingApplications > 99 ? "99+" : waitingApplications;
-    const target = el.closest("a"), name = target.classList.contains("qcnav-link") ? tr("Monitor") : target.firstChild.textContent.trim();
-    target.setAttribute("aria-label", name + (waitingApplications ? `, ${waitingApplications} waiting` : ""));
-  });
-  const watchApplications = (isDeveloper) => {
-    stopApplications(); stopApplications = () => {}; waitingApplications = 0; paintApplications();
+  // The Monitor tab counts everything waiting for the admin; each page inside it has its own count.
+  let developerAccess = false, waitingStops = [];
+  const waiting = { application: 0, report: 0 };
+  const paintWaiting = () => {
+    const counts = { ...waiting, monitor: waiting.application + waiting.report };
+    Object.entries(counts).forEach(([key, count]) => doc.querySelectorAll(`[data-${key}-badge]`).forEach((el) => {
+      el.hidden = !count;
+      el.textContent = count > 99 ? "99+" : count;
+      const target = el.closest("a"), name = key === "monitor" ? tr("Monitor") : target.firstChild.textContent.trim();
+      target.setAttribute("aria-label", name + (count ? `, ${count} waiting` : ""));
+    }));
+  };
+  const watchWaiting = (isDeveloper) => {
+    waitingStops.forEach((stop) => stop()); waitingStops = []; waiting.application = waiting.report = 0; paintWaiting();
     if (!isDeveloper) return;
+    const problem = (error) => console.error("[Monitor] Could not count what is waiting:", error);
+    const count = (key, total) => (rows) => { waiting[key] = total(rows); paintWaiting(); };
     import("./js/tutor-service.js?v=20261230-apply").then(({ watchTeacherApplications }) => {
-      if (!developerAccess) return;
-      stopApplications = watchTeacherApplications((rows) => {
-        waitingApplications = Object.values(rows).filter((row) => row.status === "pending").length;
-        paintApplications();
-      }, (error) => console.error("[TeacherApplications] Could not count applications:", error));
-    }).catch((error) => console.error("[TeacherApplications] Could not count applications:", error));
+      if (developerAccess) waitingStops.push(watchTeacherApplications(count("application", (rows) => Object.values(rows).filter((row) => row.status === "pending").length), problem));
+    }).catch(problem);
+    import("./js/community-reports.js?v=20261230-admin").then(({ watchOpenReports, groupReports }) => {
+      if (developerAccess) waitingStops.push(watchOpenReports(count("report", (rows) => groupReports(rows).length), problem));
+    }).catch(problem);
   };
   import("./js/developer-access.js").then(({ watchDeveloperAccess }) => {
     watchDeveloperAccess((isDeveloper) => {
       developerAccess = isDeveloper;
       doc.querySelectorAll("[data-developer-only]").forEach((el) => { el.hidden = !isDeveloper; });
-      watchApplications(isDeveloper);
+      watchWaiting(isDeveloper);
     });
   }).catch((error) => {
     console.error("[DeveloperAccess] Could not check developer access:", error);
@@ -382,25 +399,27 @@ ${dockFor(navRole)}</div>`;
     navRole = role;
     body.dataset.qcRole = role;
     closeAll();
-    const quickChrome = marketplacePage || role === "teacher";
+    const quickChrome = marketplacePage || role !== "student";
     doc.querySelector(".qcnav-brand").href = homeHref(role);
     doc.querySelector(".qcnav-links").innerHTML = topLinks(role);
-    if (!marketplacePage) {
+    if (marketplacePage) {
+      doc.getElementById("qcnavMarketplaceStudentSidebar").innerHTML = role === "admin" ? adminSidebar : studentSidebar + promoCard;
+    } else {
       const sidebar = doc.getElementById("qcnavSidebar");
       const top = sidebar.querySelector(".qcnav-sidebar-top");
       while (top.nextSibling) top.nextSibling.remove();
       top.insertAdjacentHTML("afterend", sidebarFor(role));
       sidebar.setAttribute("aria-label", tr(quickChrome ? "Quick Check navigation" : "TOEFL navigation"));
     }
-    doc.getElementById("qcnavSidebarLabel").textContent = role === "teacher" ? "Quick Check" : "TOEFL ITP";
+    doc.getElementById("qcnavSidebarLabel").textContent = role !== "student" ? "Quick Check" : "TOEFL ITP";
     doc.querySelector(".qcnav-dock").outerHTML = dockFor(role);
     bindDock();
     doc.querySelectorAll("[data-developer-only]").forEach((el) => { el.hidden = !developerAccess; });
-    paintApplications();
+    paintWaiting();
     renderIcons();
     window.dispatchEvent(new CustomEvent("qcnav:rolechange", { detail: { role } }));
   };
-  import("./js/nav-role.js?v=20261105-role-nav").then(({ watchNavRole }) => watchNavRole(applyRole)).catch((error) => {
+  import("./js/nav-role.js?v=20261230-admin").then(({ watchNavRole }) => watchNavRole(applyRole)).catch((error) => {
     console.error("[NavRole] Could not load account role:", error);
   });
   doc.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });

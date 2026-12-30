@@ -1,4 +1,5 @@
 import { auth } from "./js/firebase-config.js";
+import { isDeveloperUser } from "./js/developer-access.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { watchTeachingRole, watchTeacherApplication, applyToTeach } from "./js/tutor-service.js?v=20261230-apply";
 
@@ -24,6 +25,7 @@ function render() {
     form.hidden = true;
     if (!user) return card("lock", "Sign in to apply", "You need a Quick Check account before you can apply as a teacher.", link("Sign in or create an account", "signup.html?role=teacher"));
     if (!user.emailVerified) return card("mail", "Verify your email first", "Sign in again and we will send you a new verification link.", link("Go to sign in", "signup.html?verify=required"));
+    if (isDeveloperUser(user)) return card("shield", "This account is for admin work", "The Quick Check account reviews teachers and cannot teach.", link("Review applications", "teacher-applications.html"));
     if (teacher === undefined || application === undefined) return card("loader-2", "Loading your application", "This takes a moment.");
     if (teacher) return location.replace("tutor-check.html?studio=1");
     if (application?.status === "pending") return card("clock", "Your application is being reviewed", `You applied on ${day(application.appliedAt)}. This page updates as soon as the Quick Check team decides.`, link("Back to Academy", "tutor-check.html"));
@@ -64,7 +66,7 @@ onAuthStateChanged(auth, next => {
     stops.forEach(stop => stop()); stops = [];
     user = next && !next.isAnonymous ? next : null; teacher = application = undefined; reapplying = false; form.reset();
     render();
-    if (user?.emailVerified) stops = [
+    if (user?.emailVerified && !isDeveloperUser(user)) stops = [
         watchTeachingRole(user.uid, value => { teacher = value; render(); }, failed),
         watchTeacherApplication(user.uid, value => { application = value; render(); }, failed)
     ];

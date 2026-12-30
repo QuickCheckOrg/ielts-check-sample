@@ -72,6 +72,15 @@ export const httpsCallable = (_, name) => async input => {
         setTimeout(() => window.dispatchEvent(new Event("beta-db-updated")), 0);
         return { data: { status } };
     }
+    if (name === "moderateCommunityReport") {
+        const data = readDb(), report = data.community_reports?.[input.reportId];
+        if (user()?.role !== "developer" || report?.status !== "open") throw new Error("This report is already resolved.");
+        if (input.action === "remove" && report.targetType === "post" && data.community_posts?.[report.postId]) data.community_posts[report.postId].deletedAt = Date.now();
+        Object.assign(report, { status: input.action === "remove" ? "removed" : "dismissed", reviewedAt: Date.now() });
+        localStorage.setItem("beta-db", JSON.stringify(data));
+        setTimeout(() => window.dispatchEvent(new Event("beta-db-updated")), 0);
+        return { data: { status: report.status } };
+    }
     if (name === "getMonitorStats") {
         const saved = localStorage.getItem("beta-monitor");
         if (user()?.role !== "developer" || !saved) throw new Error("Only the Quick Check account can see these statistics.");

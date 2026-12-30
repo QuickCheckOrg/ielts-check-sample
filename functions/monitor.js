@@ -16,8 +16,8 @@ async function collect() {
     let page;
     do {
         const list = await getAuth().listUsers(1000, page);
-        // Anonymous visitors have no sign-in method.
-        list.users.filter(user => user.providerData.length).forEach(user => accounts.push({
+        // Anonymous visitors have no sign-in method, and the admin is neither student nor teacher.
+        list.users.filter(user => user.providerData.length && user.email !== DEVELOPER_EMAIL).forEach(user => accounts.push({
             uid: user.uid, createdAt: user.metadata.creationTime, lastSeen: user.metadata.lastRefreshTime || user.metadata.lastSignInTime
         }));
         page = list.pageToken;

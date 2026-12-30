@@ -44,7 +44,7 @@ test("only the verified Quick Check account gets statistics", async () => {
     const exports = {};
     class HttpsError extends Error { constructor(code) { super(code); this.code = code; } }
     const modules = {
-        "firebase-admin/auth": { getAuth: () => ({ listUsers: async () => { reads += 1; return { users: [{ uid: "s1", providerData: [{}], metadata: {} }, { uid: "anon", providerData: [], metadata: {} }] }; } }) },
+        "firebase-admin/auth": { getAuth: () => ({ listUsers: async () => { reads += 1; return { users: [{ uid: "s1", providerData: [{}], metadata: {} }, { uid: "anon", providerData: [], metadata: {} }, { uid: "admin", email: "quickcheck.edu@gmail.com", providerData: [{}], metadata: {} }] }; } }) },
         "firebase-admin/database": { getDatabase: () => ({ ref: () => ({ get: async () => ({ val: () => null }) }) }) },
         "firebase-functions/v2/https": { HttpsError, onCall: (_, handler) => handler }, "./monitor-stats": { summarize, toeflAttempt }
     };

@@ -43,3 +43,10 @@ a.stat-tile:focus-visible,.chart-slot:focus-visible,.monitor-nav a:focus-visible
 .chart-track { height:12px; border-radius:0 4px 4px 0; background:var(--c-track); } .chart-track > span { display:block; height:100%; border-radius:0 4px 4px 0; }
 @media (max-width:760px) { .stat-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .chart-group,.chart-group:first-of-type .chart-card--wide { grid-template-columns:minmax(0,1fr); grid-column:auto; } .stat-tile { padding:14px; } .stat-tile strong { font-size:25px; } .chart-label { font-size:10.5px; } }
 @media (forced-colors:active) { .chart-stack > span,.chart-track > span,.key::before { forced-color-adjust:none; } }
+.report-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.report-tag { padding:4px 11px; border-radius:999px; background:#fdeceb; color:#9c2219; font-size:12px; font-weight:600; } html[data-theme="dark"] .report-tag { background:#43211f; color:#ffb4ab; }
+.report-content { display:grid; gap:8px; padding:14px 16px; border-radius:12px; background:var(--c-track); }
+.report-content > p:not(.apply-hint) { font-size:14px; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; } .report-content h3 { overflow-wrap:anywhere; }
+.report-media { max-width:100%; max-height:320px; border-radius:10px; } audio.report-media { width:100%; }
+.report-confirm { font-size:14px; font-weight:600; }
+.apply-page .mkt-btn.report-remove:not(#_) { background:#b3261e !important; color:#fff !important; }

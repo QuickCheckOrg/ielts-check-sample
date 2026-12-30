@@ -12,7 +12,9 @@
   box-sizing: border-box;
 }
 .qcnav-topbar *, .qcnav-sidebar *, .qcnav-dock *, .qcnav-quick * { box-sizing: border-box; }
-body[data-qc-role="teacher"] :is(.qcnav-upgrade, .tutor-promotion) { display: none !important; }
+body:is([data-qc-role="teacher"], [data-qc-role="admin"]) :is(.qcnav-upgrade, .tutor-promotion) { display: none !important; }
+/* The Quick Check account does not teach. */
+body[data-qc-role="admin"]  .mkt-hero { display: none !important; }
 .qcnav-topbar a, .qcnav-sidebar a, .qcnav-dock a, .qcnav-quick a, .qcnav-dock a { text-decoration: none; color: inherit; }
 .qcnav-topbar button, .qcnav-sidebar button, .qcnav-dock button {
   font: inherit;
@@ -477,6 +479,4 @@ html[data-theme="dark"] .qcnav-teach-free p { color: #bfd0d5; }
   body.qcnav-collapsed .qcnav-teacher .qcnav-item .qcnav-badge { top: 4px; right: 4px; translate: none; }
 }
 
-/* Admin Monitor link: a top tab on wide screens, a menu item on small ones. */
 .qcnav-link .qcnav-badge { position: static; }
-@media (min-width: 1024px) { .qcnav-small-only { display: none !important; } }

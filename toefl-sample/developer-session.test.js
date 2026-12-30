@@ -102,7 +102,7 @@ test("Google sign-in prepares the developer session before redirecting, but not 
         const calls = [];
         const user = { email: accountEmail };
         const context = vm.createContext({
-            DEVELOPER_EMAIL: email, auth: {}, googleProvider: {},
+            DEVELOPER_EMAIL: email, auth: { currentUser: user }, isDeveloperUser: actual => actual.email === email, googleProvider: {},
             marketplaceRoleInput: { value: "student" },
             setSubmitting() {}, showMessage() {}, console,
             signInWithPopup: async () => ({ user }),
@@ -113,11 +113,11 @@ test("Google sign-in prepares the developer session before redirecting, but not 
             },
             registerMarketplaceRole: async () => "student",
             getAdditionalUserInfo: () => ({ isNewUser: false }),
-            window: { location: { assign: () => calls.push("redirect") } }
+            window: { location: { assign: page => calls.push(page) } }
         });
         vm.runInContext(handler, context);
         await context.handleGoogleSignIn();
         assert.deepEqual(calls, accountEmail === email
-            ? ["profile", "developer", "redirect"] : ["profile", "redirect"]);
+            ? ["profile", "developer", "monitor.html"] : ["profile", "index.html"]);
     }
 });

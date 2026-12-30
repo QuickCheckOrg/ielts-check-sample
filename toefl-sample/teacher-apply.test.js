@@ -31,6 +31,11 @@ test("nobody can make themselves a teacher", () => {
     assert.equal(writes({ ...admin, token: { ...admin.token, role: undefined } }, { "tutor_roles/ana": "teacher" }), false, "the admin email alone is not enough");
     assert.equal(writes({ ...admin, token: { ...admin.token, email: "someone@example.test" } }, { "tutor_roles/ana": "teacher" }), false);
 });
+test("the admin account cannot become a teacher or apply", () => {
+    assert.equal(writes(admin, { "tutor_roles/admin": "teacher" }), false);
+    assert.equal(writes(admin, { "tutor_roles/admin": "student" }), true);
+    assert.equal(writes(admin, { "teacher_applications/admin": form("admin", { email: "quickcheck.edu@gmail.com" }) }), false);
+});
 test("a verified student applies once at a time, with their own email", () => {
     const apply = (who, uid, extra) => writes(who, { [`teacher_applications/${uid}`]: form(uid, extra) });
     assert.equal(apply(person("ana"), "ana"), true);
