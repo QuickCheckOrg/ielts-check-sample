@@ -209,7 +209,9 @@ html[data-theme="dark"] .course-detail-facts { border-color:var(--market-line); 
 html[data-theme="dark"] .course-detail-fact { color:var(--market-ink); }
 html[data-theme="dark"] .course-detail-fact + .course-detail-fact { border-color:var(--market-line); }
 html[data-theme="dark"] .course-detail-fact-value[data-mode="online"] { background:#1d4433; color:#a7e8c4; }
-.course-detail-fact .course-edit-icon { position:absolute; bottom:4px; right:4px; width:28px; min-height:28px; margin:0; padding:5px; font-size:13px; }
+/* The pencil sits in the corner beside the icon, clear of the label and value. */
+.course-detail-fact .course-inline-display { position:static; }
+.course-detail-fact .course-edit-icon { position:absolute; top:-5px; right:6px; width:28px; min-height:28px; margin:0; padding:5px; font-size:13px; }
 .learning-outcomes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 20px; margin:12px 0 0; list-style:none; }
 .learning-outcomes li { display:flex; align-items:flex-start; gap:8px; }
 .learning-outcomes .ti { flex:none; color:var(--market-blue); }
