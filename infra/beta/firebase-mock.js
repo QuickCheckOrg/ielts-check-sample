@@ -127,7 +127,11 @@ export const httpsCallable = (_, name) => async input => {
     }
     return { data: {} };
 };
-export const ref = (_, path) => ({ path });
+export const ref = (_, path) => {
+    // Firebase rejects an empty path; the database root is ref(db).
+    if (path === "") throw new Error('child failed: path argument was an invalid path = "".');
+    return { path: path ?? "" };
+};
 export const getAdditionalUserInfo = result => ({ isNewUser: result.newUser === true });
 export const isSignInWithEmailLink = (_, url) => new URL(url).searchParams.get("betaActivation") === "1";
 export const sendEmailVerification = async () => {};

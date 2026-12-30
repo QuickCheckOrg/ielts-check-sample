@@ -466,7 +466,7 @@ function fixture() {
         },
         validateCourse: model.validateCourse, courseAgreement: model.courseAgreement,
         validateTeachingProfile: model.validateTeachingProfile,
-        ref: (_, key) => ({ key }), query: (target, ...filters) => ({ ...target, filters }), orderByChild: value => value, equalTo: value => value,
+        ref: (_, key) => { if (key === "") throw new Error("Firebase rejects an empty path."); return { key: key ?? "" }; }, query: (target, ...filters) => ({ ...target, filters }), orderByChild: value => value, equalTo: value => value,
         serverTimestamp: () => 123, push: target => ({ key: "new-course", path: `${target.key}/new-course` }),
         get: async target => ({ val: () => data[target.key], exists: () => data[target.key] !== undefined }),
         set: async (target, value) => writes.push([target.path || target.key, value]),

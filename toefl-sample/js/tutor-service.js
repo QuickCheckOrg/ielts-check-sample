@@ -80,7 +80,7 @@ export async function saveCourse(input, id, draftId = "") {
         if (!existing || existing.teacherId !== current.uid) throw new Error("You can only edit your own courses.");
         if (existing.archived) throw new Error("Restore this archived course before editing.");
         if (draftId) {
-            await update(ref(db, ""), {
+            await update(ref(db), {
                 [`tutor_courses/${id}`]: { ...existing, ...course, updatedAt: serverTimestamp() },
                 [`tutor_drafts/${current.uid}/${draftId}`]: null
             });
@@ -90,7 +90,7 @@ export async function saveCourse(input, id, draftId = "") {
     const target = push(ref(db, "tutor_courses"));
     const value = { ...course, teacherId: current.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
     if (draftId) {
-        await update(ref(db, ""), { [`tutor_courses/${target.key}`]: value, [`tutor_drafts/${current.uid}/${draftId}`]: null });
+        await update(ref(db), { [`tutor_courses/${target.key}`]: value, [`tutor_drafts/${current.uid}/${draftId}`]: null });
     } else await set(target, value);
     return target.key;
 }

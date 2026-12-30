@@ -1,6 +1,6 @@
 import { db } from "./js/firebase-config.js";
 import { onValue, ref } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-import { watchTeachingRole, watchTeachingProfile, watchCatalog, watchReviews, saveTeachingProfile, clearTeachingProfile, toggleLibrary } from "./js/tutor-service.js?v=20261230-free";
+import { watchTeachingRole, watchTeachingProfile, watchCatalog, watchReviews, saveTeachingProfile, clearTeachingProfile, toggleLibrary } from "./js/tutor-service.js?v=20261230-draft";
 import { teachingSummary, courseStats, TUTOR_CATEGORIES, TUTOR_TYPES, rupiah, priceText } from "./js/tutor-model.js?v=20261230-free";
 import { safeMediaURL } from "./js/community-model.js";
 
