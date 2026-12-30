@@ -242,7 +242,7 @@ test("inline saves preserve media, remove it only on request, and keep failed ed
             const calls = [], feedback = {};
             const nodes = {
                 courseForm: { elements: fields, addEventListener: (name, callback) => { submit = callback; } },
-                editorError: { hidden: true, scrollIntoView() {} },
+                editorError: { hidden: true }, editorStatus: {},
                 marketStatus: {}, courseDetail: { querySelector: () => feedback },
                 editorCanvas: { querySelector: () => null }
             };
@@ -253,6 +253,7 @@ test("inline saves preserve media, remove it only on request, and keep failed ed
                 editingDraftId: "", editorSource: () => scenario === "create" ? undefined : existing,
                 editorFaqCustomized: true, editorFaq: [{ question: "Materials?", answer: "Included." }],
                 teacherEditDirty: false, teacherEditBusy: false,
+                showCourseProblems: () => false, updateEditorSummary() {},
                 FormData: class extends Map { constructor() { super(Object.entries(course)); } },
                 validateCourse: model.validateCourse, courseAgreement: model.courseAgreement,
                 saveCourse: async (data, id) => {

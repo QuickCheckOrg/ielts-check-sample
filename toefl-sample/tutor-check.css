@@ -519,3 +519,8 @@ html[data-theme="dark"] .tutor-page .studio-free { background:transparent; color
 html[data-theme="dark"] .purchase-joined { color:#8fe0df; }
 .inline-course-field[hidden], .purchase-action[hidden] { display:none !important; }
 .studio-create__actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* Publish problems sit in the sticky bar, beside the button that was pressed. */
+.editor-toolbar .editor-problem { flex-basis:100%; max-width:none; margin:0; padding:9px 13px; border-radius:10px; background:#fdecea; color:#9c1f18; font-size:13px; font-weight:600; }
+html[data-theme="dark"] .editor-toolbar .editor-problem { background:#4a2422; color:#ffd0cb; }
+.course-editor [aria-invalid="true"] { outline:2px solid #d5463c; outline-offset:1px; }

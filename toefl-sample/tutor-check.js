@@ -2070,7 +2070,7 @@ function openEditor(id = "", edit = { name: "title" }, draftId = "", free = fals
         const value = course?.[key] ?? (key === "category" ? "ielts" : key === "type" ? "live" : key === "whatYouLearn" ? course?.curriculum || "" : "");
         form.elements.namedItem(key).value = ["maxStudents", "sessionCount", "sessionDurationMinutes"].includes(key) && Number(value) === 0 ? "" : value;
     }
-    form.elements.namedItem("teacherName").value = auth.currentUser.displayName?.trim() || course?.teacherName || "";
+    form.elements.namedItem("teacherName").value = auth.currentUser.displayName?.trim() || course?.teacherName || teacherIdentities[uid]?.displayName || "";
     form.elements.namedItem("published").checked = draftId ? courses[id]?.published ?? true : course ? course.published : true;
     form.elements.namedItem("agreementEnabled").checked = course?.agreementEnabled === true;
     form.elements.namedItem("free").checked = free || course?.price === 0;
@@ -2538,6 +2538,8 @@ $("archiveEditorCourse").addEventListener("click", () => {
     $("archiveCancel").focus();
 });
 $("courseForm").addEventListener("input", event => {
+    event.target.removeAttribute("aria-invalid");
+    $("editorError").hidden = true;
     if (event.target.name === "free") {
         const { price, originalPrice, free } = $("courseForm").elements;
         price.value = free.checked ? 0 : "";
@@ -2550,8 +2552,11 @@ $("courseForm").addEventListener("input", event => {
 $("courseForm").addEventListener("invalid", event => {
     const panel = event.target.closest("[data-detail-panel]");
     if (panel) selectDetailTab(panel.dataset.detailPanel, false, $("editorCanvas"));
-    const control = event.target.closest(".course-inline-control");
-    const faqFields = event.target.closest(".faq-editor-fields");
+    openCourseField(event.target);
+}, true);
+function openCourseField(field) {
+    const control = field.closest(".course-inline-control");
+    const faqFields = field.closest(".faq-editor-fields");
     if (faqFields) {
         faqFields.hidden = false;
         faqFields.parentElement.querySelector("details").hidden = true;
@@ -2560,7 +2565,41 @@ $("courseForm").addEventListener("invalid", event => {
         control.querySelector(".course-inline-display").hidden = true;
         control.querySelector(".course-inline-inputs").hidden = false;
     }
-}, true);
+}
+const COURSE_FIELD_NAMES = {
+    title: "course title", teacherName: "your name (set it in Profile)", summary: "about this course", whatYouLearn: "what students will learn",
+    curriculum: "curriculum", schedule: "schedule or access details", price: "price", sessionCount: "number of sessions",
+    sessionDurationMinutes: "minutes per session", completionDeadline: "session deadline", cancellationTerms: "cancellation terms"
+};
+/* Says what is missing beside the Publish button, then opens the first field that needs work. */
+function showCourseProblems() {
+    const { elements } = $("courseForm");
+    const needed = ["title", "teacherName", "price", "summary", "whatYouLearn", "curriculum", "schedule",
+        ...(elements.namedItem("agreementEnabled").checked ? ["sessionCount", "sessionDurationMinutes", "completionDeadline", "cancellationTerms"] : [])];
+    const isEmpty = field => (needed.includes(field.name) || field.required) && !field.value.trim() && !field.validity.badInput;
+    const problems = [...elements].filter(field => field.matches("input,textarea,select") && (isEmpty(field) || !field.validity.valid));
+    const place = field => needed.includes(field.name) ? needed.indexOf(field.name) : needed.length;
+    problems.sort((a, b) => place(a) - place(b));
+    if (!problems.length) return false;
+    const missing = [...new Set(problems.filter(isEmpty).map(field => COURSE_FIELD_NAMES[field.name] || "FAQ question and answer"))];
+    const wrong = problems.filter(field => !isEmpty(field)).map(field => `Check ${COURSE_FIELD_NAMES[field.name] || field.closest("label")?.firstChild.textContent.trim().toLowerCase() || "this field"}: ${field.validationMessage}`);
+    problems.forEach(field => { openCourseField(field); field.setAttribute("aria-invalid", "true"); });
+    error([missing.length && `Still needed: ${missing.join(", ")}.`, ...wrong].filter(Boolean).join(" "), $("editorError"));
+    const canvas = $("editorCanvas");
+    const first = problems.find(field => field.name !== "teacherName");
+    if (["whatYouLearn", "curriculum"].includes(first?.name)) {
+        // These two are edited as lists, so open the first line, or add one.
+        const section = canvas.querySelector(`.editor-${first.name}`).closest(".editor-list");
+        activateCourseField({ name: first.name, add: !section.querySelector("li") });
+        section.scrollIntoView({ block: "center" });
+    } else if (first) {
+        const panel = first.closest("[data-detail-panel]");
+        if (panel) selectDetailTab(panel.dataset.detailPanel, false, canvas);
+        first.scrollIntoView({ block: "center" });
+        first.focus({ preventScroll: true });
+    }
+    return true;
+}
 $("courseForm").elements.namedItem("previewFile").addEventListener("change", () => {
     removedPreview = false;
     renderMediaPreview($("courseForm").elements.namedItem("previewFile").files?.[0] || null, editorSource());
@@ -2585,6 +2624,7 @@ $("courseForm").addEventListener("submit", async event => {
     if (teacherEditDirty || teacherEditBusy) {
         return error("Save or cancel the teacher introduction changes before saving the course.", $("editorError"));
     }
+    if (!savingDraft && showCourseProblems()) return;
     const form = $("courseForm"), fields = [...form.elements];
     const disabledStates = fields.map(field => field.disabled);
     const data = Object.fromEntries(new FormData(form));
@@ -2604,6 +2644,7 @@ $("courseForm").addEventListener("submit", async event => {
     editorBusy = true;
     fields.forEach(field => field.disabled = true);
     $("editorError").hidden = true;
+    $("editorStatus").textContent = savingDraft ? "Saving your draft…" : "Saving your course…";
     let uploadedRef = null;
     try {
         if (!savingDraft && !file && data.previewPath.startsWith("tutor-drafts/")) {
@@ -2671,10 +2712,10 @@ $("courseForm").addEventListener("submit", async event => {
             catch (cleanupError) { console.error("[TutorCheck] Unused course preview could not be removed:", cleanupError); }
         }
         if (current === version) {
+            updateEditorSummary();
             error(err, $("editorError"));
             const missing = ["whatYouLearn", "curriculum"].find(name => !form.elements.namedItem(name).value.trim());
             if (missing) selectDetailTab(missing === "curriculum" ? "curriculum" : "overview", false, $("editorCanvas"));
-            $("editorError").scrollIntoView({ block: "nearest" });
         }
     }
     finally { editorBusy = false; fields.forEach((field, index) => field.disabled = disabledStates[index]); }
