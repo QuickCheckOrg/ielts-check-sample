@@ -50,8 +50,10 @@ export function upcomingSessions(course, { now = new Date(), limit = 3, until = 
 }
 export function courseFaq(input, { draft = false } = {}) {
     if (input.faqCustomized !== true) return [
-        { question: "How do I join this course?", answer: "Choose Book a Class to send an enrollment request. The teacher will follow up about the schedule." },
-        { question: "Do I pay on this page?", answer: "No. The Academy does not process payments. Confirm payment and class arrangements directly with the teacher." },
+        input.price === 0 ? { question: "How do I join this course?", answer: "Choose Join for Free. You are in straight away, without waiting for approval." }
+            : { question: "How do I join this course?", answer: "Choose Book a Class to send an enrollment request. The teacher will follow up about the schedule." },
+        input.price === 0 ? { question: "Do I need to pay?", answer: "No. This class is free." }
+            : { question: "Do I pay on this page?", answer: "No. The Academy does not process payments. Confirm payment and class arrangements directly with the teacher." },
         { question: "Where can I see the schedule?", answer: input.schedule || "The teacher has not added schedule details yet." }
     ];
     const source = input.faq ?? {};
@@ -179,6 +181,7 @@ export function selectCourses(courses, filters = {}, stats = {}) {
             filters.sort === "rating" ? (stats[b.id]?.rating || 0) - (stats[a.id]?.rating || 0) : b.createdAt - a.createdAt);
 }
 export const rupiah = value => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+export const priceText = value => value === 0 ? "Free" : rupiah(value);
 export function validateTeachingProfile(input) {
     const result = { experience: input.experience };
     if (!Number.isInteger(result.experience) || result.experience < 0 || result.experience > 80) throw new Error("Enter teaching experience as whole years, from 0 to 80.");

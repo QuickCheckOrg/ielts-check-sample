@@ -1,7 +1,7 @@
 import { db } from "./js/firebase-config.js";
 import { onValue, ref } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-import { watchTeachingRole, watchTeachingProfile, watchCatalog, watchReviews, saveTeachingProfile, clearTeachingProfile, toggleLibrary } from "./js/tutor-service.js?v=20261101-crud";
-import { teachingSummary, courseStats, TUTOR_CATEGORIES, TUTOR_TYPES, rupiah } from "./js/tutor-model.js?v=20261101-crud";
+import { watchTeachingRole, watchTeachingProfile, watchCatalog, watchReviews, saveTeachingProfile, clearTeachingProfile, toggleLibrary } from "./js/tutor-service.js?v=20261230-free";
+import { teachingSummary, courseStats, TUTOR_CATEGORIES, TUTOR_TYPES, rupiah, priceText } from "./js/tutor-model.js?v=20261230-free";
 import { safeMediaURL } from "./js/community-model.js";
 
 const $ = id => document.getElementById(id);
@@ -148,7 +148,7 @@ export function createTeacherProfile(onChange) {
         }
         const copy = node("div", "teacher-course-copy");
         const stats = courseStats(reviews[course.id]);
-        const price = node("p", "teacher-course-price", rupiah(course.price));
+        const price = node("p", "teacher-course-price", priceText(course.price));
         if (course.originalPrice > course.price) price.append(node("del", "", rupiah(course.originalPrice)));
         const link = node("a", "profile-button", tr("View details →"));
         link.href = courseLink(course);
@@ -268,7 +268,7 @@ export function createTeacherProfile(onChange) {
             const cheapest = [...summary.courses].sort((a, b) => a.price - b.price)[0];
             const link = node("a", "profile-button profile-button-primary teacher-booking-link", tr("Choose a course"));
             link.href = `tutor-check.html?teacher=${encodeURIComponent(uid)}`;
-            booking.append(node("p", "profile-muted", tr("Courses from")), node("strong", "teacher-price", rupiah(cheapest.price)),
+            booking.append(node("p", "profile-muted", tr("Courses from")), node("strong", "teacher-price", priceText(cheapest.price)),
                 node("p", "", tr("Choose a course to request enrollment. The teacher confirms the schedule.")), link);
         } else booking.append(node("p", "profile-muted", tr("No courses are available for booking right now.")));
         booking.append(node("p", "profile-muted", tr("No payment is collected here.")));

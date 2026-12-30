@@ -665,3 +665,13 @@ test("class dates follow the days a teacher typed in English or Indonesian", () 
     assert.deepEqual(next({ startDate: "2027-02-01", startTime: "08:00" }), ["2/1 8"]);
     assert.deepEqual(next({ startDate: "2026-11-25" }), []);
 });
+
+test("free classes show as Free and explain that learners join without approval", async () => {
+    const { priceText, courseFaq, validateCourse } = await import("./js/tutor-model.js");
+    assert.equal(priceText(0), "Free");
+    assert.match(priceText(25000), /25\.000/);
+    assert.match(courseFaq({ price: 0 })[0].answer, /without waiting for approval/);
+    assert.match(courseFaq({ price: 25000 })[0].answer, /enrollment request/);
+    assert.equal(validateCourse({ title: "Free talk", summary: "s", whatYouLearn: "w", curriculum: "c", schedule: "s", teacherName: "T",
+        category: "speaking", type: "live", price: 0, originalPrice: 0, published: true, free: "on" }).free, undefined);
+});

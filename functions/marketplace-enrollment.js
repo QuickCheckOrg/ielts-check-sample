@@ -1,6 +1,6 @@
 const { getDatabase } = require("firebase-admin/database");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { releaseSeat, reserveSeat, enrollmentAgreement } = require("./marketplace-enrollment-policy");
+const { releaseSeat, reserveSeat, enrollmentStatus, enrollmentAgreement } = require("./marketplace-enrollment-policy");
 
 const FUNCTION_REGION = "asia-southeast1";
 const db = () => getDatabase();
@@ -40,6 +40,7 @@ exports.createEnrollmentRequest = onCall({ region: FUNCTION_REGION, maxInstances
     if (!course?.published || course.archived) throw new HttpsError("failed-precondition", "This course is no longer open for enrollment.");
     if (course.teacherId === auth.uid) throw new HttpsError("permission-denied", "You cannot enroll in your own course.");
     const now = Date.now();
+    const status = enrollmentStatus(course);
     let agreement;
     try {
         agreement = enrollmentAgreement(course, request.data?.agreement, now);
@@ -56,10 +57,10 @@ exports.createEnrollmentRequest = onCall({ region: FUNCTION_REGION, maxInstances
     const result = await requestRef.transaction(current => current || {
         courseId, studentId: auth.uid, teacherId: course.teacherId,
         studentName: String(auth.token.name || "Learner").slice(0, 100),
-        price: course.price, status: "pending", createdAt: now, updatedAt: now,
+        price: course.price, status, createdAt: now, updatedAt: now,
         ...(agreement ? { agreement } : {})
     }, undefined, false);
-    if (result.committed) return { requestId };
+    if (result.committed) return { requestId, status };
     if (result.snapshot.exists()) throw new HttpsError("already-exists", "You already requested this course. Check My classes in the Academy.");
     await releaseCourseSeat(courseId, requestId);
     throw new HttpsError("aborted", "Your enrollment request could not be saved. Please try again.");

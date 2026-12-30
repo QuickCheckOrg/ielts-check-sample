@@ -45,12 +45,12 @@ export const httpsCallable = (_, name) => async input => {
         stats.reserved = new Set([...Object.keys(reservations), ...Object.entries(stats.records || {}).filter(([, record]) => record?.accepted).map(([id]) => id)]).size;
         ((data.tutor_requests ||= {})[requestId] = {
             courseId, studentId: current.uid, teacherId: course.teacherId, studentName: current.displayName || "Learner",
-            price: course.price, status: "pending", createdAt: now, updatedAt: now,
+            price: course.price, status: course.price === 0 ? "accepted" : "pending", createdAt: now, updatedAt: now,
             ...(agreement ? { agreement } : {})
         });
         localStorage.setItem("beta-db", JSON.stringify(data));
         setTimeout(() => window.dispatchEvent(new Event("beta-db-updated")), 0);
-        return { data: { requestId } };
+        return { data: { requestId, status: data.tutor_requests[requestId].status } };
     }
     if (name === "changeEnrollmentRequest") {
         const data = readDb(), current = user(), requestId = String(input.requestId || ""), row = data.tutor_requests?.[requestId];

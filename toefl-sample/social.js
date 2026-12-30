@@ -838,7 +838,7 @@ function recommendationSection(type, rows) {
             link.setAttribute("aria-label", `${tr("View course")}: ${course.title}`);
             card.append(picture, element("h3", "", course.title), element("p", "helper", course.teacherName || ""),
                 element("p", "helper", course.summary || ""),
-                element("p", "explore-course-price", new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(course.price)), link);
+                element("p", "explore-course-price", course.price === 0 ? tr("Free") : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(course.price)), link);
         }
         rail.append(card);
     }

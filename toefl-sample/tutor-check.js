@@ -1,8 +1,8 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, validateCourse, courseAgreement, courseFaq, upcomingSessions } from "./js/tutor-model.js?v=20261229-myclass";
-import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261109-course-faq";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions } from "./js/tutor-model.js?v=20261230-free";
+import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-free";
 
 const $ = id => document.getElementById(id);
 $("editorFieldBank").append($("courseEditorFields").content.cloneNode(true));
@@ -29,6 +29,7 @@ const FACETS = {
     format: (course, value) => courseFormat(course) === value,
     tutor: course => teacherIdentities[course.teacherId]?.verified === true,
     mode: (course, value) => course.mode === value,
+    free: course => course.price === 0,
     deal: isOnSale,
     availability: (course, value) => value === "open" ? !courseSeats(course).full : startsSoon(course)
 };
@@ -120,14 +121,14 @@ async function updateCourseState(id, state) {
 async function sendEnrollment(course) {
     if (pendingEnrollments.has(course.id)) throw new Error("This enrollment request is already being sent.");
     const agreement = courseAgreement(course);
-    if (agreement && !window.confirm(`Agree to the course terms for "${course.title}" at ${rupiah(course.price)}?\n\n${agreementText(agreement)}\n\nNo payment is collected yet. Attendance, payouts and refunds are not active.`)) {
+    if (agreement && !window.confirm(`Agree to the course terms for "${course.title}" ${course.price === 0 ? "(free class)" : `at ${rupiah(course.price)}`}?\n\n${agreementText(agreement)}\n\nNo payment is collected yet. Attendance, payouts and refunds are not active.`)) {
         throw new Error("Enrollment was not sent because the course agreement was not confirmed.");
     }
     const current = version;
     pendingEnrollments.add(course.id);
     if (detailId === course.id && !$("coursePage").hidden) renderDetail();
     try {
-        await requestEnrollment(course);
+        return await requestEnrollment(course);
     } finally {
         if (current === version) {
             pendingEnrollments.delete(course.id);
@@ -325,9 +326,10 @@ function introVideo(media) {
     media.append(label, play);
     sync();
 }
+const purchaseTerms = value => value === 0 ? "Free class. Learners join right away, with no payment or approval." : "No payment is collected here.";
 function price(course) {
     const node = el("p", "course-price");
-    node.append(el("span", "course-price-amount", rupiah(course.price)));
+    node.append(el("span", "course-price-amount", priceText(course.price)));
     if (course.originalPrice > course.price) {
         node.append(el("del", "", rupiah(course.originalPrice)), el("span", "discount", `${Math.round((1 - course.price / course.originalPrice) * 100)}% OFF`));
     }
@@ -620,13 +622,14 @@ function renderCart() {
     Object.keys(library.cart || {}).forEach(id => {
         const course = courses[id];
         const available = course?.published && !course.archived && course.teacherId !== uid;
-        const node = row(course?.title || "Unavailable course", available ? rupiah(course.price) : "No longer open for enrollment");
+        const node = row(course?.title || "Unavailable course", available ? priceText(course.price) : "No longer open for enrollment");
         if (available) { total += course.price; validCount++; }
         node.append(action("Remove", "text-button", () => toggleLibrary("cart", id, false), $("cartError")));
         items.append(node);
     });
     if (!items.children.length) items.append(el("p", "muted", "Your cart is empty. Add courses you would like to join."));
     $("cartTotal").textContent = `Total: ${rupiah(total)}`;
+    $("checkoutButton").textContent = validCount && !total ? "Join for free" : "Request enrollment";
     $("checkoutButton").disabled = checkoutBusy || !validCount || !uid;
 }
 const COURSE_FORMATS = { private: "1-on-1 Live Class", group: "Group Live Class", self: "Self-Paced", package: "Package" };
@@ -828,7 +831,7 @@ function renderClasses() {
         return;
     }
     if (!rows.length) {
-        content.append(emptyState("school", "No classes yet", "Find a course you like and send an enrollment request. Accepted classes appear here.", "Browse courses", "tutor-check.html"));
+        content.append(emptyState("school", "No classes yet", "Join a free class right away, or send a request for a course you like. Accepted classes appear here.", "Browse courses", "tutor-check.html"));
         return;
     }
     if (!classTab || classTab === "closed" && !groups.closed.length) classTab = CLASS_TABS.find(([id]) => groups[id].length)[0];
@@ -991,7 +994,7 @@ function renderStudio() {
     activity.replaceChildren();
     const events = Object.entries(inbox).map(([id, request]) => ({
         at: request.updatedAt || request.createdAt, glyph: "user-plus", courseId: request.courseId, key: id,
-        text: `${request.studentName || "A learner"}: ${request.status} enrollment for ${courses[request.courseId]?.title || "a course"}.`
+        text: `${request.studentName || "A learner"}: ${request.price === 0 && request.status === "accepted" ? "joined free class" : `${request.status} enrollment for`} ${courses[request.courseId]?.title || "a course"}.`
     }));
     ownedRows.forEach(([id, course]) => Object.entries(reviews[id] || {}).forEach(([reviewId, review]) => {
         events.push({ at: review.updatedAt, glyph: "star", courseId: id, key: `${id}_${reviewId}`,
@@ -1019,7 +1022,7 @@ function renderStudio() {
     }
     Object.entries(inbox).sort(([, a], [, b]) => b.createdAt - a.createdAt).forEach(([id, request]) => {
         if ($("teacherEnrollmentFilter").value && request.status !== $("teacherEnrollmentFilter").value) return;
-        const node = row(`${request.studentName} - ${request.agreement?.courseTitle || courses[request.courseId]?.title || "Course"}`, `${request.status} | ${rupiah(request.price)}`);
+        const node = row(`${request.studentName} - ${request.agreement?.courseTitle || courses[request.courseId]?.title || "Course"}`, `${request.status} | ${priceText(request.price)}`);
         if (request.agreement) node.append(agreementSection(request.agreement));
         const buttons = el("div", "row-actions");
         if (request.status === "pending") {
@@ -1557,7 +1560,7 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
         offer.append(icon("tag"), el("span", "", "Course offer - Save " + rupiah(course.originalPrice - course.price)));
         purchase.append(offer);
     }
-    const purchaseNotice = el("p", "purchase-note", course.archived ? "This listing is archived." : course.published ? "No payment is collected here." : "This listing is paused.");
+    const purchaseNotice = el("p", "purchase-note", course.archived ? "This listing is archived." : course.published ? purchaseTerms(course.price) : "This listing is paused.");
     const capacity = Number.isSafeInteger(course.maxStudents) ? course.maxStudents : 0;
     const seatsTaken = Math.max(
         Number.isSafeInteger(publicReserved[courseId]) ? publicReserved[courseId] : 0,
@@ -1570,25 +1573,36 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     add.prepend(icon("shopping-cart"));
     add.disabled = Boolean(agreementFailure) || courseFull || !course.published || course.archived || course.teacherId === uid || pendingEnrollments.has(courseId) || Boolean(requests[`${courseId}_${uid}`]);
     if (requests[`${detailId}_${uid}`]) add.textContent = "Already requested";
-    purchase.append(add);
-    const book = action("Book a Class", "secondary purchase-action", async () => {
+    add.dataset.purchase = "cart";
+    const free = course.price === 0;
+    const enrolled = !editorCourse && requests[`${detailId}_${uid}`]?.status === "accepted";
+    if (editorCourse || (!free && !enrolled)) purchase.append(add);
+    const book = action("", `${free && !editorCourse ? "primary" : "secondary"} purchase-action`, async () => {
         if (!requireLogin()) return;
         const current = version;
+        let joined = false;
         try {
-            await sendEnrollment({ ...course, id: courseId });
+            joined = (await sendEnrollment({ ...course, id: courseId }))?.status === "accepted";
         } catch (failure) {
             if (current === version) error(`${course.title}: ${failure.message}`, detailId === courseId ? $("detailError") : $("marketError"));
             return;
         }
         if (current !== version) return;
-        $("marketStatus").textContent = "Your class request was sent. The teacher will confirm the schedule.";
-        if (detailId === courseId) target.querySelector(".detail-feedback").textContent = "Request sent. The teacher will confirm the schedule.";
+        const outcome = joined ? "You're in! This class is now in My Class." : "Request sent. The teacher will confirm the schedule.";
+        $("marketStatus").textContent = outcome;
+        if (detailId === courseId) target.querySelector(".detail-feedback").textContent = outcome;
         renderCatalog();
     });
-    book.prepend(icon("calendar-event"));
+    const bookLabel = el("span", "", courseFull && free ? "Class full" : free ? "Join for Free" : "Book a Class");
+    book.dataset.purchase = "book";
+    book.append(icon(free ? "gift" : "calendar-event"), bookLabel);
     book.disabled = Boolean(agreementFailure) || courseFull || !course.published || course.archived || course.teacherId === uid || pendingEnrollments.has(courseId) || Boolean(requests[`${courseId}_${uid}`]);
-    if (requests[`${detailId}_${uid}`]) book.textContent = "Request sent";
-    purchase.append(book);
+    if (requests[`${detailId}_${uid}`]) bookLabel.textContent = "Request sent";
+    if (enrolled) {
+        const open = action("Go to My Class", "primary purchase-action", () => showClasses());
+        open.prepend(icon("player-play"));
+        purchase.append(el("p", "purchase-joined", "You're in this class"), open);
+    } else purchase.append(book);
     const share = action("Share this course", "text-button share-action", async () => {
         const url = new URL(`tutor-check.html?course=${encodeURIComponent(detailId)}`, location.href).href;
         if (navigator.share) {
@@ -1917,13 +1931,13 @@ async function validatePreviewFile(file) {
         URL.revokeObjectURL(previewURL);
     }
 }
-function openEditor(id = "", edit = { name: "title" }, draftId = "") {
+function openEditor(id = "", edit = { name: "title" }, draftId = "", free = false) {
     if (role !== "teacher") return error("Register as a teacher to create courses.");
     if (id && (!courses[id] || courses[id].teacherId !== uid || courses[id].archived)) {
         return error("You can only edit your own active courses. Restore archived courses first.");
     }
     if (draftId && !drafts[draftId]) return error("This draft is no longer available. Refresh to retry.");
-    if (!$("courseEditor").hidden) return requestEditorExit(() => openEditor(id, edit, draftId));
+    if (!$("courseEditor").hidden) return requestEditorExit(() => openEditor(id, edit, draftId, free));
     if (id && ($("coursePage").hidden || detailId !== id)) showCourse(id);
     const activeTab = $("courseDetail").querySelector('[aria-selected="true"]')?.dataset.detailTab || "overview";
     const url = new URL(location.href);
@@ -1949,6 +1963,8 @@ function openEditor(id = "", edit = { name: "title" }, draftId = "") {
     form.elements.namedItem("teacherName").value = auth.currentUser.displayName?.trim() || course?.teacherName || "";
     form.elements.namedItem("published").checked = draftId ? courses[id]?.published ?? true : course ? course.published : true;
     form.elements.namedItem("agreementEnabled").checked = course?.agreementEnabled === true;
+    form.elements.namedItem("free").checked = free || course?.price === 0;
+    if (free) form.elements.namedItem("price").value = 0;
     removedPreview = false;
     editorDirty = false;
     $("browseLayout").hidden = true;
@@ -2038,10 +2054,7 @@ function inlineCourseControl(names, display, labelText) {
     const done = action("Done", "text-link", () => {
         const field = fields.querySelector("input,textarea,select");
         if (names[0] === "price") {
-            display.replaceChildren(...price({
-                price: Number(field.value || 0),
-                originalPrice: Number($("courseForm").elements.namedItem("originalPrice").value || 0)
-            }).childNodes);
+            updateEditorSummary();
         } else if (names[0] === "category") {
             display.replaceChildren(...coursePills(field.value, $("editorType").value));
         } else if (names[0] === "published") {
@@ -2145,7 +2158,7 @@ function arrangeCourseEditor() {
     const curriculumShortcut = action("Edit curriculum", "text-link", () => selectDetailTab("curriculum", false, canvas));
     overview.querySelector(".curriculum-preview").append(curriculumShortcut);
     const purchase = canvas.querySelector(".purchase-panel");
-    inlineCourseControl(["price", "originalPrice"], purchase.querySelector(".course-price"), "course price");
+    inlineCourseControl(["price", "originalPrice", "free"], purchase.querySelector(".course-price"), "course price");
     const state = el("p", "muted", form.elements.namedItem("published").checked ? "Published and open for enrollment" : "Paused");
     purchase.append(state);
     inlineCourseControl(["published"], state, "publication status");
@@ -2340,8 +2353,12 @@ function updateEditorSummary() {
     const price = form.elements.namedItem("price").valueAsNumber;
     const original = form.elements.namedItem("originalPrice").valueAsNumber;
     const priceDisplay = canvas.querySelector('[data-edit-field="price"] .course-price');
-    priceDisplay.textContent = rupiah(Number.isFinite(price) ? price : 0);
+    priceDisplay.replaceChildren(el("span", "course-price-amount", Number.isFinite(price) ? priceText(price) : "Set a price"));
     if (Number.isFinite(original) && original > price) priceDisplay.append(el("del", "", rupiah(original)));
+    for (const name of ["price", "originalPrice"]) form.elements.namedItem(name).closest("label").hidden = form.elements.namedItem("free").checked;
+    canvas.querySelector('[data-purchase="cart"]').hidden = price === 0;
+    canvas.querySelector('[data-purchase="book"] span').textContent = price === 0 ? "Join for Free" : "Book a Class";
+    if (form.elements.namedItem("published").checked) canvas.querySelector(".purchase-panel > .purchase-note").textContent = purchaseTerms(price);
     $("editorStatus").textContent = editorDirty ? "Unsaved changes" : "Edit any field below. Nothing changes for learners until you save.";
     $("saveCourseButton").textContent = form.elements.namedItem("published").checked ? editingId ? "Save changes" : "Publish course" : "Save paused course";
     if (editingId) {
@@ -2355,11 +2372,12 @@ function updateEditorSummary() {
     canvas.querySelector(".curriculum-preview .detail-side-heading .muted").textContent = itemCount(count("curriculum"));
     canvas.querySelector('[data-detail-panel="curriculum"] > .muted').textContent = itemCount(count("curriculum"));
     if (!editorFaqCustomized) {
-        const answer = form.elements.namedItem("schedule").value || "The teacher has not added schedule details yet.";
-        editorFaq[2].answer = answer;
-        const faq = canvas.querySelectorAll(".faq-editor-item")[2];
-        faq.querySelector("textarea").value = answer;
-        faq.querySelector("details p").textContent = answer;
+        const rows = canvas.querySelectorAll(".faq-editor-item");
+        courseFaq({ price, schedule: form.elements.namedItem("schedule").value }).forEach(({ question, answer }, index) => {
+            Object.assign(editorFaq[index], { question, answer });
+            rows[index].querySelector("input").value = rows[index].querySelector("summary").textContent = question;
+            rows[index].querySelector("textarea").value = rows[index].querySelector("details p").textContent = answer;
+        });
     }
     $("removeCoursePreview").hidden = !form.elements.namedItem("previewFile").files?.length && (removedPreview || !(editorSource()?.previewPath || editorSource()?.coverURL));
 }
@@ -2409,7 +2427,12 @@ $("archiveEditorCourse").addEventListener("click", () => {
     openDialog("archiveDialog");
     $("archiveCancel").focus();
 });
-$("courseForm").addEventListener("input", () => {
+$("courseForm").addEventListener("input", event => {
+    if (event.target.name === "free") {
+        const { price, originalPrice, free } = $("courseForm").elements;
+        price.value = free.checked ? 0 : "";
+        if (free.checked) originalPrice.value = "";
+    }
     editorDirty = true;
     updateEditorSummary();
     if (!$("courseForm").elements.namedItem("previewFile").files?.length && (removedPreview || !(editorSource()?.previewPath || editorSource()?.coverURL))) renderMediaPreview(null, null);
@@ -2553,20 +2576,21 @@ $("checkoutButton").addEventListener("click", async () => {
     $("cartStatus").textContent = "Sending enrollment requests...";
     const current = version, ids = Object.keys(library.cart || {});
     const failures = [];
-    let sent = 0;
+    let sent = 0, joined = 0;
     for (const id of ids) {
         if (current !== version) break;
         const course = courses[id];
         if (!course?.published || course.archived || course.teacherId === uid) { failures.push("An unavailable course was left in your cart."); continue; }
         try {
-            if (!requests[`${id}_${uid}`]) { await sendEnrollment({ ...course, id }); sent++; }
+            if (!requests[`${id}_${uid}`]) { if ((await sendEnrollment({ ...course, id }))?.status === "accepted") joined++; else sent++; }
             if (current !== version) break;
             await toggleLibrary("cart", id, false);
         } catch (err) { failures.push(`${course.title}: ${err.message}`); }
     }
     checkoutBusy = false;
     if (current !== version) return;
-    const message = `${sent} enrollment request${sent === 1 ? "" : "s"} sent. No payment was collected.`;
+    const message = [joined && `You joined ${joined} free class${joined === 1 ? "" : "es"}.`,
+        (sent || !joined) && `${sent} enrollment request${sent === 1 ? "" : "s"} sent.`, "No payment was collected."].filter(Boolean).join(" ");
     $("marketStatus").textContent = message;
     $("cartStatus").textContent = message;
     if (failures.length) error(failures.join("\n"), $("cartError"));
@@ -2667,6 +2691,7 @@ document.querySelector(".qcnav-links").addEventListener("click", event => {
 });
 $("manageButton").addEventListener("click", () => setStudioView($("teacherStudio").hidden));
 $("newCourse").addEventListener("click", () => openEditor());
+$("newFreeClass").addEventListener("click", () => openEditor("", { name: "title" }, "", true));
 $("backToCatalog").addEventListener("click", () => {
     if (history.state?.marketplaceCourse) history.back();
     else {

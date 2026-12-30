@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { reserveSeat, releaseSeat, reservedSeatCount, enrollmentAgreement } = require("./marketplace-enrollment-policy");
+const { reserveSeat, releaseSeat, reservedSeatCount, enrollmentStatus, enrollmentAgreement } = require("./marketplace-enrollment-policy");
 
 test("course seats reserve pending and accepted enrollments exactly once", () => {
     const first = reserveSeat({}, "course_student-a", 2);
@@ -42,4 +42,9 @@ test("enrollment snapshots retain agreed terms and reject unconfirmed, changed a
     assert.throws(() => enrollmentAgreement({ ...course, completionDeadline: "2027-02-30" }, expected, now), /complete/);
     assert.equal(enrollmentAgreement({}, null, now), null);
     assert.throws(() => enrollmentAgreement({}, expected, now), /changed/);
+});
+
+test("only classes priced at exactly zero skip teacher approval", () => {
+    assert.equal(enrollmentStatus({ price: 0 }), "accepted");
+    for (const price of [1, 250000, undefined, null, "", "0"]) assert.equal(enrollmentStatus({ price }), "pending");
 });

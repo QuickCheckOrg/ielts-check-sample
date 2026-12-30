@@ -28,6 +28,9 @@ function reservedSeatCount(state = {}) {
     return seatRequestIds(state).size;
 }
 
+// Free classes have nothing to approve or pay, so learners join at once.
+const enrollmentStatus = course => course.price === 0 ? "accepted" : "pending";
+
 function enrollmentAgreement(course, expected, now = Date.now()) {
     if (course.agreementEnabled !== true) {
         if (expected != null) throw new Error("The course agreement changed. Reopen the course and review its terms.");
@@ -54,4 +57,4 @@ function enrollmentAgreement(course, expected, now = Date.now()) {
     return { ...terms, currency: "IDR", acceptedAt: now };
 }
 
-module.exports = { reserveSeat, releaseSeat, reservedSeatCount, enrollmentAgreement };
+module.exports = { reserveSeat, releaseSeat, reservedSeatCount, enrollmentStatus, enrollmentAgreement };
