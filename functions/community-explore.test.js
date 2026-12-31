@@ -115,6 +115,19 @@ test("Following and Global execute exact feed quotas with reciprocal connections
     assert.ok(blocked.items.every(item => item.authorId !== "friend" && item.id !== "partner0" && item.course?.teacherId !== "partner0"));
 });
 
+test("Home partner matches return scores only, skip blocked learners and need a completed survey", async () => {
+    const data = {
+        explore_practice_profiles: { viewer: complete, same: complete, older: { ...complete, age: "31+" }, blockedByMe: complete, blocksMe: complete },
+        community_blocks: { viewer: { blockedByMe: true }, blocksMe: { viewer: true } }
+    };
+    const call = harness(data);
+    assert.equal(JSON.stringify(await call("getPartnerMatches")), JSON.stringify({ surveyed: false, scores: {} }));
+    data.explore_preferences = { viewer: { ...complete, discoverable: false } };
+    const result = await call("getPartnerMatches");
+    assert.equal(result.surveyed, true);
+    assert.deepEqual({ ...result.scores }, { same: 100, older: 84 });
+});
+
 test("view consent gates interest hints and friends-only signals never enter public ranking", async () => {
     const data = {
         community_posts: { post: { authorId: "friend", keywords: ["IELTS"] } },

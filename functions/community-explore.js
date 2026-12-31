@@ -59,6 +59,26 @@ exports.saveExplorePreferences = onCall(options, async request => {
     });
     return { preferences: data };
 });
+// Match percentages for the partner list on Home. Only the scores leave the server, never the answers behind them.
+exports.getPartnerMatches = onCall(options, async request => {
+    const uid = user(request);
+    await limited(uid, "partnerMatches", 120);
+    const [saved, profilesSnap, blocksSnap] = await Promise.all([
+        db().ref(`explore_preferences/${uid}`).get(),
+        db().ref("explore_practice_profiles").limitToLast(200).get(),
+        db().ref(`community_blocks/${uid}`).get()
+    ]);
+    const prefs = preferences({ viewTracking: false, discoverable: false, ...saved.val() });
+    const surveyed = Object.keys(MATCH_WEIGHTS).some(field => prefs[field].length > 0);
+    if (!surveyed) return { surveyed, scores: {} };
+    const blocks = blocksSnap.val() || {};
+    const candidates = Object.entries(profilesSnap.val() || {}).filter(([id]) => id !== uid && !blocks[id]);
+    const scores = {};
+    await Promise.all(candidates.map(async ([id, profile]) => {
+        if (!(await db().ref(`community_blocks/${id}/${uid}`).get()).val()) scores[id] = matchingScore(prefs, profile);
+    }));
+    return { surveyed, scores };
+});
 // Follow or unfollow another learner. Writes both sides of the relation; only this function writes them.
 exports.setCommunityFollow = onCall(options, async request => {
     const uid = user(request), { targetUid, enabled } = request.data || {};

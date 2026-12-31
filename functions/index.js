@@ -72,6 +72,7 @@ exports.createEnrollmentRequest = marketplaceEnrollment.createEnrollmentRequest;
 exports.changeEnrollmentRequest = marketplaceEnrollment.changeEnrollmentRequest;
 exports.getExploreFeed = communityExplore.getExploreFeed;
 exports.getExploreSetup = communityExplore.getExploreSetup;
+exports.getPartnerMatches = communityExplore.getPartnerMatches;
 exports.saveExplorePreferences = communityExplore.saveExplorePreferences;
 exports.recordExploreInteraction = communityExplore.recordExploreInteraction;
 exports.setCommunityFollow = communityExplore.setCommunityFollow;

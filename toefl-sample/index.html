@@ -4204,7 +4204,7 @@ body {
     <link rel="stylesheet" href="toefl-base.css?v=20261107-responsive">
     <link rel="stylesheet" href="card-calendar.css"/>
     <link rel="stylesheet" href="welcome-card.css?v=20261229-gaps"/>
-    <link rel="stylesheet" href="partner-card.css?v=20261229-chat"/>
+    <link rel="stylesheet" href="partner-card.css?v=20270101-match"/>
     <link rel="stylesheet" href="card-strike.css?v=20261229-hero"/>
     <script src="card-calendar.js" defer></script>
     <script src="card-strike.js?v=20261229-hero" defer></script>
@@ -4514,6 +4514,7 @@ body {
                                     </div>
                                 </div>
                                 <div class="pc-recommended"><h3><i class="ti ti-star-filled" aria-hidden="true"></i><span data-i18n>Recommended Partners</span></h3><a href="social.html#community"><span data-i18n>See All</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>
+                                <a class="pc-survey" id="partnerSurveyLink" href="learning-setup.html?from=home" hidden><span data-i18n>Answer a short survey to see your best matches</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
                                 <p class="pc-message" id="partnerDirectoryMessage" role="status" aria-live="polite" hidden></p>
                                 <div class="pc-list" id="partnerOrbit" role="list" aria-label="Recommended study partners" data-i18n-attr="aria-label"></div>
                                 <div class="pc-search">
@@ -4931,6 +4932,8 @@ body {
             "Sign in to see study partners.": "Masuk untuk melihat teman belajar.",
             "Sign in to find study partners": "Masuk untuk mencari teman belajar",
             "No other learners online right now.": "Belum ada pengguna lain yang daring.",
+            "Answer a short survey to see your best matches": "Jawab survei singkat untuk melihat kecocokan terbaikmu",
+            "{score}% Match": "{score}% Cocok",
             "Online": "Daring",
             "Offline": "Luring",
             "Presence unavailable": "Status tidak tersedia",
@@ -5251,6 +5254,7 @@ body {
 
         window.updateToeflPartnerDirectory = (directory, currentUid) => {
             partnerDirectoryLoading = false;
+            const scores = window.toeflPartnerMatches?.scores || {};
             const profiles = Object.entries(directory || {}).map(([id, data]) => {
                 const country = partnerCountryInfo(data.nationality);
                 const connections = data.presence;
@@ -5263,12 +5267,13 @@ body {
                     photo: typeof data.photoURL === "string" ? data.photoURL : "",
                     level: typeof data.level === "string" && data.level.trim() ? data.level.trim() : qcT("Not set"),
                     styles: Array.isArray(data.styles) ? data.styles.filter((style) => typeof style === "string") : [],
+                    match: Number.isFinite(scores[id]) ? scores[id] : null,
                     isOnline: Boolean(isOnline)
                 };
             });
             const previousFirstId = partnerProfiles[partnerOffset]?.id;
             partnerDirectoryProfiles = profiles.filter((profile) => profile.id !== currentUid)
-                .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id));
+                .sort((left, right) => (right.match ?? -1) - (left.match ?? -1) || left.name.localeCompare(right.name) || left.id.localeCompare(right.id));
             partnerProfiles = partnerDirectoryProfiles.filter((profile) => profile.isOnline);
             const previousFirstIndex = partnerProfiles.findIndex((profile) => profile.id === previousFirstId);
             partnerOffset = previousFirstIndex >= 0 ? previousFirstIndex : Math.min(partnerOffset, Math.max(0, partnerProfiles.length - 1));
@@ -5341,6 +5346,13 @@ body {
             if (levelCode) tags.append(Object.assign(document.createElement("span"), { className: "partner-row-level", innerHTML: '<svg viewBox="0 0 26 24" aria-hidden="true"><rect y="15" width="6" height="9" rx="2"/><rect x="10" y="8" width="6" height="16" rx="2"/><rect x="20" width="6" height="24" rx="2"/></svg>' }));
             if (levelCode) tags.lastChild.append(levelCode);
             copy.append(name, tags);
+            if (profile.match > 0) {
+                const match = document.createElement("span");
+                match.className = "partner-row-match";
+                match.innerHTML = '<i class="ti ti-target-arrow" aria-hidden="true"></i>';
+                match.append(qcT("{score}% Match", { score: profile.match }));
+                copy.append(match);
+            }
 
             const connect = document.createElement("button");
             connect.type = "button";
@@ -6315,6 +6327,7 @@ body {
     <script type="module">
         import { auth, db } from "./js/firebase-config.js";
         import { setPartnerVisibility } from "./js/partner-directory.js";
+        import { getPartnerMatches } from "./js/explore-service.js?v=20270101-match";
         import { requestConnection, acceptConnection, subscribeContacts } from "./js/messaging.js?v=20261030b";
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { testOpen as qcTestOpen, onAccessChange as qcOnAccessChange } from "./js/calendar-access.js";
@@ -6411,6 +6424,23 @@ body {
             }
         };
 
+        function setPartnerMatches(matches, uid) {
+            window.toeflPartnerMatches = matches;
+            document.getElementById("partnerSurveyLink").hidden = matches?.surveyed !== false;
+            if (matches && Object.keys(currentPartnerDirectory).length) window.updateToeflPartnerDirectory(currentPartnerDirectory, uid);
+        }
+
+        async function loadPartnerMatches(user) {
+            setPartnerMatches(null);
+            try {
+                const matches = await getPartnerMatches();
+                if (partnerDirectoryUser?.uid === user.uid) setPartnerMatches(matches, user.uid);
+            } catch (error) {
+                // Without scores the list still shows who is online, by name.
+                console.error("Could not load partner matches:", error);
+            }
+        }
+
         async function initializePartnerDirectory(user, data) {
             partnerDirectoryUser = user;
             partnerDirectoryOptedIn = data.partnerDirectoryHidden !== true;
@@ -6419,6 +6449,7 @@ body {
             partnerDirectoryOptIn.disabled = false;
             showPartnerDirectoryMessage("");
             window.setToeflPartnerDirectoryState(true);
+            loadPartnerMatches(user);
 
             stopPartnerDirectoryListeners();
             stopPartnerDirectoryListener = onValue(ref(db, "partnerDirectory"), (snapshot) => {
@@ -6486,6 +6517,8 @@ body {
                 partnerDirectoryOptedIn = false;
                 partnerDirectorySetting.hidden = true;
                 partnerDirectoryOptIn.checked = false;
+                currentPartnerDirectory = {};
+                setPartnerMatches(null);
                 window.setToeflPartnerDirectoryState(false);
                 return;
             }

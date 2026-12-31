@@ -310,3 +310,23 @@ test("carousel controls stay constant-sized for 1,000 online learners and arrows
     assert.equal(context.nextPartnerButton.hidden, true);
     assert.match(context.partnerOrbit.children[0].textContent, /No other learners online/);
 });
+
+test("dashboard partners with the highest match score come first", () => {
+    const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    const start = html.indexOf("        window.updateToeflPartnerDirectory =");
+    const context = vm.createContext({
+        window: { toeflPartnerMatches: { surveyed: true, scores: { zed: 91, mid: 40, away: 99 } } },
+        partnerDirectoryAuthenticated: true, partnerDirectoryLoading: true, qcT: (text) => text,
+        partnerCountryInfo: (code) => ({ name: code, flag: "" }),
+        partnerProfiles: [], partnerDirectoryProfiles: [], partnerOffset: 0, selectedPartnerId: null,
+        renderPartnerNetwork() {}, renderPartnerOrbit() {}, resetSelectedPartner() {},
+        partnerSearch: { value: "" }, document: { getElementById: () => ({ parentElement: {} }) }
+    });
+    vm.runInContext(html.slice(start, html.indexOf("\n        window.setToeflPartnerDirectoryState", start)), context);
+    const online = (displayName) => ({ displayName, presence: { device: true } });
+    context.window.updateToeflPartnerDirectory({
+        anna: online("Anna"), mid: online("Mid"), zed: online("Zed"), away: { displayName: "Away" }
+    }, "viewer");
+    assert.equal(context.partnerProfiles.map((profile) => profile.id).join(), "zed,mid,anna", "scored first, unscored by name, offline left out");
+    assert.equal(context.partnerProfiles[2].match, null);
+});
