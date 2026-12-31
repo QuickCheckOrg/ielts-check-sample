@@ -4,7 +4,7 @@ import { watchClassRoom, checkIn, markAttendance, saveClassLink, addMaterial, re
 
 const TABS = [["attendance", "Attendance", "circle-check"], ["materials", "Materials", "book-2"], ["discussion", "Discussion", "messages"], ["reviews", "Reviews", "star"]];
 const FILTERS = [["all", "All Sessions"], ["past", "Past Sessions"], ["upcoming", "Upcoming"]];
-const PARTS = { link: "class link", materials: "materials", discussion: "discussion", attendance: "attendance" };
+const PARTS = { link: "meeting link", materials: "materials", discussion: "discussion", attendance: "attendance" };
 const local = key => new Date(`${key}T00:00:00`);
 const longDate = key => new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(local(key));
 const clock = value => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(value);
@@ -13,7 +13,7 @@ const hours = course => course.startTime ? [course.startTime, course.endTime].fi
 
 export function createClassRoom(ctx) {
     const { root, el, icon, action } = ctx;
-    let id = "", tab = "attendance", filter = "all", opened = "", marking = "", pressed = "", stop = () => {}, watching = "", data = {}, failed = {};
+    let id = "", tab = "attendance", filter = "all", opened = "", marking = "", pressed = "", editing = false, stop = () => {}, watching = "", data = {}, failed = {};
     const button = (text, className, glyph, callback) => {
         const node = action(text, className, async () => {
             pressed = node.dataset.focus || "";
@@ -257,6 +257,48 @@ export function createClassRoom(ctx) {
         return node;
     }
 
+    /* The meeting link in the class banner: the teacher adds or changes it, learners join from it. */
+    function meeting(view) {
+        const { course, teaching } = view, node = el("div", "room-meet"), acts = el("div", "room-acts");
+        const link = data.link || ctx.meetingLink(course);
+        const edit = open => { editing = open; pressed = open ? "" : "edit-link"; render(); if (open) root.querySelector('[data-keep="room-link-url"]')?.focus({ preventScroll: true }); };
+        if (teaching && editing) {
+            const url = field("input", 2000, "https://meet.google.com/…", data.link || ""); url.type = "url";
+            const editor = form("room-link", "Save link", [["url", "Zoom, Google Meet or Teams link", url]], async values => {
+                const course = id;
+                await saveClassLink(course, values.url);
+                if (course === id) edit(false);
+                ctx.say("Meeting link saved.");
+            });
+            const send = editor.querySelector('[type="submit"]');
+            send.replaceWith(acts);
+            acts.append(send, button("Cancel", "room-act", "", () => edit(false)));
+            if (data.link) acts.append(button("Remove link", "room-act", "", async () => { await saveClassLink(id, ""); edit(false); ctx.say("Meeting link removed."); }));
+            node.append(editor, el("p", "room-note", "Only learners you accepted can see this link."));
+            return node;
+        }
+        if (link) {
+            acts.append(go(teaching ? "Start Class" : "Join Class", "mkt-btn", "video-filled", link));
+            if (teaching) {
+                const change = button("Edit link", "room-act", "pencil", () => edit(true));
+                change.dataset.focus = "edit-link"; acts.append(change);
+            }
+            let host = ""; try { host = new URL(link).hostname; } catch { /* Shown without its site name. */ }
+            node.append(acts); if (host) node.append(el("p", "room-note", `Meeting on ${host}`));
+            return node;
+        }
+        // Nothing to say until the saved link has loaded, so it never looks missing for a moment.
+        if (!("link" in data)) return null;
+        if (teaching) {
+            const add = button("Add meeting link", "mkt-btn", "link", () => edit(true));
+            add.dataset.focus = "edit-link";
+            node.append(add, el("p", "room-note", "Learners you accepted will join the class from here."));
+            return node;
+        }
+        if (course.mode === "offline") return null;
+        node.append(el("p", "room-note", "Your teacher has not added the meeting link yet."));
+        return node;
+    }
     function hero(view) {
         const { course, next } = view;
         const node = el("div", "room-hero"), media = ctx.media(course), copy = el("div", "room-hero__copy"), chips = el("ul", "room-chips");
@@ -270,6 +312,7 @@ export function createClassRoom(ctx) {
         if (course.startTime) chip("clock", hours(course));
         if (course.mode) chip(course.mode === "online" ? "video" : "map-pin", course.mode === "online" ? "Online" : "In person");
         copy.append(by, title, rating, chips);
+        const meet = meeting(view); if (meet) copy.append(meet);
         const art = el("img", "room-hero__art"); art.src = "../asset/course/room-hero.svg"; art.alt = "";
         node.append(media, copy, art);
         return node;
@@ -297,13 +340,6 @@ export function createClassRoom(ctx) {
             if (done) acts.append(button("Undo", "room-act", "", () => ctx.setLessons(id, done - 1)));
             node.append(acts);
         }
-        return node;
-    }
-    function linkEditor() {
-        const node = panel("Class Link", "link", "Only learners you accepted can see this");
-        const url = field("input", 2000, "https://meet.google.com/…", data.link || ""); url.type = "url"; url.required = false;
-        node.append(form("room-link", "Save link", [["url", "Zoom, Google Meet or Teams link", url]],
-            async values => { await saveClassLink(id, values.url); ctx.say(values.url.trim() ? "Class link saved." : "Class link removed."); }));
         return node;
     }
     function schedule(view) {
@@ -385,7 +421,7 @@ export function createClassRoom(ctx) {
             tabs.append(node);
         });
         main.append(tabs, { attendance, materials, discussion, reviews }[tab](view));
-        side.append(...(teaching ? [linkEditor(), schedule(view)] : [progress(view), schedule(view), teacher(view)]));
+        side.append(...(teaching ? [schedule(view)] : [progress(view), schedule(view), teacher(view)]));
         root.querySelectorAll("form [data-keep]").forEach(node => {
             // Keep what is being typed when other people's changes redraw the page.
             const old = keep[node.dataset.keep];
@@ -404,7 +440,7 @@ export function createClassRoom(ctx) {
         render,
         open(next) {
             if (next === id) return;
-            stop(); stop = () => {}; watching = ""; id = next; tab = "attendance"; filter = "all"; opened = ""; marking = ""; data = {}; failed = {};
+            stop(); stop = () => {}; watching = ""; id = next; tab = "attendance"; filter = "all"; opened = ""; marking = ""; editing = false; data = {}; failed = {};
             root.replaceChildren();
         }
     };
