@@ -28,7 +28,7 @@ function render() {
     if (isDeveloperUser(user)) return card("shield", "This account is for admin work", "The Quick Check account reviews teachers and cannot teach.", link("Review applications", "teacher-applications.html"));
     if (teacher === undefined || application === undefined) return card("loader-2", "Loading your application", "This takes a moment.");
     if (teacher) return location.replace("tutor-check.html?studio=1");
-    if (application?.status === "pending") return card("clock", "Your application is being reviewed", `You applied on ${day(application.appliedAt)}. This page updates as soon as the Quick Check team decides.`, link("Back to Academy", "tutor-check.html"));
+    if (application?.status === "pending") return card("clock", "Your application is being reviewed", `You applied on ${day(application.appliedAt)}. This page updates as soon as the Quick Check team decides.`, link("Back to Market", "tutor-check.html"));
     if (application?.status === "rejected" && !reapplying) {
         const again = document.createElement("button");
         again.type = "button"; again.className = "mkt-btn"; again.textContent = "Update and apply again";

@@ -1,7 +1,7 @@
 import { db } from "./js/firebase-config.js";
 import { onValue, ref } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { watchTeachingRole, watchTeachingProfile, watchCatalog, watchReviews, saveTeachingProfile, clearTeachingProfile, toggleLibrary } from "./js/tutor-service.js?v=20261230-draft";
-import { teachingSummary, courseStats, TUTOR_CATEGORIES, TUTOR_TYPES, rupiah, priceText } from "./js/tutor-model.js?v=20261230-free";
+import { teachingSummary, courseStats, TUTOR_CATEGORIES, TUTOR_TYPES, rupiah, priceText } from "./js/tutor-model.js?v=20261231-market";
 import { safeMediaURL } from "./js/community-model.js";
 
 const $ = id => document.getElementById(id);
@@ -185,7 +185,7 @@ export function createTeacherProfile(onChange) {
         document.querySelector(".profile-page").classList.toggle("teacher-profile", isTeacher);
         document.body.classList.toggle("teacher-profile-view", isTeacher);
         $("profileBack").href = isTeacher ? "tutor-check.html" : "social.html";
-        $("profileBack").textContent = tr(isTeacher ? "← Academy" : "← Explore");
+        $("profileBack").textContent = tr(isTeacher ? "← Market" : "← Explore");
         if (!isTeacher) {
             if (bioCard.parentElement !== bioParent) bioParent.prepend(bioCard);
             $("communityProfileLayout").hidden = false;

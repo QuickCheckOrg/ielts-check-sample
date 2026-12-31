@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore English courses, meet independent teachers and request enrollment through the Quick Check Academy.">
-    <title>Academy | Quick Check</title>
+    <meta name="description" content="Explore English courses, meet independent teachers and request enrollment through the Quick Check Market.">
+    <title>Market | Quick Check</title>
     <link rel="icon" href="../asset/icon/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,9 +23,9 @@
 </head>
 <body class="tutor-page">
     <a class="skip-link" href="#catalog">Skip to courses</a>
-    <script src="site-navbar.js?v=20261231-message"></script>
+    <script src="site-navbar.js?v=20261231-market"></script>
     <main class="marketplace">
-        <h1 id="marketplaceHeading" class="sr-only">Academy</h1>
+        <h1 id="marketplaceHeading" class="sr-only">Market</h1>
         <div class="market-notices">
             <p id="marketStatus" class="market-status" role="status"></p>
             <p id="marketConnectionError" class="error" role="alert" hidden></p>
@@ -164,7 +164,7 @@
             <section id="classRoom" class="my-classes class-room" aria-labelledby="classRoomTitle" hidden></section>
         </div>
         <section id="coursePage" class="course-page" hidden aria-labelledby="coursePageTitle">
-            <div class="course-page-breadcrumb"><button id="backToCatalog" type="button"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Academy</button><span aria-hidden="true">›</span><span id="coursePageTitle"></span></div>
+            <div class="course-page-breadcrumb"><button id="backToCatalog" type="button"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Market</button><span aria-hidden="true">›</span><span id="coursePageTitle"></span></div>
             <div id="courseDetail"></div>
             <section id="courseEditor" class="course-editor" hidden aria-labelledby="editorHeading">
                 <form id="courseForm" novalidate>
@@ -266,7 +266,7 @@
     </nav>
     <dialog id="archiveDialog" class="market-dialog" aria-labelledby="archiveHeading">
         <div class="dialog-heading"><h2 id="archiveHeading">Archive course?</h2><button type="button" data-close aria-label="Close archive confirmation">×</button></div>
-        <p id="archiveCourseName"></p><p>The course will leave the Academy. Existing enrollment requests and reviews remain. Restore it later as a paused course.</p>
+        <p id="archiveCourseName"></p><p>The course will leave the Market. Existing enrollment requests and reviews remain. Restore it later as a paused course.</p>
         <p id="archiveError" class="error" role="alert" hidden></p>
         <button id="archiveCancel" type="button">Cancel</button><button id="archiveConfirm" class="primary" type="button">Archive course</button>
     </dialog>
@@ -310,6 +310,6 @@
             <div id="mediaPreview" class="media-preview" hidden aria-live="polite"></div>
             <label class="checkbox-label"><input name="published" type="checkbox" checked> Published and open for enrollment</label>
     </template>
-    <script type="module" src="tutor-check.js?v=20261231-meet"></script>
+    <script type="module" src="tutor-check.js?v=20261231-market"></script>
 </body>
 </html>

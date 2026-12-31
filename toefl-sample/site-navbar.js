@@ -50,10 +50,10 @@
   const classesPage = marketplacePage && marketplaceParams.get("classes") === "1";
   const topLinks = (role) => link(homeHref(role), "house", "Home", role === "teacher" ? marketplaceStudioPage : pageKey === "dashboard", ' id="qcnavHomeLink"')
     + link("social.html#community", "globe", "Explore", pageKey === "social")
-    + link("tutor-check.html", "graduation-cap", "My Tutor", marketplacePage && !(role === "teacher" ? marketplaceStudioPage : classesPage), marketplacePage ? ' id="browseTab"' : "")
+    + link("tutor-check.html", "graduation-cap", "Market", marketplacePage && !(role === "teacher" ? marketplaceStudioPage : classesPage), marketplacePage ? ' id="browseTab"' : "")
     + (role === "teacher" ? "" : link("tutor-check.html?classes=1", "circle-play", "My Class", classesPage, marketplacePage ? ' id="classesTab"' : ""))
     + link("monitor.html", "activity", "Monitor", pageKey === "monitor", " data-developer-only hidden").replace("</a>", `${monitorBadge}</a>`);
-  // The Academy catalog has no sidebar, so Messages also lives in its account menu.
+  // The Market catalog has no sidebar, so Messages also lives in its account menu.
   const marketplaceAccountLinks = marketplacePage
     ? `<a class="qcnav-account-item" href="message.html" data-message-link="Messages"><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span data-i18n>Messages</span></a>`
     : "";
@@ -90,7 +90,7 @@
          </div>
        </nav>`;
   const studentSidebar = `${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
-       ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
+       ${sideItem("tutor-check.html", "shopping-bag", "Market", false)}
        <div class="qcnav-divider"></div>
        <a class="qcnav-item${cls("today")}" href="study-plan.html"${cur("today")}><span class="qcnav-ico">${calendarIcon}</span><span class="qcnav-text" data-qcnav-today>${todayLabel}</span></a>
        <div class="qcnav-divider"></div>
@@ -111,7 +111,7 @@
        <a class="qcnav-item${cls("developer")}" href="developer.html"${cur("developer")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
        <div class="qcnav-divider"></div>
        ${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
-       ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}
+       ${sideItem("tutor-check.html", "shopping-bag", "Market", false)}
        ${sideItem("social.html#community", "globe", "Explore", pageKey === "social")}
        <a class="qcnav-item${cls("message")}" href="message.html" data-message-link="Message"${cur("message")}><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span class="qcnav-text" data-i18n>Message</span></a>
        ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}`;
@@ -148,7 +148,7 @@
     social: { label: "Social", items: [
       { label: "Messages", icon: "message-circle", href: "message.html" },
       { label: "Explore", icon: "globe", href: "social.html#community" },
-      { label: "Academy", icon: "shopping-bag", href: "tutor-check.html" }
+      { label: "Market", icon: "shopping-bag", href: "tutor-check.html" }
     ] }
   };
   const R = 120;
@@ -158,7 +158,7 @@
   ${dockLink("index.html", "house", "Home", pageKey === "dashboard")}
   ${dockLink("social.html#community", "globe", "Explore", pageKey === "social")}
   ${dockLink("monitor.html", "activity", "Monitor", pageKey === "monitor")}
-  ${dockLink("tutor-check.html", "shopping-bag", "Academy", marketplacePage)}
+  ${dockLink("tutor-check.html", "shopping-bag", "Market", marketplacePage)}
   ${dockLink("profile.html", "user", "Profile", pageKey === "profile")}
 </nav>`
     : role === "teacher"

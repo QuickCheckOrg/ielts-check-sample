@@ -82,7 +82,7 @@ export function courseFaq(input, { draft = false } = {}) {
         input.price === 0 ? { question: "How do I join this course?", answer: "Choose Join for Free. You are in straight away, without waiting for approval." }
             : { question: "How do I join this course?", answer: "Choose Book a Class to send an enrollment request. The teacher will follow up about the schedule." },
         input.price === 0 ? { question: "Do I need to pay?", answer: "No. This class is free." }
-            : { question: "Do I pay on this page?", answer: "No. The Academy does not process payments. Confirm payment and class arrangements directly with the teacher." },
+            : { question: "Do I pay on this page?", answer: "No. The Market does not process payments. Confirm payment and class arrangements directly with the teacher." },
         { question: "Where can I see the schedule?", answer: input.schedule || "The teacher has not added schedule details yet." }
     ];
     const source = input.faq ?? {};

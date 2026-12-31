@@ -50,7 +50,7 @@ exports.createEnrollmentRequest = onCall({ region: FUNCTION_REGION, maxInstances
 
     const requestId = `${courseId}_${auth.uid}`;
     const requestRef = db().ref(`tutor_requests/${requestId}`);
-    if ((await requestRef.get()).exists()) throw new HttpsError("already-exists", "You already requested this course. Check My classes in the Academy.");
+    if ((await requestRef.get()).exists()) throw new HttpsError("already-exists", "You already requested this course. Check My classes in the Market.");
     const capacity = Number.isSafeInteger(course.maxStudents) && course.maxStudents > 0 ? course.maxStudents : 0;
     await reserveCourseSeat(courseId, requestId, capacity);
 
@@ -61,7 +61,7 @@ exports.createEnrollmentRequest = onCall({ region: FUNCTION_REGION, maxInstances
         ...(agreement ? { agreement } : {})
     }, undefined, false);
     if (result.committed) return { requestId, status };
-    if (result.snapshot.exists()) throw new HttpsError("already-exists", "You already requested this course. Check My classes in the Academy.");
+    if (result.snapshot.exists()) throw new HttpsError("already-exists", "You already requested this course. Check My classes in the Market.");
     await releaseCourseSeat(courseId, requestId);
     throw new HttpsError("aborted", "Your enrollment request could not be saved. Please try again.");
 });
