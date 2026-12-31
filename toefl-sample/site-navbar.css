@@ -503,6 +503,7 @@ html[data-theme="dark"] .qcnav-teach-free p { color: #bfd0d5; }
 .qcnav-program-menu { position: absolute; top: 41px; left: 14px; right: 14px; display: grid; gap: 2px; padding: 5px; border: 1px solid var(--qc-line); border-radius: 11px; background: #fff; box-shadow: 0 14px 32px #0b3f3a24; }
 .qcnav-program-menu a { display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 10px; border-radius: 8px; color: #465a76; font-size: 13px; font-weight: 500; text-decoration: none; }
 .qcnav-program-menu a:is(:hover, :focus-visible, [aria-current]) { background: #e5f5f3; color: #0c7a74; outline: none; }
+.qcnav-program-off { display: flex; align-items: center; min-height: 34px; padding: 0 10px; color: #8d9bb0; font-size: 13px; font-weight: 500; cursor: not-allowed; user-select: none; }
 .qcnav-program-menu .lucide { width: 15px; height: 15px; }
 .is-student .qcnav-item { box-sizing: border-box; color: #465a76; font-weight: 500; }
 .is-student .qcnav-item:hover { background: #f1f8f8; color: #0c7a74; font-weight: 500; }
@@ -521,6 +522,7 @@ html[data-theme="dark"] .qcnav-program summary { border-color: #2a3f45; backgrou
 html[data-theme="dark"] .qcnav-program-caret { color: #a9bcc3; }
 html[data-theme="dark"] .qcnav-program-menu { background: #18292d; box-shadow: 0 14px 32px #00000066; }
 html[data-theme="dark"] .qcnav-program-menu a { color: #c3d4d8; }
+html[data-theme="dark"] .qcnav-program-off { color: #6f858c; }
 html[data-theme="dark"] .is-student .qcnav-item { color: #c3d4d8; }
 html[data-theme="dark"] :is(.is-student .qcnav-item:is(:hover, .active), .qcnav-program-menu a:is(:hover, :focus-visible, [aria-current])) { background: #16302f; color: #5fd4c4; }
 html[data-theme="dark"] .is-student .qcnav-label, html[data-theme="dark"] .qcnav-date { color: #93a9b0; }

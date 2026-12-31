@@ -118,7 +118,7 @@
 .hub-page .hub-brand { width: 235px; box-sizing: border-box; height: 100%; display: flex; align-items: center; justify-content: center; border-right: 1px solid #e2eef0; flex: none; }
 .hub-page .hub-brand img { height: 60px; margin: -10px 0; width: auto; display: block; }
 .hub-page .hub-brand span, .hub-page .hub-brand { font-size: 0; }
-.hub-page .hub-sidebar { background: #fff; border-right: 1px solid #e2eef0; top: 0; }
+.hub-page .hub-sidebar { background: #fff; border-right: 1px solid #e2eef0; top: 70px; } /* below the fixed top bar */
 body.hub-page .hub-sidebar.is-student { width: 235px; box-sizing: border-box; font-family: "Plus Jakarta Sans", sans-serif; }
 .hub-page .hub-sidebar .qcnav-collapse { width: 34px; height: 34px; border: 1px solid #e2eef0; border-radius: 9px; background: #fff; display: grid; place-items: center; cursor: pointer; color: #4e6070; }
 .hub-page .hub-sidebar .qcnav-collapse svg { width: 18px; height: 18px; }

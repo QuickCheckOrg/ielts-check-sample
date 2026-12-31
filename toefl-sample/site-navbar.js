@@ -94,7 +94,11 @@
       <summary><i data-lucide="book-text"></i><span>TOEFL ITP</span><svg class="qcnav-program-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.6 1h8.8a.8.8 0 0 1 .6 1.3L6.6 7.2a.8.8 0 0 1-1.2 0L1 2.3A.8.8 0 0 1 1.6 1z" fill="currentColor"/></svg></summary>
       <div class="qcnav-program-menu">
         <a href="index.html" aria-current="true"><span>TOEFL ITP</span><i data-lucide="check"></i></a>
-        <a href="../index.html"><span>IELTS</span></a>
+        <span class="qcnav-program-off" aria-disabled="true">TOEFL iBT</span>
+        <span class="qcnav-program-off" aria-disabled="true">IELTS</span>
+        <span class="qcnav-program-off" aria-disabled="true">TOEIC</span>
+        <span class="qcnav-program-off" aria-disabled="true">GRE</span>
+        <span class="qcnav-program-off" aria-disabled="true">GMAT</span>
       </div>
     </details>`;
   const studentSidebar = `${sideItem("index.html", "house", "Home", pageKey === "dashboard").replace('<i data-lucide="house"></i>', homeIcon)}
