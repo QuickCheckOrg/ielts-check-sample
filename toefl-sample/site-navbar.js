@@ -26,7 +26,8 @@
     "apply-teacher.html": "apply",
     "teacher-applications.html": "monitor",
     "reported-posts.html": "monitor",
-    "monitor.html": "monitor"
+    "monitor.html": "monitor",
+    "developer.html": "developer"
   };
   const pageKey = shellPages[page] || "";
 
@@ -107,7 +108,7 @@
        <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
   const sidebarTitle = (role) => role === "admin" ? "Admin" : role === "teacher" ? "Quick Check" : "TOEFL ITP";
   const adminSidebar = `<a class="qcnav-item${cls("monitor")}" href="monitor.html"${cur("monitor")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="activity"></i></span><span class="qcnav-text" data-i18n>Monitor</span></a>
-       <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
+       <a class="qcnav-item${cls("developer")}" href="developer.html"${cur("developer")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
        <div class="qcnav-divider"></div>
        ${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
        ${sideItem("tutor-check.html", "shopping-bag", "Academy", false)}

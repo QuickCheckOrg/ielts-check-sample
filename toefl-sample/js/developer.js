@@ -24,7 +24,7 @@ const MODULE_CONFIG = {
         label: "Reading"
     }
 };
-const MONTH_LABELS = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+const MONTH_LABELS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MODULES = ["listening", "structure", "reading"];
 let sectionSets = [];
 let pendingMaterialTopicId = "";
@@ -530,8 +530,8 @@ function updateSyncStatus(online) {
     const el = document.getElementById("syncStatus");
     if (!el) return;
     el.style.display = "block";
-    el.textContent = online ? "☁ Synced" : "⚡ Offline – local only";
-    el.style.background = online ? "#1764aa" : "#a05800";
+    el.textContent = online ? "Synced" : "Offline – saved on this device only";
+    el.style.background = online ? "#0b6d7a" : "#a05800";
     el.style.color = "#fff";
     clearTimeout(el._hideTimer);
     el._hideTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
@@ -643,7 +643,7 @@ function toggleExplanationOptions(force) {
 }
 
 function toggleCreateOptions(force) {
-    const menu = document.querySelector(".create-stack");
+    const menu = document.getElementById("createOptions");
     if (!menu) return;
     if (typeof force === "boolean") {
         menu.classList.toggle("show", force);
@@ -759,8 +759,8 @@ function renderModuleOverview() {
             <article class="module-pill ${moduleId}">
                 <div class="pill-head">${MODULE_CONFIG[moduleId].icon} ${MODULE_CONFIG[moduleId].label}</div>
                 <div class="pill-body">
-                    <small>${savedSet ? `${savedSet.difficultyLabel} · ${savedSet.displayDate}` : "No set metadata yet"}</small>
-                    <strong>${moduleSets.length > 0 ? `${moduleSets.length} Set(s)` : "Draft"}</strong>
+                    <small>${savedSet ? `${savedSet.difficultyLabel} · ${savedSet.displayDate}` : "No sets yet"}</small>
+                    <strong>${moduleSets.length > 0 ? `${moduleSets.length} ${moduleSets.length === 1 ? "set" : "sets"}` : "Draft"}</strong>
                 </div>
             </article>
         `;
@@ -820,7 +820,6 @@ function renderLibrary() {
     host.innerHTML = visibleSets.map((item) => {
         const normalizedDate = normalizeDateKey(item.setDate || "");
         const metadataSetDateLabel = item.setDate ? item.displayDate : "-";
-        const compactSetDateLabel = formatCompactSetDate(item.setDate);
 
         // Focus is stored in mixed case ("partA" vs "parta") and every set gets a default difficulty,
         // so compare focus case-insensitively and only check difficulty when the option defines one.
@@ -842,7 +841,7 @@ function renderLibrary() {
             <div class="card-body">
                 <h3>${headerTitle}</h3>
                 <div class="meta">
-                    <span><img src="../asset/icon/pin.png" style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"> Set Date: ${escapeHtml(metadataSetDateLabel)}</span>
+                    <span>Set date: ${escapeHtml(metadataSetDateLabel)}</span>
                     <span>Difficulty: ${escapeHtml(item.difficultyLabel)}</span>
                     ${item.focus ? `<span>Focus: ${escapeHtml(item.focus)}</span>` : ""}
                     <span>ID: ${escapeHtml(item.setId || "-")}</span>
@@ -851,11 +850,11 @@ function renderLibrary() {
                 <div class="actions">
                     <a class="btn-mini edit" href="${buildEditorUrl(item.module, item.setDate, item.setId, currentTestType, { focus: item.focus, difficulty: item.difficulty })}">Open Editor</a>
                     <label class="btn-mini date date-picker-trigger" aria-label="Set date for ${escapeHtml(item.label)} set">
-                        <span>Set Date: ${escapeHtml(compactSetDateLabel)}</span>
+                        <span>${normalizedDate ? "Change date" : "Set date"}</span>
                         <input type="date" value="${escapeHtml(normalizedDate)}" onchange="handleLibrarySetDateChange('${escapeHtml(item.setId)}', '${escapeHtml(item.module)}', this.value)">
                     </label>
                     <a class="btn-mini open" href="study-plan.html?year=${item.year ?? new Date().getFullYear()}&month=${item.monthIndex ?? new Date().getMonth()}">Schedule</a>
-                    <button class="btn-mini" style="background:#d64545;color:#fff;border:none;cursor:pointer;" onclick="deleteSet('${item.setId}', '${item.module}')">Delete</button>
+                    <button type="button" class="btn-mini delete" onclick="deleteSet('${item.setId}', '${item.module}')">Delete</button>
                 </div>
             </div>
         </article>
@@ -932,10 +931,10 @@ function renderMonthCalendar() {
             <button class="${cardClass}${activeClass}" type="button" data-month-index="${monthIndex}" data-year="${year}">
                 <div class="month-head">
                     <strong>${monthLabel}</strong>
-                    <span class="arrow">➜</span>
+                    <i class="ti ti-chevron-right arrow" aria-hidden="true"></i>
                 </div>
                 <div class="month-ratio">${ratio}</div>
-                <div class="month-note">Scheduled set days for ${year}</div>
+                <div class="month-note">days</div>
                 <div class="month-status">${statusLabel}</div>
             </button>
         `;
@@ -1084,10 +1083,10 @@ function openDeveloperSignIn() {
 
 function renderPackageSyncChip() {
     const states = {
-        "signed-out": ["signed-out", "🔒 Sign in to save packages to Firebase"],
-        synced: ["synced", "☁️ Packages saved in Firebase"],
-        error: ["error", "⚠️ Firebase sync failed · retry"],
-        idle: ["idle", "⏳ Syncing packages…"]
+        "signed-out": ["signed-out", '<i class="ti ti-lock" aria-hidden="true"></i>Sign in to save packages to Firebase'],
+        synced: ["synced", '<i class="ti ti-cloud-check" aria-hidden="true"></i>Packages saved in Firebase'],
+        error: ["error", '<i class="ti ti-alert-triangle" aria-hidden="true"></i>Firebase sync failed · retry'],
+        idle: ["idle", '<i class="ti ti-refresh" aria-hidden="true"></i>Syncing packages…']
     };
     const [cls, label] = states[practicePackageSyncState] || states.idle;
     return `<button type="button" class="package-sync-chip ${cls}" id="packageSyncChip">${label}</button>`;
@@ -1389,10 +1388,9 @@ function renderMonthDetail(year, monthIndex) {
                     <div class="day-no">${day}</div>
                     <div class="month-actions">
                         <div class="month-action locked-note">
-                            <span>🔒 ${ownerLabel} day</span>
+                            <span><i class="ti ti-lock" aria-hidden="true"></i> ${ownerLabel} day</span>
                         </div>
                     </div>
-                    <div class="detail-note">Reserved for ${ownerLabel} only</div>
                 </article>
             `);
             continue;
@@ -1444,11 +1442,12 @@ function renderMonthDetail(year, monthIndex) {
                 <h3>${monthLabel} ${year}</h3>
                 <div class="month-detail-meta">
                     <span>Scheduled ${ratio}</span>
-                    <span>${completeDays} fully-covered day(s)</span>
+                    <span>${completeDays} ${completeDays === 1 ? "day" : "days"} complete</span>
                 </div>
             </div>
-            <div class="detail-note">Open any day to route into Listening, Structure, or Reading with that date prefilled.</div>
+            <div class="detail-note">Create or open a section from any day. Its date is filled in for you.</div>
         </div>
+        <div class="month-weekdays" aria-hidden="true">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => `<span>${name}</span>`).join("")}</div>
         <div class="month-detail-grid">
             ${dayCards.join("")}
         </div>
