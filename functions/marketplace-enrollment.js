@@ -89,11 +89,13 @@ exports.changeEnrollmentRequest = onCall({ region: FUNCTION_REGION, maxInstances
         reservedNow = await reserveCourseSeat(current.courseId, requestId, capacity);
     }
     const result = await requestRef.transaction(value => {
-        if (!value || value.status !== "pending") return;
+        // Let Firebase retry an empty local cache with the current server record.
+        if (value === null) return null;
+        if (value.status !== "pending") return;
         if (status === "cancelled" ? value.studentId !== auth.uid : value.teacherId !== auth.uid) return;
         return { ...value, status, updatedAt: Date.now() };
     }, undefined, false);
-    if (!result.committed) {
+    if (!result.committed || !result.snapshot.exists()) {
         if (reservedNow) {
             const latest = (await requestRef.get()).val();
             if (latest?.status !== "accepted") await releaseCourseSeat(current.courseId, requestId);

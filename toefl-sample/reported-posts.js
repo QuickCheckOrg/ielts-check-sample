@@ -55,7 +55,7 @@ function content(group) {
     const attached = media(post);
     if (attached) box.append(attached);
     if (group.excerpt && !String(post.body).startsWith(group.excerpt)) box.append(el("p", "apply-hint", `The post was edited after the report. It said: ${group.excerpt}`));
-    if (group.status === "open" && post.deletedAt) box.append(el("p", "apply-hint", "The author has already deleted this post."));
+    if (group.status === "open" && post.deletedAt) box.append(el("p", "apply-hint", "This post is already down, so nobody can see it in Explore. Close the report to finish."));
     return box;
 }
 async function decide(group, action) {
@@ -100,6 +100,8 @@ function report(group) {
             : "Take this post down? Everyone stops seeing it, and it cannot be put back from here."));
         button("Yes, take it down", "mkt-btn report-remove", () => decide(group, "remove"));
         button("Cancel", "mkt-btn mkt-btn--outline", () => redraw(""));
+    } else if (kind(group) === "post" && !isPrivate(group) && posts.get(group.postLocation)?.deletedAt) {
+        button(busy === group.key ? "Saving…" : "Close the report", "mkt-btn", () => decide(group, "remove"));
     } else {
         button(busy === group.key ? "Saving…" : `Take the ${kind(group)} down`, "mkt-btn report-remove", () => redraw(group.key));
         button("Keep it", "mkt-btn mkt-btn--outline", () => decide(group, "dismiss"));
