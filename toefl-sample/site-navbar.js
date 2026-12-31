@@ -105,8 +105,8 @@
        <div class="qcnav-divider"></div>
        <a class="qcnav-item" href="../ielts/calendar.html"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
        <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
-  const adminSidebar = `<div class="qcnav-label" data-i18n>Admin</div>
-       <a class="qcnav-item${cls("monitor")}" href="monitor.html"${cur("monitor")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="activity"></i></span><span class="qcnav-text" data-i18n>Monitor</span></a>
+  const sidebarTitle = (role) => role === "admin" ? "Admin" : role === "teacher" ? "Quick Check" : "TOEFL ITP";
+  const adminSidebar = `<a class="qcnav-item${cls("monitor")}" href="monitor.html"${cur("monitor")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="activity"></i></span><span class="qcnav-text" data-i18n>Monitor</span></a>
        <a class="qcnav-item" href="developer.html" data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
        <div class="qcnav-divider"></div>
        ${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
@@ -244,7 +244,7 @@
 <div class="qcnav-scrim" id="qcnavScrim"></div>
 <aside class="qcnav-sidebar" id="qcnavSidebar" aria-label="${marketplacePage || navRole !== "student" ? "Quick Check navigation" : "TOEFL navigation"}" data-i18n-attr="aria-label">
   <div class="qcnav-sidebar-top">
-    <span class="qcnav-label" id="qcnavSidebarLabel">${navRole !== "student" ? "Quick Check" : "TOEFL ITP"}</span>
+    <span class="qcnav-label" id="qcnavSidebarLabel">${sidebarTitle(navRole)}</span>
     <button class="qcnav-collapse" id="qcnavCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
   </div>
   ${sidebarFor(navRole)}
@@ -411,7 +411,7 @@ ${dockFor(navRole)}</div>`;
       top.insertAdjacentHTML("afterend", sidebarFor(role));
       sidebar.setAttribute("aria-label", tr(quickChrome ? "Quick Check navigation" : "TOEFL navigation"));
     }
-    doc.getElementById("qcnavSidebarLabel").textContent = role !== "student" ? "Quick Check" : "TOEFL ITP";
+    doc.getElementById("qcnavSidebarLabel").textContent = tr(sidebarTitle(role));
     doc.querySelector(".qcnav-dock").outerHTML = dockFor(role);
     bindDock();
     doc.querySelectorAll("[data-developer-only]").forEach((el) => { el.hidden = !developerAccess; });
