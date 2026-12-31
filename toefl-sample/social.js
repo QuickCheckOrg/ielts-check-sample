@@ -20,7 +20,7 @@ window.QCPrefs?.addTranslations("id", {
     "Learning keywords": "Kata kunci pembelajaran",
     "Choose up to three topics (optional).": "Pilih hingga tiga topik (opsional).",
     "{count} / 3 selected": "{count} / 3 dipilih",
-    "Based on eight survey preferences: goals, target level, partner age, partner gender, learning style, test timeline, skills and practice time. Missing answers score zero.": "Berdasarkan delapan preferensi survei: tujuan, target tingkat, usia teman, gender teman, gaya belajar, target waktu ujian, keterampilan, dan waktu latihan. Jawaban kosong bernilai nol.",
+    "Based on eight survey answers: goals, English level, age, gender, learning style, test timeline, skills and practice time. Missing answers score zero.": "Berdasarkan delapan jawaban survei: tujuan, tingkat bahasa Inggris, usia, gender, gaya belajar, target waktu ujian, keterampilan, dan waktu latihan. Jawaban kosong bernilai nol.",
     "Following": "Mengikuti", "Follow": "Ikuti", "Unfollow": "Berhenti mengikuti", "Followed.": "Diikuti.", "Unfollowed.": "Tidak lagi diikuti.", "Global": "Global", "Recommended": "Rekomendasi",
     "Refresh recommendations": "Perbarui rekomendasi",
     "Edit learning preferences": "Edit preferensi belajar",
@@ -814,7 +814,7 @@ function recommendationSection(type, rows) {
             profile.href = `profile.html?uid=${encodeURIComponent(item.id)}`;
             profile.append(avatar(item.profile), element("h3", "", item.profile.displayName));
             const match = element("p", "explore-match", tr("{score}% practice match", { score: item.matchingScore }));
-            const explanation = tr("Based on eight survey preferences: goals, target level, partner age, partner gender, learning style, test timeline, skills and practice time. Missing answers score zero.");
+            const explanation = tr("Based on eight survey answers: goals, English level, age, gender, learning style, test timeline, skills and practice time. Missing answers score zero.");
             match.title = explanation;
             const connect = element("a", "primary-button", tr("Connect"));
             connect.href = `message.html?to=${encodeURIComponent(item.id)}`;

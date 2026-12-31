@@ -16,8 +16,13 @@ const PRACTICE_OPTIONS = Object.freeze({
     skills: ["Speaking", "Listening", "Pronunciation", "Vocabulary", "Grammar", "Writing"],
     styles: ["Voice Call", "Video Call", "Text Conversation", "One-on-One Practice"],
     timeline: ["Within 1 Month", "1-3 Months", "3-6 Months", "6-12 Months", "More Than 1 Year", "No Specific Timeline"],
-    activity: ["00:01-04:00", "04:01-08:00", "08:01-12:00", "12:01-16:00", "16:01-20:00", "20:01-24:00"]
+    activity: ["00:01-04:00", "04:01-08:00", "08:01-12:00", "12:01-16:00", "16:01-20:00", "20:01-24:00"],
+    // About the learner; the fields above without "my" describe the partner they want.
+    myLevel: ["A1", "A2", "B1", "B2", "C1", "C2"],
+    myAge: ["16-18", "19-21", "22-25", "26-30", "31+"],
+    myGender: ["Man", "Woman", "Prefer not to say"]
 });
+const SELF_FIELDS = Object.freeze(["myLevel", "myAge", "myGender"]);
 const MATCH_WEIGHTS = Object.freeze({ goals: 20, level: 17, age: 16, gender: 15, styles: 13, timeline: 9, skills: 5, activity: 5 });
 const LEGACY_OPTIONS = Object.freeze({ level: ["Beginner", "Intermediate", "Advanced"], styles: ["Group Discussion"] });
 const WEIGHTS = Object.freeze({ view: 5, save: 4, share: 3, comment: 2, like: 1 });
@@ -38,7 +43,7 @@ function preferences(input) {
             new Set(values).size !== values.length || values.some(value => !options.includes(value))) throw new TypeError(`Choose valid practice ${field}.`);
         result[field] = values;
     }
-    for (const field of ["level", "age", "gender", "timeline"]) {
+    for (const field of ["level", "age", "gender", "timeline", ...SELF_FIELDS]) {
         const value = input[field] ?? "";
         if (typeof value !== "string" || (value && ![...PRACTICE_OPTIONS[field], ...(LEGACY_OPTIONS[field] || [])].includes(value))) throw new TypeError(`Choose a valid practice ${field}.`);
         result[field] = value;
@@ -49,11 +54,18 @@ const overlap = (a = [], b = []) => {
     const union = new Set([...a, ...b]);
     return union.size ? a.filter(value => b.includes(value)).length / union.size : 0;
 };
+// How well b suits what a is looking for. Level, age and gender compare a's wish with who b is.
 function matchingBreakdown(a, b) {
+    const wanted = { level: b.myLevel, age: b.myAge, gender: a.gender === "All gender" ? a.gender : b.myGender, timeline: b.timeline };
     return Object.fromEntries(Object.entries(MATCH_WEIGHTS).map(([field, weight]) => [
-        field, weight * (["goals", "styles", "skills", "activity"].includes(field)
-            ? overlap(a[field], b[field]) : Number(Boolean(a[field]) && a[field] === b[field]))
+        field, weight * (field in wanted
+            ? Number(Boolean(a[field]) && a[field] === wanted[field]) : overlap(a[field], b[field]))
     ]));
+}
+// Learners aged 16-18 are only recommended to each other, never to or with adults or people who left age blank.
+const MINOR_AGE = "16-18";
+function canRecommend(a, b) {
+    return (a.myAge === MINOR_AGE) === (b.myAge === MINOR_AGE);
 }
 function matchingScore(a, b) {
     return Math.round(Object.values(matchingBreakdown(a, b)).reduce((sum, value) => sum + value, 0));
@@ -93,4 +105,4 @@ function mixFeed(pools, limit = 30) {
     }
     return result;
 }
-module.exports = { KEYWORDS, PRACTICE_OPTIONS, MATCH_WEIGHTS, WEIGHTS, keywords, preferences, matchingBreakdown, matchingScore, learningScore, engagement, networkScore, mixFeed };
+module.exports = { KEYWORDS, PRACTICE_OPTIONS, SELF_FIELDS, MATCH_WEIGHTS, canRecommend, WEIGHTS, keywords, preferences, matchingBreakdown, matchingScore, learningScore, engagement, networkScore, mixFeed };

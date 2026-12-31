@@ -1,6 +1,6 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getExploreSetup, saveExplorePreferences } from "./js/explore-service.js?v=20261110-eight-factor";
+import { getExploreSetup, saveExplorePreferences } from "./js/explore-service.js?v=20270101-match";
 
 window.QCPrefs?.addTranslations("id", {
     "Account settings": "Pengaturan akun", "Your learning journey": "Perjalanan belajar Anda",
@@ -14,12 +14,15 @@ window.QCPrefs?.addTranslations("id", {
     "Skipping leaves your saved preferences unchanged. You can finish later in account settings.": "Melewati tidak mengubah preferensi tersimpan. Anda dapat menyelesaikannya di pengaturan akun.",
     "Goals": "Tujuan", "Level": "Tingkat", "Skills": "Keterampilan", "Learning style": "Gaya belajar", "Privacy": "Privasi",
     "Partner age": "Usia teman latihan", "Partner gender": "Gender teman latihan", "Test timeline": "Target waktu ujian", "Practice time": "Waktu latihan",
-    "What level would you like to practice at?": "Pada tingkat apa Anda ingin berlatih?",
-    "Choose your target practice level. Matching compares the same survey choices, not a tested ability.": "Pilih target tingkat latihan. Kecocokan membandingkan pilihan survei yang sama, bukan kemampuan yang diuji.",
+    "About you": "Tentang Anda", "Tell us a little about you.": "Ceritakan sedikit tentang Anda.",
+    "This helps us match you with people looking for someone like you. Your age and gender are never shown to other learners.": "Ini membantu kami mencocokkan Anda dengan orang yang mencari teman seperti Anda. Usia dan gender Anda tidak pernah ditampilkan kepada pelajar lain.",
+    "Your English level": "Tingkat bahasa Inggris Anda", "Your age": "Usia Anda", "Your gender": "Gender Anda", "Prefer not to say": "Tidak ingin menyebutkan",
+    "Partner level": "Tingkat teman latihan", "What level should your practice partner be?": "Tingkat apa yang Anda inginkan untuk teman latihan?",
+    "Choose the English level you would like your partner to have.": "Pilih tingkat bahasa Inggris yang Anda inginkan untuk teman latihan.",
     "Which partner age band do you prefer?": "Rentang usia teman latihan apa yang Anda pilih?",
-    "Choose a preferred age band, or answer later. This is a preference, not your date of birth.": "Pilih rentang usia yang disukai, atau jawab nanti. Ini preferensi, bukan tanggal lahir Anda.",
+    "Learners aged 16-18 are only matched with each other.": "Pelajar berusia 16-18 tahun hanya dicocokkan satu sama lain.",
     "Which partner gender do you prefer?": "Gender teman latihan apa yang Anda pilih?",
-    "Choose a preference, or answer later. This does not describe your own gender.": "Pilih preferensi, atau jawab nanti. Ini bukan gender Anda sendiri.",
+    "Choose who you would feel comfortable practicing with.": "Pilih teman latihan yang membuat Anda nyaman.",
     "When are you aiming to take a test?": "Kapan Anda berencana mengikuti ujian?",
     "Choose your target timeline, including no specific timeline.": "Pilih target waktu, termasuk tanpa target tertentu.",
     "When do you usually practice?": "Kapan Anda biasanya berlatih?",
@@ -32,15 +35,13 @@ window.QCPrefs?.addTranslations("id", {
     "{level} (previous selection)": "{level} (pilihan sebelumnya)",
     "What are you working toward?": "Apa tujuan belajar Anda?",
     "Choose the goals that matter to you. Choose more than one if you like.": "Pilih tujuan yang penting bagi Anda. Anda boleh memilih lebih dari satu.",
-    "Where are you starting?": "Bagaimana kemampuan Anda saat ini?",
-    "Choose the level that best describes your English today. This is not a test.": "Pilih tingkat bahasa Inggris Anda saat ini. Ini bukan tes.",
     "What would you like to practice?": "Apa yang ingin Anda latih?",
     "Choose the skills you want to build with a practice partner.": "Pilih keterampilan yang ingin Anda latih bersama teman.",
     "How do you like to learn?": "Bagaimana Anda suka belajar?",
     "Choose the ways you feel comfortable practicing.": "Pilih cara berlatih yang membuat Anda nyaman.",
     "You decide what to share.": "Anda menentukan apa yang dibagikan.",
     "Both options are optional. Your preferences stay private unless you choose partner discovery.": "Kedua pilihan opsional. Preferensi tetap pribadi kecuali Anda mengaktifkan penemuan teman latihan.",
-    "Recommend me as a practice partner. My selected practice preferences will be shown to signed-in learners.": "Rekomendasikan saya sebagai teman latihan. Preferensi latihan saya ditampilkan kepada pelajar yang masuk.",
+    "Recommend me as a practice partner. Signed-in learners will see my level, goals, skills and learning style.": "Rekomendasikan saya sebagai teman latihan. Pelajar yang masuk akan melihat tingkat, tujuan, keterampilan, dan gaya belajar saya.",
     "Personalize recommendations using posts I view for more than 10 seconds or videos I finish.": "Personalisasi rekomendasi dari postingan yang saya lihat lebih dari 10 detik atau video yang saya selesaikan.",
     "Off by default. Likes, comments, saves and shares still inform recommendations. Turning this off stops viewing events and excludes previous views from your learning interests.": "Nonaktif secara bawaan. Suka, komentar, simpan, dan bagikan tetap memengaruhi rekomendasi. Menonaktifkan ini menghentikan pencatatan tampilan dan mengecualikan tampilan sebelumnya dari minat belajar Anda.",
     "Step {step} of {total}": "Langkah {step} dari {total}", "{count} selected": "{count} dipilih",
@@ -60,18 +61,24 @@ const $ = id => document.getElementById(id);
 const tr = (text, vars) => window.QCPrefs?.t(text, vars) || text.replace(/\{(\w+)\}/g, (_, key) => vars?.[key] ?? "");
 const steps = [
     { key: "goals", label: "Goals", title: "What are you working toward?", help: "Choose the goals that matter to you. Choose more than one if you like." },
-    { key: "level", label: "Level", title: "What level would you like to practice at?", help: "Choose your target practice level. Matching compares the same survey choices, not a tested ability." },
-    { key: "age", label: "Partner age", title: "Which partner age band do you prefer?", help: "Choose a preferred age band, or answer later. This is a preference, not your date of birth." },
-    { key: "gender", label: "Partner gender", title: "Which partner gender do you prefer?", help: "Choose a preference, or answer later. This does not describe your own gender." },
+    { key: "about", label: "About you", title: "Tell us a little about you.", help: "This helps us match you with people looking for someone like you. Your age and gender are never shown to other learners.",
+        fields: [["myLevel", "Your English level"], ["myAge", "Your age"], ["myGender", "Your gender"]] },
+    { key: "level", label: "Partner level", title: "What level should your practice partner be?", help: "Choose the English level you would like your partner to have." },
+    { key: "age", label: "Partner age", title: "Which partner age band do you prefer?", help: "Learners aged 16-18 are only matched with each other." },
+    { key: "gender", label: "Partner gender", title: "Which partner gender do you prefer?", help: "Choose who you would feel comfortable practicing with." },
     { key: "styles", label: "Learning style", title: "How do you like to learn?", help: "Choose the ways you feel comfortable practicing." },
     { key: "timeline", label: "Test timeline", title: "When are you aiming to take a test?", help: "Choose your target timeline, including no specific timeline." },
     { key: "skills", label: "Skills", title: "What would you like to practice?", help: "Choose the skills you want to build with a practice partner." },
     { key: "activity", label: "Practice time", title: "When do you usually practice?", help: "Choose your usual local-time activity slots. Matching compares selected slots, not measured attendance or timezone-adjusted availability." },
     { key: "privacy", label: "Privacy", title: "You decide what to share.", help: "Both options are optional. Your preferences stay private unless you choose partner discovery." }
 ];
-const singleFields = ["level", "age", "gender", "timeline"];
+const singleFields = ["level", "age", "gender", "timeline", "myLevel", "myAge", "myGender"];
+// Most steps ask one question; "about" asks three.
+const fieldsOf = entry => entry.fields || [[entry.key, entry.label]];
 const levelLabels = { A1: "A1 - Beginner", A2: "A2 - Elementary", B1: "B1 - Intermediate", B2: "B2 - Upper Intermediate", C1: "C1 - Advanced", C2: "C2 - Proficient" };
 const optionLabel = value => levelLabels[value] ? tr(levelLabels[value]) : tr(value);
+// Learners aged 16-18 are only matched with each other, so each side is only offered ages it can match.
+const allowedAge = value => (value === "16-18") === (values.myAge === "16-18");
 let currentUser, generation = 0, step = 0, data = null, values = null, busy = false;
 const params = new URLSearchParams(location.search);
 const destination = () => params.get("from") === "profile" ? "profile.html" : params.get("from") === "explore" ? "social.html#community" :
@@ -92,7 +99,7 @@ function validData(result) {
         typeof result.preferences.viewTracking === "boolean" && typeof result.preferences.discoverable === "boolean" &&
         ["goals", "skills", "styles", "activity"].every(key => Array.isArray(result.preferences[key])) &&
         singleFields.every(key => typeof result.preferences[key] === "string") &&
-        steps.slice(0, -1).every(({ key }) => Array.isArray(result.practiceOptions?.[key]) && result.practiceOptions[key].every(value => typeof value === "string"));
+        steps.slice(0, -1).flatMap(fieldsOf).every(([key]) => Array.isArray(result.practiceOptions?.[key]) && result.practiceOptions[key].every(value => typeof value === "string"));
 }
 function setBusy(value) {
     busy = value;
@@ -104,7 +111,7 @@ function setBusy(value) {
 }
 function updateNext() {
     const key = steps[step].key;
-    const count = key === "privacy" ? 0 : singleFields.includes(key) ? Number(Boolean(values?.[key])) : values?.[key]?.length || 0;
+    const count = key === "privacy" ? 0 : fieldsOf(steps[step]).reduce((sum, [field]) => sum + (singleFields.includes(field) ? Number(Boolean(values?.[field])) : values?.[field]?.length || 0), 0);
     $("setupNext").disabled = busy || !values || (key !== "privacy" && count === 0);
     $("setupNextLabel").textContent = tr(busy ? "Saving..." : step === steps.length - 1 ? "Save preferences" : "Continue");
     $("selectionHint").textContent = key === "privacy" ? "" : count ? tr("{count} selected", { count }) : tr("Choose at least one option to continue, or skip setup.");
@@ -113,7 +120,7 @@ function render(focus = true) {
     const current = steps[step];
     $("stepTitle").textContent = tr(current.title);
     $("stepHelp").textContent = tr(current.help);
-    $("stepCount").textContent = tr("Step {step} of {total}", { step: step + 1, total: 5 });
+    $("stepCount").textContent = tr("Step {step} of {total}", { step: step + 1, total: steps.length });
     $("stepFraction").textContent = `${String(step + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
     $("stepMeter").style.transform = `scaleX(${(step + 1) / steps.length})`;
     $("setupForm").dataset.step = current.key;
@@ -125,32 +132,45 @@ function render(focus = true) {
     }));
     const choices = $("stepChoices");
     choices.replaceChildren();
-    const options = current.key === "privacy" ? [
-        ["discoverable", "Recommend me as a practice partner. My selected practice preferences will be shown to signed-in learners."],
-        ["viewTracking", "Personalize recommendations using posts I view for more than 10 seconds or videos I finish."]
-    ] : data.practiceOptions[current.key].map(value => [value, optionLabel(value)]);
-    if (current.key !== "privacy") {
-        const selected = singleFields.includes(current.key) ? [values[current.key]].filter(Boolean) : values[current.key];
-        selected.filter(value => !data.practiceOptions[current.key].includes(value)).forEach(value =>
-            options.push([value, tr("{level} (previous selection)", { level: tr(value) })]));
-    }
-    for (const [value, text] of options) {
-        const shell = node("div", "", "setup-choice-shell");
-        const label = node("label", "", "setup-choice");
-        const input = document.createElement("input");
-        input.type = singleFields.includes(current.key) ? "radio" : "checkbox";
-        input.name = current.key === "privacy" ? value : current.key;
-        input.value = value;
-        input.checked = current.key === "privacy" ? values[value] : singleFields.includes(current.key) ? values[current.key] === value : values[current.key].includes(value);
-        input.addEventListener("change", () => {
-            if (current.key === "privacy") values[value] = input.checked;
-            else if (singleFields.includes(current.key)) values[current.key] = value;
-            else values[current.key] = [...choices.querySelectorAll("input:checked")].map(option => option.value);
-            updateNext();
-        });
-        label.append(input, node("span", tr(text)));
-        shell.append(label);
-        choices.append(shell);
+    for (const [field, heading] of fieldsOf(current)) {
+        let group = choices;
+        if (current.fields) {
+            group = node("div", "", "setup-group");
+            group.setAttribute("role", "radiogroup");
+            group.setAttribute("aria-label", tr(heading));
+            group.append(node("h3", tr(heading)));
+            choices.append(group);
+        }
+        const options = current.key === "privacy" ? [
+            ["discoverable", "Recommend me as a practice partner. Signed-in learners will see my level, goals, skills and learning style."],
+            ["viewTracking", "Personalize recommendations using posts I view for more than 10 seconds or videos I finish."]
+        ] : data.practiceOptions[field].filter(value => field !== "age" || allowedAge(value)).map(value => [value, optionLabel(value)]);
+        if (current.key !== "privacy") {
+            const selected = singleFields.includes(field) ? [values[field]].filter(Boolean) : values[field];
+            selected.filter(value => !data.practiceOptions[field].includes(value)).forEach(value =>
+                options.push([value, tr("{level} (previous selection)", { level: tr(value) })]));
+        }
+        for (const [value, text] of options) {
+            const shell = node("div", "", "setup-choice-shell");
+            const label = node("label", "", "setup-choice");
+            const input = document.createElement("input");
+            input.type = singleFields.includes(field) ? "radio" : "checkbox";
+            input.name = current.key === "privacy" ? value : field;
+            input.value = value;
+            input.checked = current.key === "privacy" ? values[value] : singleFields.includes(field) ? values[field] === value : values[field].includes(value);
+            input.addEventListener("change", () => {
+                if (current.key === "privacy") values[value] = input.checked;
+                else if (singleFields.includes(field)) {
+                    values[field] = value;
+                    if (field === "myAge" && values.age && !allowedAge(values.age)) values.age = "";
+                }
+                else values[field] = [...choices.querySelectorAll("input:checked")].map(option => option.value);
+                updateNext();
+            });
+            label.append(input, node("span", tr(text)));
+            shell.append(label);
+            group.append(shell);
+        }
     }
     const review = $("setupReview");
     review.hidden = current.key !== "privacy";
@@ -158,9 +178,9 @@ function render(focus = true) {
     if (current.key === "privacy") {
         choices.append(node("p", tr("Off by default. Likes, comments, saves and shares still inform recommendations. Turning this off stops viewing events and excludes previous views from your learning interests."), "setup-note"));
         review.append(node("h3", tr("Your choices")));
-        for (const entry of steps.slice(0, -1)) {
-            const selected = singleFields.includes(entry.key) ? [values[entry.key]].filter(Boolean) : values[entry.key];
-            review.append(node("p", `${tr(entry.label)}: ${selected.length ? selected.map(optionLabel).join(", ") : tr("Not selected")}`));
+        for (const [field, label] of steps.slice(0, -1).flatMap(fieldsOf)) {
+            const selected = singleFields.includes(field) ? [values[field]].filter(Boolean) : values[field];
+            review.append(node("p", `${tr(label)}: ${selected.length ? selected.map(optionLabel).join(", ") : tr("Not selected")}`));
         }
     }
     $("setupBack").disabled = step === 0;
@@ -227,6 +247,7 @@ $("setupForm").addEventListener("submit", async event => {
         const result = await saveExplorePreferences({
             goals: values.goals, level: values.level, skills: values.skills, styles: values.styles,
             age: values.age, gender: values.gender, timeline: values.timeline, activity: values.activity,
+            myLevel: values.myLevel, myAge: values.myAge, myGender: values.myGender,
             discoverable: values.discoverable, viewTracking: values.viewTracking
         });
         if (version !== generation || !currentUser) return;

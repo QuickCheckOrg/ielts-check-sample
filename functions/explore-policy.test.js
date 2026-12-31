@@ -16,20 +16,34 @@ test("engagement and social-network interactions use exact PDF weights", () => {
 });
 test("partner matching uses all eight PDF weights without inventing matches for missing fields", () => {
     const a = { goals: ["IELTS Preparation"], level: "B1", age: "22-25", gender: "All gender",
-        styles: ["Voice Call"], timeline: "1-3 Months", skills: ["Speaking"], activity: ["08:01-12:00"] };
+        styles: ["Voice Call"], timeline: "1-3 Months", skills: ["Speaking"], activity: ["08:01-12:00"],
+        myLevel: "B1", myAge: "22-25", myGender: "Woman" };
     assert.equal(policy.matchingScore(a, a), 100);
     assert.equal(policy.matchingScore({}, {}), 0);
     for (const [field, weight] of Object.entries(policy.MATCH_WEIGHTS)) {
         const empty = Array.isArray(a[field]) ? [] : "";
-        assert.equal(policy.matchingScore(a, { ...a, [field]: empty }), 100 - weight, field);
+        assert.equal(policy.matchingScore({ ...a, [field]: empty }, a), 100 - weight, field);
         assert.equal(policy.matchingBreakdown(a, a)[field], weight);
     }
     assert.equal(policy.matchingScore(a, { ...a, goals: ["IELTS Preparation", "Business English"] }), 90);
-    assert.equal(policy.matchingScore(a, { ...a, gender: "Woman" }), 85, "compares identical preferences, not a candidate's gender");
+    const wantsWoman = { ...a, gender: "Woman" };
+    assert.equal(policy.matchingScore(wantsWoman, a), 100, "compares the wish with who the partner is");
+    assert.equal(policy.matchingScore(wantsWoman, { ...wantsWoman, myGender: "Man" }), 85, "two people with the same wish are not a match");
+    assert.equal(policy.matchingScore(wantsWoman, { ...a, myGender: "Prefer not to say" }), 85);
+    assert.equal(policy.matchingScore(a, { ...a, myLevel: "C1", level: "B1" }), 83);
+    assert.equal(policy.matchingScore(a, { ...a, myAge: "", age: "22-25" }), 84);
     assert.equal(policy.matchingScore(a, { ...a, activity: ["08:01-12:00", "12:01-16:00"] }), 98);
-    assert.equal(policy.matchingScore(a, { ...a, level: "Intermediate" }), 83, "legacy coarse levels are not inferred CEFR values");
+    assert.equal(policy.matchingScore({ ...a, level: "Intermediate" }, a), 83, "legacy coarse levels are not inferred CEFR values");
     assert.equal(policy.matchingScore({ goals: a.goals, level: "Intermediate", skills: a.skills, styles: a.styles },
-        { goals: a.goals, level: "Intermediate", skills: a.skills, styles: a.styles }), 55);
+        { goals: a.goals, level: "Intermediate", skills: a.skills, styles: a.styles }), 38);
+});
+test("learners aged 16-18 are only recommended to each other", () => {
+    const teen = { myAge: "16-18" }, adult = { myAge: "31+", age: "16-18" };
+    assert.equal(policy.canRecommend(teen, teen), true);
+    assert.equal(policy.canRecommend(adult, teen), false);
+    assert.equal(policy.canRecommend(teen, adult), false);
+    assert.equal(policy.canRecommend({ myAge: "" }, teen), false, "an unknown age counts as an adult");
+    assert.equal(policy.canRecommend(adult, { myAge: "" }), true);
 });
 test("mixed feeds meet exact 60/20/10/10 quotas when eligible pools are sufficient", () => {
     const pools = Object.fromEntries(["primary", "secondary", "partner", "course"].map(type =>
@@ -46,10 +60,10 @@ test("shortages borrow one item at a time without losing or duplicating candidat
     assert.equal(new Set(items.map(item => `${item.type}:${item.id}`)).size, 2);
 });
 test("practice preferences validate consent and supported options", () => {
-    const input = { viewTracking: false, discoverable: false, goals: [], skills: [], styles: [], level: "", age: "", gender: "", timeline: "", activity: [] };
+    const input = { viewTracking: false, discoverable: false, goals: [], skills: [], styles: [], level: "", age: "", gender: "", timeline: "", activity: [], myLevel: "", myAge: "", myGender: "" };
     assert.deepEqual(policy.preferences(input), input);
     for (const change of [{ viewTracking: "yes" }, { discoverable: 1 }, { goals: ["Scholarship"] }, { level: "A3" }, { age: "30+" },
-        { gender: "invalid" }, { timeline: "Tomorrow" }, { activity: ["09:00"] }, { activity: false }, { skills: ["Speaking", "Speaking"] }]) assert.throws(() => policy.preferences({ ...input, ...change }));
+        { gender: "invalid" }, { timeline: "Tomorrow" }, { myAge: "12" }, { myGender: "All gender" }, { myLevel: "Intermediate" }, { activity: ["09:00"] }, { activity: false }, { skills: ["Speaking", "Speaking"] }]) assert.throws(() => policy.preferences({ ...input, ...change }));
     assert.equal(policy.preferences({ ...input, level: "A2" }).level, "A2");
     assert.deepEqual(policy.preferences({ ...input, styles: ["Group Discussion"], level: "Intermediate" }).styles, ["Group Discussion"]);
     assert.equal(policy.preferences({ viewTracking: false, discoverable: false }).age, "");

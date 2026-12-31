@@ -1,6 +1,6 @@
 const { getDatabase } = require("firebase-admin/database");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { KEYWORDS, PRACTICE_OPTIONS, MATCH_WEIGHTS, preferences, matchingBreakdown, matchingScore, learningScore, engagement, networkScore, mixFeed } = require("./explore-policy");
+const { KEYWORDS, PRACTICE_OPTIONS, SELF_FIELDS, MATCH_WEIGHTS, preferences, matchingScore, canRecommend, learningScore, engagement, networkScore, mixFeed } = require("./explore-policy");
 const { validateId, isValidPostLocation, nextRateWindow } = require("./community-policy");
 const options = { region: "asia-southeast1", maxInstances: 5 };
 const db = () => getDatabase();
@@ -55,7 +55,7 @@ exports.saveExplorePreferences = onCall(options, async request => {
     await db().ref().update({
         [`explore_preferences/${uid}`]: data,
         [`explore_practice_profiles/${uid}`]: data.discoverable
-            ? Object.fromEntries(Object.keys(MATCH_WEIGHTS).map(field => [field, data[field]])) : null
+            ? Object.fromEntries([...Object.keys(MATCH_WEIGHTS), ...SELF_FIELDS].map(field => [field, data[field]])) : null
     });
     return { preferences: data };
 });
@@ -72,7 +72,7 @@ exports.getPartnerMatches = onCall(options, async request => {
     const surveyed = Object.keys(MATCH_WEIGHTS).some(field => prefs[field].length > 0);
     if (!surveyed) return { surveyed, scores: {} };
     const blocks = blocksSnap.val() || {};
-    const candidates = Object.entries(profilesSnap.val() || {}).filter(([id]) => id !== uid && !blocks[id]);
+    const candidates = Object.entries(profilesSnap.val() || {}).filter(([id, profile]) => id !== uid && !blocks[id] && canRecommend(prefs, profile));
     const scores = {};
     await Promise.all(candidates.map(async ([id, profile]) => {
         if (!(await db().ref(`community_blocks/${id}/${uid}`).get()).val()) scores[id] = matchingScore(prefs, profile);
@@ -188,9 +188,11 @@ exports.getExploreFeed = onCall(options, async request => {
     const extra = mode === "following" ? [...ranked, ...privateRows].filter(post => post.authorId === uid).sort((a, b) => b.createdAt - a.createdAt) : [];
     const practiceProfiles = partnersSnap.val() || {};
     const partnerCandidates = Object.keys(practiceProfiles).length ? practiceProfiles : Object.fromEntries(Object.keys(directory).map(id => [id, {}]));
-    const partners = Object.entries(partnerCandidates).filter(([id]) => id !== uid && allowed(id) && directory[id])
-        .map(([id, profile]) => ({ type: "partner", id, profile: directory[id], practice: profile,
-            matchingScore: matchingScore(prefs, profile), matchingBreakdown: matchingBreakdown(prefs, profile) }))
+    const partners = Object.entries(partnerCandidates).filter(([id, profile]) => id !== uid && allowed(id) && directory[id] && canRecommend(prefs, profile))
+        .map(([id, profile]) => ({ type: "partner", id, profile: directory[id],
+            // Age and gender stay on the server; "level" is the partner's own level.
+            practice: { level: profile.myLevel || "", goals: profile.goals || [], skills: profile.skills || [], styles: profile.styles || [] },
+            matchingScore: matchingScore(prefs, profile) }))
         .sort((a, b) => b.matchingScore - a.matchingScore || a.id.localeCompare(b.id));
     const courses = Object.entries(coursesSnap.val() || {}).filter(([, course]) => !course.archived && course.teacherId !== uid && allowed(course.teacherId))
         .map(([id, course]) => ({ type: "course", id, course, score: learningScore(

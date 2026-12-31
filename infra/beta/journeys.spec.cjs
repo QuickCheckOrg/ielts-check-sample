@@ -479,6 +479,11 @@ async function chooseLearningPreferences(page, { viewTracking = false, discovera
     await expect(page.locator("#setupForm")).toBeVisible();
     await page.getByLabel("IELTS Preparation", { exact: true }).check();
     await page.locator("#setupNext").click();
+    await page.locator('input[name="myLevel"][value="B2"]').check();
+    await page.locator('input[name="myAge"][value="19-21"]').check();
+    await page.locator('input[name="myGender"][value="Woman"]').check();
+    await page.locator("#setupNext").click();
+    await expect(page.getByLabel("16-18", { exact: true })).toHaveCount(0);
     await page.getByLabel("B1 - Intermediate", { exact: true }).check();
     await page.locator("#setupNext").click();
     await page.getByLabel("22-25", { exact: true }).check();
@@ -569,7 +574,8 @@ test("new email accounts complete interactive onboarding with private defaults a
     await expect(page).toHaveURL(/toefl-sample\/index\.html$/);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("beta-db")).explore_preferences.student)).toEqual({
         goals: ["IELTS Preparation"], level: "B1", skills: ["Speaking"], styles: ["Voice Call"], viewTracking: false, discoverable: false,
-        age: "22-25", gender: "All gender", timeline: "1-3 Months", activity: ["08:01-12:00"]
+        age: "22-25", gender: "All gender", timeline: "1-3 Months", activity: ["08:01-12:00"],
+        myLevel: "B2", myAge: "19-21", myGender: "Woman"
     });
 });
 
@@ -600,12 +606,13 @@ test("all eight saved survey choices restore and legacy selections remain editab
         data.explore_preferences = { teacher: {
             goals: ["IELTS Preparation"], level: "B2", age: "31+", gender: "Woman", styles: ["Group Discussion"],
             timeline: "No Specific Timeline", skills: ["Writing"], activity: ["20:01-24:00"],
+            myLevel: "C2", myAge: "26-30", myGender: "Man",
             viewTracking: false, discoverable: false
         } };
         localStorage.setItem("beta-db", JSON.stringify(data));
     });
     await page.goto("/toefl-sample/learning-setup.html?from=profile");
-    for (const label of ["IELTS Preparation", "B2 - Upper Intermediate", "31+", "Woman", "Group Discussion (previous selection)",
+    for (const label of ["IELTS Preparation", "C2 - Proficient", "B2 - Upper Intermediate", "31+", "Woman", "Group Discussion (previous selection)",
         "No Specific Timeline", "Writing", "20:01-24:00"]) {
         await expect(page.getByLabel(label, { exact: true })).toBeChecked();
         await page.locator("#setupNext").click();

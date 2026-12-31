@@ -57,13 +57,14 @@ function harness(data) {
 }
 
 const complete = { viewTracking: false, discoverable: true, goals: ["IELTS Preparation"], level: "B1",
-    age: "22-25", gender: "All gender", styles: ["Voice Call"], timeline: "1-3 Months", skills: ["Speaking"], activity: ["08:01-12:00"] };
+    age: "22-25", gender: "All gender", styles: ["Voice Call"], timeline: "1-3 Months", skills: ["Speaking"], activity: ["08:01-12:00"],
+    myLevel: "B1", myAge: "22-25", myGender: "Woman" };
 
-test("Explore callables persist all eight fields privately and remove discovery on opt-out", async () => {
+test("Explore callables persist all fields privately and remove discovery on opt-out", async () => {
     const data = {}, call = harness(data);
     await call("saveExplorePreferences", complete);
     assert.deepEqual(data.explore_preferences.viewer, complete);
-    assert.deepEqual(Object.keys(data.explore_practice_profiles.viewer).sort(), Object.keys(policy.MATCH_WEIGHTS).sort());
+    assert.deepEqual(Object.keys(data.explore_practice_profiles.viewer).sort(), [...Object.keys(policy.MATCH_WEIGHTS), ...policy.SELF_FIELDS].sort());
     const setup = await call("getExploreSetup", { uid: "someone-else" });
     assert.equal(setup.preferences.age, "22-25");
     assert.equal(setup.practiceOptions.level.length, 6);
@@ -89,7 +90,7 @@ test("Following and Global execute exact feed quotas with reciprocal connections
     for (let index = 0; index < 5; index++) {
         const id = `partner${index}`;
         data.partnerDirectory[id] = { displayName: id };
-        data.explore_practice_profiles[id] = index === 0 ? complete : { ...complete, age: "19-21" };
+        data.explore_practice_profiles[id] = index === 0 ? complete : { ...complete, myAge: "19-21" };
         data.tutor_courses[`course${index}`] = { teacherId: id, published: true, createdAt: index, category: index === 0 ? "ielts" : "writing" };
     }
     const call = harness(data);
@@ -103,6 +104,9 @@ test("Following and Global execute exact feed quotas with reciprocal connections
     const secondaryIndices = [2, 6, 12, 16, 22, 26];
     assert.ok(secondaryIndices.every(index => global.items[index].network > 0), "20% of Global comes from network interactions");
     assert.equal(global.items.find(item => item.type === "partner").matchingScore, 100);
+    const shown = global.items.find(item => item.type === "partner");
+    assert.deepEqual(Object.keys(shown.practice).sort(), ["goals", "level", "skills", "styles"], "age and gender never leave the server");
+    assert.equal(shown.matchingBreakdown, undefined);
     assert.equal(global.items.find(item => item.type === "course").id, "course0");
     const following = await call("getExploreFeed", { mode: "following" });
     assert.ok(following.items[0].id === "private");
@@ -117,7 +121,7 @@ test("Following and Global execute exact feed quotas with reciprocal connections
 
 test("Home partner matches return scores only, skip blocked learners and need a completed survey", async () => {
     const data = {
-        explore_practice_profiles: { viewer: complete, same: complete, older: { ...complete, age: "31+" }, blockedByMe: complete, blocksMe: complete },
+        explore_practice_profiles: { viewer: complete, same: complete, older: { ...complete, myAge: "31+" }, teen: { ...complete, myAge: "16-18" }, blockedByMe: complete, blocksMe: complete },
         community_blocks: { viewer: { blockedByMe: true }, blocksMe: { viewer: true } }
     };
     const call = harness(data);
