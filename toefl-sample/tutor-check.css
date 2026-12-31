@@ -417,6 +417,7 @@ html[data-theme="dark"] .detail-category-pill { background:var(--market-wash); }
 html[data-theme="dark"] .course-cover--fallback { background:radial-gradient(circle at 88% 14%,#30486c 0 17%,transparent 18%),linear-gradient(125deg,#1d3150,#263853 70%); color:var(--market-ink); }
 html[data-theme="dark"] .course-cover--fallback .ti { color:#a5c6ff; }
 body.tutor-page.qcnav:not(.qcnav-collapsed) { --qcnav-w:190px; }
+body.tutor-page.qcnav:not(.qcnav-collapsed):where([data-qc-role="student"]) { --qcnav-w:212px; }
 body.tutor-page.qcnav.qcnav-collapsed { --qcnav-w:76px; }
 .tutor-page .qcnav-market-actions { display:flex; align-items:center; gap:4px; flex:none; }
 .tutor-page .qcnav-market-actions :is(a,button) {

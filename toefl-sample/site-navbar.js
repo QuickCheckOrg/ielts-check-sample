@@ -34,7 +34,7 @@
   const now = new Date();
   const prefs = window.QCPrefs;
   const tr = (text, vars) => (prefs ? prefs.t(text, vars) : text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)));
-  const formatToday = () => tr("Today, {date}", { date: new Intl.DateTimeFormat(prefs ? prefs.locale() : "en", { day: "numeric", month: "short", year: "numeric" }).format(now) });
+  const formatToday = () => new Intl.DateTimeFormat(prefs ? prefs.locale() : "en", { day: "numeric", month: "short", year: "numeric" }).format(now);
   const todayLabel = formatToday();
   const calendarIcon = `<svg class="qcnav-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/><text x="12" y="18" text-anchor="middle" stroke="none" fill="currentColor">${now.getDate()}</text></svg>`;
   const cls = (key) => (pageKey === key ? " active" : "");
@@ -89,23 +89,31 @@
            <a class="qcnav-promo-link" href="tutor-check.html?studio=1&create=free"><span data-i18n>Create Free Class</span> →</a>
          </div>
        </nav>`;
-  const studentSidebar = `${sideItem("index.html", "house", "Home", pageKey === "dashboard")}
-       ${sideItem("tutor-check.html", "shopping-bag", "Market", false)}
-       <div class="qcnav-divider"></div>
-       <a class="qcnav-item${cls("today")}" href="study-plan.html"${cur("today")}><span class="qcnav-ico">${calendarIcon}</span><span class="qcnav-text" data-qcnav-today>${todayLabel}</span></a>
+  // Learners switch programs from the box on top of the sidebar.
+  const programSwitch = `<details class="qcnav-program" id="qcnavProgram">
+      <summary><i data-lucide="book-text"></i><span>TOEFL ITP</span><svg class="qcnav-program-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.6 1h8.8a.8.8 0 0 1 .6 1.3L6.6 7.2a.8.8 0 0 1-1.2 0L1 2.3A.8.8 0 0 1 1.6 1z" fill="currentColor"/></svg></summary>
+      <div class="qcnav-program-menu">
+        <a href="index.html" aria-current="true"><span>TOEFL ITP</span><i data-lucide="check"></i></a>
+        <a href="../index.html"><span>IELTS</span></a>
+      </div>
+    </details>`;
+  const studentSidebar = `${sideItem("index.html", "house", "Home", pageKey === "dashboard").replace('<i data-lucide="house"></i>', homeIcon)}
+       ${sideItem("social.html#community", "compass", "Explore", pageKey === "social")}
+       <a class="qcnav-item${cls("today")}" href="study-plan.html"${cur("today")}><span class="qcnav-ico">${calendarIcon}</span><span class="qcnav-text" data-i18n>Today</span><span class="qcnav-date" data-qcnav-today>${todayLabel}</span></a>
+       ${sideItem("tutor-check.html", "store", "Market", false)}
+       ${sideItem("tutor-check.html?classes=1", "library-big", "MyClass", classesPage)}
        <div class="qcnav-divider"></div>
        <div class="qcnav-label" data-i18n>Study Progress</div>
-       <a class="qcnav-item${cls("progress")}" href="MyProgress.html"${cur("progress")}><span class="qcnav-ico"><i data-lucide="chart-line"></i></span><span class="qcnav-text" data-i18n>My Progress</span></a>
-       <a class="qcnav-item${cls("history")}" href="history.html"${cur("history")}><span class="qcnav-ico"><i data-lucide="history"></i></span><span class="qcnav-text" data-i18n>Test History</span></a>
+       ${sideItem("MyProgress.html", "chart-line", "My Progress", pageKey === "progress")}
+       ${sideItem("history.html", "history", "Test History", pageKey === "history")}
        <div class="qcnav-divider"></div>
        <div class="qcnav-label" data-i18n>Social</div>
-       <a class="qcnav-item${cls("profile")}" href="profile.html"${cur("profile")}><span class="qcnav-ico"><i data-lucide="user-round"></i></span><span class="qcnav-text" data-i18n>Profile</span></a>
        <a class="qcnav-item${cls("message")}" href="message.html" data-message-link="Message"${cur("message")}><span class="qcnav-ico"><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></span><span class="qcnav-text" data-i18n>Message</span></a>
-       <a class="qcnav-item${cls("social")}" href="social.html#community"${cur("social")}><span class="qcnav-ico"><i data-lucide="globe"></i></span><span class="qcnav-text" data-i18n>Explore</span></a>
-       ${sideItem("tutor-check.html?classes=1", "circle-play", "My Classes", classesPage)}
+       ${sideItem("profile.html", "user-round", "Profile", pageKey === "profile")}
        <div class="qcnav-divider"></div>
+       <div class="qcnav-label" data-i18n>Switch Program</div>
        <a class="qcnav-item" href="../ielts/calendar.html"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
-       <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Back to IELTS</span></a>`;
+       <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text" data-i18n>Switch to IELTS</span><span class="qcnav-pill" aria-hidden="true">IELTS</span></a>`;
   const sidebarTitle = (role) => role === "admin" ? "Admin" : role === "teacher" ? "Quick Check" : "TOEFL ITP";
   const adminSidebar = `<a class="qcnav-item${cls("monitor")}" href="monitor.html"${cur("monitor")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="activity"></i></span><span class="qcnav-text" data-i18n>Monitor</span></a>
        <a class="qcnav-item${cls("developer")}" href="developer.html"${cur("developer")} data-developer-only hidden><span class="qcnav-ico"><i data-lucide="book-open"></i></span><span class="qcnav-text">Developer</span></a>
@@ -244,8 +252,9 @@
   </div>
 </header>
 <div class="qcnav-scrim" id="qcnavScrim"></div>
-<aside class="qcnav-sidebar" id="qcnavSidebar" aria-label="${marketplacePage || navRole !== "student" ? "Quick Check navigation" : "TOEFL navigation"}" data-i18n-attr="aria-label">
+<aside class="qcnav-sidebar${navRole === "student" ? " is-student" : ""}" id="qcnavSidebar" aria-label="${marketplacePage || navRole !== "student" ? "Quick Check navigation" : "TOEFL navigation"}" data-i18n-attr="aria-label">
   <div class="qcnav-sidebar-top">
+    ${programSwitch}
     <span class="qcnav-label" id="qcnavSidebarLabel">${sidebarTitle(navRole)}</span>
     <button class="qcnav-collapse" id="qcnavCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
   </div>
@@ -372,6 +381,13 @@ ${dockFor(navRole)}</div>`;
     body.classList.toggle("qcnav-menu-open", open);
   });
   doc.getElementById("qcnavScrim").addEventListener("click", closeAll);
+  const program = doc.getElementById("qcnavProgram");
+  doc.addEventListener("click", (e) => { if (!program.contains(e.target)) program.open = false; });
+  program.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !program.open) return;
+    program.open = false;
+    program.querySelector("summary").focus();
+  });
   // Notifications and Settings in the teacher sidebar open the same panels as the top bar.
   doc.getElementById("qcnavSidebar").addEventListener("click", (e) => {
     const opener = e.target.closest("[data-nav-open]");
@@ -413,6 +429,7 @@ ${dockFor(navRole)}</div>`;
       top.insertAdjacentHTML("afterend", sidebarFor(role));
       sidebar.setAttribute("aria-label", tr(quickChrome ? "Quick Check navigation" : "TOEFL navigation"));
     }
+    doc.getElementById("qcnavSidebar").classList.toggle("is-student", role === "student");
     doc.getElementById("qcnavSidebarLabel").textContent = tr(sidebarTitle(role));
     doc.querySelector(".qcnav-dock").outerHTML = dockFor(role);
     bindDock();

@@ -6,10 +6,10 @@
   <title>IELTS Mock Test | Quick Check</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Poppins:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/ielts.css">
-  <link rel="stylesheet" href="../toefl-sample/site-navbar.css">
-  <link rel="stylesheet" href="css/mock-hub.css?v=20261229-pill">
+  <link rel="stylesheet" href="../toefl-sample/site-navbar.css?v=20270101-side">
+  <link rel="stylesheet" href="css/mock-hub.css?v=20270101-side">
     <link rel="stylesheet" href="../toefl-sample/buttons.css?v=20261229-pill">
 </head>
 <body class="hub-page">
@@ -24,28 +24,35 @@
     </nav>
   </header>
 
-  <aside class="qcnav-sidebar hub-sidebar" id="hubSidebar" aria-label="TOEFL navigation">
+  <aside class="qcnav-sidebar is-student hub-sidebar" id="hubSidebar" aria-label="TOEFL navigation">
     <div class="qcnav-sidebar-top">
-      <span class="qcnav-label">TOEFL ITP</span>
+      <details class="qcnav-program" id="hubProgram">
+        <summary><i data-lucide="book-text"></i><span>TOEFL ITP</span><svg class="qcnav-program-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.6 1h8.8a.8.8 0 0 1 .6 1.3L6.6 7.2a.8.8 0 0 1-1.2 0L1 2.3A.8.8 0 0 1 1.6 1z" fill="currentColor"/></svg></summary>
+        <div class="qcnav-program-menu">
+          <a href="../toefl-sample/index.html" aria-current="true"><span>TOEFL ITP</span><i data-lucide="check"></i></a>
+          <a href="../index.html"><span>IELTS</span></a>
+        </div>
+      </details>
       <button class="qcnav-collapse" id="hubCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
     </div>
     <nav aria-label="Student navigation">
       <a class="qcnav-item" href="../toefl-sample/index.html"><span class="qcnav-ico"><i data-lucide="house"></i></span><span class="qcnav-text">Home</span></a>
-      <a class="qcnav-item" href="../toefl-sample/tutor-check.html"><span class="qcnav-ico"><i data-lucide="shopping-bag"></i></span><span class="qcnav-text">Market</span></a>
-      <div class="qcnav-divider"></div>
-      <a class="qcnav-item" href="../toefl-sample/study-plan.html"><span class="qcnav-ico"><i data-lucide="calendar"></i></span><span class="qcnav-text" id="sideToday"></span></a>
+      <a class="qcnav-item" href="../toefl-sample/social.html#community"><span class="qcnav-ico"><i data-lucide="compass"></i></span><span class="qcnav-text">Explore</span></a>
+      <a class="qcnav-item" href="../toefl-sample/study-plan.html"><span class="qcnav-ico"><i data-lucide="calendar"></i></span><span class="qcnav-text">Today</span><span class="qcnav-date" id="sideToday"></span></a>
+      <a class="qcnav-item" href="../toefl-sample/tutor-check.html"><span class="qcnav-ico"><i data-lucide="store"></i></span><span class="qcnav-text">Market</span></a>
+      <a class="qcnav-item" href="../toefl-sample/tutor-check.html?classes=1"><span class="qcnav-ico"><i data-lucide="library-big"></i></span><span class="qcnav-text">MyClass</span></a>
       <div class="qcnav-divider"></div>
       <div class="qcnav-label">Study Progress</div>
       <a class="qcnav-item" href="../toefl-sample/MyProgress.html"><span class="qcnav-ico"><i data-lucide="chart-line"></i></span><span class="qcnav-text">My Progress</span></a>
       <a class="qcnav-item" href="../toefl-sample/history.html"><span class="qcnav-ico"><i data-lucide="history"></i></span><span class="qcnav-text">Test History</span></a>
       <div class="qcnav-divider"></div>
       <div class="qcnav-label">Social</div>
-      <a class="qcnav-item" href="../toefl-sample/profile.html"><span class="qcnav-ico"><i data-lucide="user-round"></i></span><span class="qcnav-text">Profile</span></a>
       <a class="qcnav-item" href="../toefl-sample/message.html"><span class="qcnav-ico"><i data-lucide="message-circle"></i></span><span class="qcnav-text">Message</span></a>
-      <a class="qcnav-item" href="../toefl-sample/social.html#community"><span class="qcnav-ico"><i data-lucide="globe"></i></span><span class="qcnav-text">Explore</span></a>
+      <a class="qcnav-item" href="../toefl-sample/profile.html"><span class="qcnav-ico"><i data-lucide="user-round"></i></span><span class="qcnav-text">Profile</span></a>
       <div class="qcnav-divider"></div>
+      <div class="qcnav-label">Switch Program</div>
       <a class="qcnav-item active" href="index.html" aria-current="page"><span class="qcnav-ico"><i data-lucide="clipboard-check"></i></span><span class="qcnav-text">IELTS Mock Test</span></a>
-      <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text">Back to IELTS</span></a>
+      <a class="qcnav-item" href="../index.html"><span class="qcnav-ico"><i data-lucide="undo-2"></i></span><span class="qcnav-text">Switch to IELTS</span><span class="qcnav-pill" aria-hidden="true">IELTS</span></a>
     </nav>
   </aside>
 
@@ -132,7 +139,9 @@
         document.body.classList.toggle("hub-collapsed");
       });
       var sideToday = document.getElementById("sideToday");
-      if (sideToday) sideToday.textContent = "Today, " + new Date().toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" }).replace(/ (\d{4})$/, ", $1");
+      if (sideToday) sideToday.textContent = new Date().toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" });
+      var program = document.getElementById("hubProgram");
+      document.addEventListener("click", function (e) { if (!program.contains(e.target)) program.open = false; });
 
       // A date from the calendar (?date=YYYY-MM-DD) shows that day; otherwise today.
       var pickedKey = new URLSearchParams(location.search).get("date");

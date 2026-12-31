@@ -119,12 +119,13 @@
 .hub-page .hub-brand img { height: 60px; margin: -10px 0; width: auto; display: block; }
 .hub-page .hub-brand span, .hub-page .hub-brand { font-size: 0; }
 .hub-page .hub-sidebar { background: #fff; border-right: 1px solid #e2eef0; top: 0; }
-.hub-page .hub-sidebar .qcnav-sidebar-top { margin: 0 2px 10px; display: flex; align-items: center; justify-content: space-between; }
-.hub-page .hub-sidebar .qcnav-label { font-size: 12px; font-weight: 700; color: #4e6070; margin: 8px 10px 10px; text-transform: uppercase; letter-spacing: .4px; }
+body.hub-page .hub-sidebar.is-student { width: 235px; box-sizing: border-box; font-family: "Plus Jakarta Sans", sans-serif; }
 .hub-page .hub-sidebar .qcnav-collapse { width: 34px; height: 34px; border: 1px solid #e2eef0; border-radius: 9px; background: #fff; display: grid; place-items: center; cursor: pointer; color: #4e6070; }
 .hub-page .hub-sidebar .qcnav-collapse svg { width: 18px; height: 18px; }
 .hub-page.hub-collapsed { padding-left: 76px; }
-.hub-page.hub-collapsed .hub-sidebar { width: 76px; padding: 18px 9px; }
+body.hub-page.hub-collapsed .hub-sidebar.is-student { width: 76px; padding: 18px 9px; }
+.hub-page.hub-collapsed .hub-sidebar :is(.qcnav-program, .qcnav-date, .qcnav-pill) { display: none; }
+.hub-page.hub-collapsed .hub-sidebar .qcnav-collapse { align-self: center; }
 .hub-page.hub-collapsed .hub-sidebar .qcnav-label, .hub-page.hub-collapsed .hub-sidebar .qcnav-text { display: none; }
 .hub-page.hub-collapsed .hub-sidebar .qcnav-item { justify-content: center; gap: 0; padding: 12px 5px; }
 .hub-page.hub-collapsed .hub-brand { width: 76px; }
