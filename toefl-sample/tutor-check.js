@@ -1,9 +1,10 @@
 import { auth } from "./js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, getBlob, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, upcomingSessions, monthlyEarnings } from "./js/tutor-model.js?v=20261231-market";
+import { TUTOR_CATEGORIES, TUTOR_TYPES, selectCourses, courseFormat, isOnSale, courseStats, teachingSummary, rupiah, priceText, validateCourse, courseAgreement, courseFaq, courseKeywords, upcomingSessions, monthlyEarnings } from "./js/tutor-model.js?v=20270101-keywords";
+import { LEARNING_KEYWORDS } from "./js/community-model.js?v=20261228-level-target";
 import { createClassRoom } from "./class-room.js?v=20261231-meet";
-import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20261230-apply";
+import { watchCatalog, watchReviews, watchTeachingProfile, watchTeacherIdentity, watchCourseStats, watchAccount, saveCourse, saveCourseDraft, deleteCourseDraft, saveTeachingProfile, setCourseState, toggleLibrary, requestEnrollment, changeRequest, submitReview, requestTutorVerification, getTutorVerificationStatus, listTutorVerificationRequests, reviewTutorVerification } from "./js/tutor-service.js?v=20270101-keywords";
 
 const $ = id => document.getElementById(id);
 $("editorFieldBank").append($("courseEditorFields").content.cloneNode(true));
@@ -296,6 +297,10 @@ function cover(course, detail = false) {
     return node;
 }
 const TYPE_ICONS = { live: "video", self: "player-play", package: "package" };
+function showKeywords(row, keywords) {
+    row.classList.toggle("muted", !keywords.length);
+    row.replaceChildren(...(keywords.length ? keywords.map(tag => el("span", "course-keyword", tag)) : ["No learning keywords yet"]));
+}
 function coursePills(category, type) {
     const match = TUTOR_CATEGORIES.find(([id]) => id === category);
     return [[match?.[1] || "English", match?.[2] || "book"], [TUTOR_TYPES[type], TYPE_ICONS[type] || "video"]].map(([label, glyph]) => {
@@ -1513,6 +1518,12 @@ function renderDetail(target = $("courseDetail"), editorCourse = null) {
     const introTags = el("div", "course-kicker");
     introTags.append(...coursePills(course.category, course.type));
     introCopy.append(el("h3", "detail-title", course.title), el("p", "detail-intro-summary", course.summary), introTags);
+    const keywords = courseKeywords(course);
+    if (keywords.length || course.teacherId === uid) {
+        const keywordRow = el("div", "course-keywords");
+        showKeywords(keywordRow, keywords);
+        introCopy.append(keywordRow);
+    }
     intro.append(media, introCopy);
     detailMain.append(intro);
 
@@ -1952,6 +1963,7 @@ function addCourseEditControls(target) {
     const edit = (name, options = {}) => openEditor(detailId, { name, ...options });
     for (const [selector, name, label] of [
         [".detail-title", "title", "course title"], [".course-kicker", "category", "category and format"],
+        [".course-keywords", "keywords", "learning keywords"],
         [".detail-intro-summary", "summary", "course description"],
         [".purchase-panel > .course-price", "price", "course price"],
         ['[data-course-section="summary"] > .detail-copy', "summary", "course description"],
@@ -2257,6 +2269,50 @@ function inlineCourseControl(names, display, labelText) {
     group.append(view, fields);
     return group;
 }
+/* Teachers pick up to three topics, from the same list learners use on Explore posts. */
+function keywordControl(display, chosen) {
+    const group = el("div", "course-inline-control");
+    group.dataset.editField = "keywords";
+    const view = el("div", "course-inline-display");
+    const fields = el("fieldset", "course-inline-inputs course-keyword-inputs");
+    fields.hidden = true;
+    display.replaceWith(group);
+    const count = el("span", "muted");
+    count.setAttribute("aria-live", "polite");
+    const legend = el("legend", "", "Learning keywords (optional)");
+    const choices = el("div", "course-keyword-choices");
+    const boxes = LEARNING_KEYWORDS.map(tag => {
+        const label = el("label", "course-keyword-choice"), box = el("input");
+        box.type = "checkbox";
+        box.name = "keywords";
+        box.value = tag;
+        box.checked = chosen.includes(tag);
+        label.append(box, el("span", "", tag));
+        choices.append(label);
+        return box;
+    });
+    const sync = () => {
+        const picked = boxes.filter(box => box.checked).map(box => box.value);
+        boxes.forEach(box => box.disabled = !box.checked && picked.length >= 3);
+        count.textContent = `${picked.length} of 3 chosen`;
+        showKeywords(display, picked);
+    };
+    choices.addEventListener("change", sync);
+    const button = editIcon("Edit learning keywords", () => {
+        view.hidden = true;
+        fields.hidden = false;
+        boxes.find(box => !box.disabled).focus({ preventScroll: true });
+    });
+    const done = action("Done", "text-link", () => {
+        fields.hidden = true;
+        view.hidden = false;
+        button.focus({ preventScroll: true });
+    });
+    fields.append(legend, el("p", "muted", "Explore recommends your course to learners who are interested in these topics."), choices, count, done);
+    view.append(display, button);
+    group.append(view, fields);
+    sync();
+}
 function activateCourseField(edit) {
     const canvas = $("editorCanvas");
     if (edit.name === "faq") {
@@ -2298,6 +2354,7 @@ function arrangeCourseEditor() {
     };
     moveField("title", canvas.querySelector(".detail-title"));
     inlineCourseControl(["category", "type"], canvas.querySelector(".course-kicker"), "category and format");
+    keywordControl(canvas.querySelector(".course-keywords"), courseKeywords(editorSource()));
     const overview = canvas.querySelector('[data-detail-panel="overview"]');
     const copy = overview.querySelectorAll(".detail-copy");
     moveField("summary", copy[0]);
@@ -2827,6 +2884,7 @@ $("courseForm").addEventListener("submit", async event => {
 function readCourseForm(asDraft) {
     const form = $("courseForm");
     const data = Object.fromEntries(new FormData(form));
+    data.keywords = [...form.querySelectorAll('[name="keywords"]:checked')].map(box => box.value);
     data.faqCustomized = editorFaqCustomized;
     data.faq = editorFaqCustomized ? editorFaq.map(row => ({ ...row })) : null;
     data.price = Number(data.price); data.originalPrice = Number(data.originalPrice || 0); data.maxStudents = Number(data.maxStudents || 0); data.published = form.elements.namedItem("published").checked;

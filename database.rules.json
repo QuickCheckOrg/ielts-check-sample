@@ -90,6 +90,10 @@
               "$other": { ".validate": false }
             }
           },
+          "keywords": {
+            ".validate": "newData.hasChildren(['0']) && (!newData.child('2').exists() || newData.child('1').exists()) && newData.child('0').val() !== newData.child('1').val() && (!newData.child('2').exists() || (newData.child('2').val() !== newData.child('0').val() && newData.child('2').val() !== newData.child('1').val()))",
+            "$tag": { ".validate": "($tag === '0' || $tag === '1' || $tag === '2') && newData.isString() && newData.val().matches(/^(IELTS|TOEFL|TOEIC|PTE|Duolingo English Test|Speaking|Listening|Reading|Writing|Grammar|Vocabulary|Pronunciation|English Conversation|Daily English|Academic English|Business English|English for Beginners|English for Intermediate|English for Advanced|English Study Tips|Learning Strategies|English Quiz|English Practice|Mock Test|Exam Preparation|English Resources|English Books|English Movies|English Podcasts|Study Motivation|Learning Progress|Study Partner|Practice Partner|Language Exchange|English Community|Tutor & Teacher|Online Course|Scholarship|Study Abroad|Education & Learning)$/) && ($tag === '0' || newData.val() !== newData.parent().child('0').val()) && ($tag === '1' || newData.val() !== newData.parent().child('1').val()) && ($tag === '2' || newData.val() !== newData.parent().child('2').val())" }
+          },
           "category": { ".validate": "newData.val() === 'ielts' || newData.val() === 'speaking' || newData.val() === 'listening' || newData.val() === 'reading' || newData.val() === 'writing' || newData.val() === 'general' || newData.val() === 'business' || newData.val() === 'others'" },
           "type": { ".validate": "newData.val() === 'live' || newData.val() === 'self' || newData.val() === 'package'" },
           "price": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && newData.val() % 1 === 0" },
@@ -138,6 +142,10 @@
             "answer": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000 && newData.val().matches(/^[\\s\\S]*\\S[\\s\\S]*$/)" },
             "$other": { ".validate": false }
           }
+        },
+        "keywords": {
+          ".validate": "newData.hasChildren(['0']) && (!newData.child('2').exists() || newData.child('1').exists()) && newData.child('0').val() !== newData.child('1').val() && (!newData.child('2').exists() || (newData.child('2').val() !== newData.child('0').val() && newData.child('2').val() !== newData.child('1').val()))",
+          "$tag": { ".validate": "($tag === '0' || $tag === '1' || $tag === '2') && newData.isString() && newData.val().matches(/^(IELTS|TOEFL|TOEIC|PTE|Duolingo English Test|Speaking|Listening|Reading|Writing|Grammar|Vocabulary|Pronunciation|English Conversation|Daily English|Academic English|Business English|English for Beginners|English for Intermediate|English for Advanced|English Study Tips|Learning Strategies|English Quiz|English Practice|Mock Test|Exam Preparation|English Resources|English Books|English Movies|English Podcasts|Study Motivation|Learning Progress|Study Partner|Practice Partner|Language Exchange|English Community|Tutor & Teacher|Online Course|Scholarship|Study Abroad|Education & Learning)$/) && ($tag === '0' || newData.val() !== newData.parent().child('0').val()) && ($tag === '1' || newData.val() !== newData.parent().child('1').val()) && ($tag === '2' || newData.val() !== newData.parent().child('2').val())" }
         },
         "category": { ".validate": "newData.val() === 'ielts' || newData.val() === 'speaking' || newData.val() === 'listening' || newData.val() === 'reading' || newData.val() === 'writing' || newData.val() === 'general' || newData.val() === 'business' || newData.val() === 'others'" },
         "type": { ".validate": "newData.val() === 'live' || newData.val() === 'self' || newData.val() === 'package'" },

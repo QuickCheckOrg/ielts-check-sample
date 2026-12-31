@@ -1,6 +1,6 @@
 const { getDatabase } = require("firebase-admin/database");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { KEYWORDS, PRACTICE_OPTIONS, SELF_FIELDS, MATCH_WEIGHTS, preferences, matchingScore, canRecommend, learningScore, engagement, networkScore, mixFeed } = require("./explore-policy");
+const { KEYWORDS, PRACTICE_OPTIONS, SELF_FIELDS, MATCH_WEIGHTS, preferences, matchingScore, canRecommend, learningScore, courseTags, engagement, networkScore, mixFeed } = require("./explore-policy");
 const { validateId, isValidPostLocation, nextRateWindow } = require("./community-policy");
 const options = { region: "asia-southeast1", maxInstances: 5 };
 const db = () => getDatabase();
@@ -195,9 +195,7 @@ exports.getExploreFeed = onCall(options, async request => {
             matchingScore: matchingScore(prefs, profile) }))
         .sort((a, b) => b.matchingScore - a.matchingScore || a.id.localeCompare(b.id));
     const courses = Object.entries(coursesSnap.val() || {}).filter(([, course]) => !course.archived && course.teacherId !== uid && allowed(course.teacherId))
-        .map(([id, course]) => ({ type: "course", id, course, score: learningScore(
-            [course.category === "general" ? "Daily English" : course.category === "business" ? "Business English" :
-                KEYWORDS.find(tag => tag.toLowerCase() === course.category)].filter(Boolean), interests) }))
+        .map(([id, course]) => ({ type: "course", id, course, score: learningScore(courseTags(course), interests) }))
         .sort((a, b) => b.score - a.score || b.course.createdAt - a.course.createdAt);
     const items = mixFeed({ primary, secondary, partner: partners, course: courses, extra });
     const privateIds = new Set(privateRows.map(post => post.id)), actions = {};

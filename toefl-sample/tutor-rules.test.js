@@ -35,6 +35,11 @@ test("nobody can make themselves a teacher or developer; listing ownership is en
         Object.fromEntries(Array.from({ length: 21 }, (_, index) => [index, { question: "Question", answer: "Answer" }]))
     ]) assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", { ...faq, faq: entries })).status, 401);
     assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", { faq: null, faqCustomized: true, updatedAt: stamp })).status, 200);
+    assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", { keywords: ["TOEFL", "Grammar", "Scholarship"], updatedAt: stamp })).status, 200);
+    for (const keywords of [["Cooking"], ["TOEFL", "TOEFL"], ["TOEFL", "Grammar", "TOEFL"], ["TOEFL", "Grammar", "Writing", "Reading"], "TOEFL"]) {
+        assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", { keywords, updatedAt: stamp })).status, 401, JSON.stringify(keywords));
+    }
+    assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", { keywords: null, updatedAt: stamp })).status, 200);
     const agreement = { agreementEnabled: true, sessionCount: 5, sessionDurationMinutes: 60, completionDeadline: "2027-12-31", cancellationTerms: "Make up missed sessions with 24 hours notice.", updatedAt: stamp };
     assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", { agreementEnabled: true, updatedAt: stamp })).status, 401, "enabled agreements require complete terms");
     assert.equal((await request("tutor_courses/test-course", "tutor-teacher", "PATCH", agreement)).status, 200);
@@ -58,6 +63,8 @@ test("unfinished drafts are private, owner-written and removed atomically only o
     const draft = { teacherId: uid, courseId: "", teacherName: "Teacher", title: "", summary: "", whatYouLearn: "", curriculum: "", schedule: "", category: "ielts", type: "live", price: 0, originalPrice: 0, coverURL: "", previewURL: "", previewPath: "", previewType: "", published: false, createdAt: stamp, updatedAt: stamp };
     assert.equal((await request(path, uid, "PUT", draft)).status, 200);
     assert.equal((await request(path, uid, "PATCH", { faqCustomized: true, faq: { 0: { question: "", answer: "" } }, updatedAt: stamp })).status, 200);
+    assert.equal((await request(path, uid, "PATCH", { keywords: ["TOEFL"], updatedAt: stamp })).status, 200);
+    assert.equal((await request(path, uid, "PATCH", { keywords: ["Cooking"], updatedAt: stamp })).status, 401);
     assert.equal((await request(`tutor_drafts/${uid}`, uid)).status, 200);
     for (const actor of [null, "draft-stranger"]) {
         assert.equal((await request(path, actor)).status, 401);

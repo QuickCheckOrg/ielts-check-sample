@@ -37,6 +37,13 @@ test("partner matching uses all eight PDF weights without inventing matches for 
     assert.equal(policy.matchingScore({ goals: a.goals, level: "Intermediate", skills: a.skills, styles: a.styles },
         { goals: a.goals, level: "Intermediate", skills: a.skills, styles: a.styles }), 38);
 });
+test("courses match interests by category and by teacher-chosen keywords", () => {
+    assert.deepEqual(policy.courseTags({ category: "ielts", keywords: ["IELTS", "Speaking"] }), ["IELTS", "Speaking"], "a repeated topic counts once");
+    assert.deepEqual(policy.courseTags({ category: "others", keywords: ["TOEFL"] }), ["TOEFL"]);
+    assert.deepEqual(policy.courseTags({ category: "general" }), ["Daily English"]);
+    assert.deepEqual(policy.courseTags({ category: "others", keywords: ["Unknown"] }), []);
+    assert.equal(policy.learningScore(policy.courseTags({ category: "others", keywords: ["TOEFL"] }), { TOEFL: 5 }), 5);
+});
 test("learners aged 16-18 are only recommended to each other", () => {
     const teen = { myAge: "16-18" }, adult = { myAge: "31+", age: "16-18" };
     assert.equal(policy.canRecommend(teen, teen), true);

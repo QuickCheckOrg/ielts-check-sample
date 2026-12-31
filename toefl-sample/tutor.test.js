@@ -108,7 +108,7 @@ test("course intro uses real teacher, rating, title, summary and category pills 
     });
     const intro = el("section"), media = el("div");
     const context = vm.createContext({
-        el, intro, media, course: { ...course, teacherId: "teacher" },
+        el, intro, media, course: { ...course, teacherId: "teacher" }, uid: "", courseKeywords: model.courseKeywords,
         courseStats: { count: 2, rating: 4.5 }, reviewedBadge: () => null,
         teacherAvatar: () => el("img"), TUTOR_CATEGORIES: [["speaking", "Speaking"]],
         TUTOR_TYPES: { live: "Live Classes" }, icon: glyph => el("i", `ti ti-${glyph}`)
@@ -241,7 +241,7 @@ test("inline saves preserve media, remove it only on request, and keep failed ed
             let submit;
             const calls = [], feedback = {};
             const nodes = {
-                courseForm: { elements: fields, addEventListener: (name, callback) => { submit = callback; } },
+                courseForm: { elements: fields, querySelectorAll: () => [{ value: "TOEFL" }], addEventListener: (name, callback) => { submit = callback; } },
                 editorError: { hidden: true }, editorStatus: {},
                 marketStatus: {}, courseDetail: { querySelector: () => feedback },
                 editorCanvas: { querySelector: () => null }
@@ -286,6 +286,7 @@ test("inline saves preserve media, remove it only on request, and keep failed ed
             assert.equal(saved.price, course.price);
             assert.equal(saved.curriculum, course.curriculum);
             assert.equal(saved.whatYouLearn, course.whatYouLearn);
+            assert.deepEqual([...saved.keywords], ["TOEFL"]);
             assert.ok(calls.some(([name]) => name === "close"));
             assert.ok(calls.some(([name, id]) => name === "show" && id === (scenario === "create" ? "new-course" : "one")));
             if (scenario === "preserve") {
@@ -697,4 +698,13 @@ test("estimated earnings add up accepted enrollments by month and ignore the res
     ], new Date(2026, 11, 30));
     assert.equal(months.length, 12);
     assert.deepEqual([months[0].total, months[10].total, months[11].total], [30, 0, 150]);
+});
+
+test("courses keep up to three distinct learning keywords and are found by them", async () => {
+    const { validateCourse, selectCourses } = await import("./js/tutor-model.js");
+    assert.deepEqual(validateCourse({ ...course, keywords: ["TOEFL", "Grammar"] }).keywords, ["TOEFL", "Grammar"]);
+    assert.equal(validateCourse(course).keywords, null, "courses without keywords store nothing");
+    for (const keywords of [["TOEFL", "TOEFL"], ["TOEFL", "Grammar", "Writing", "Reading"], [1]]) assert.throws(() => validateCourse({ ...course, keywords }));
+    const list = { a: { ...course, title: "Class", summary: "s", published: true, createdAt: 1, keywords: ["Scholarship"] }, b: { ...course, published: true, createdAt: 2 } };
+    assert.deepEqual(selectCourses(list, { search: "scholarship" }).map(item => item.id), ["a"]);
 });

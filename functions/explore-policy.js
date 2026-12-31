@@ -73,6 +73,12 @@ function matchingScore(a, b) {
 function learningScore(tags = [], interests = {}) {
     return tags.reduce((sum, tag) => sum + Math.max(0, Number(interests[tag]) || 0), 0);
 }
+// A course counts for its category and for the keywords its teacher chose, each once.
+function courseTags(course) {
+    const category = { general: "Daily English", business: "Business English" }[course.category] ||
+        KEYWORDS.find(tag => tag.toLowerCase() === course.category);
+    return [...new Set([category, ...Object.values(course.keywords || {})])].filter(tag => KEYWORDS.includes(tag));
+}
 function engagement(signals = {}) {
     return Object.values(signals).reduce((sum, signal) => sum +
         Object.entries(WEIGHTS).reduce((score, [kind, weight]) => score + weight *
@@ -105,4 +111,4 @@ function mixFeed(pools, limit = 30) {
     }
     return result;
 }
-module.exports = { KEYWORDS, PRACTICE_OPTIONS, SELF_FIELDS, MATCH_WEIGHTS, canRecommend, WEIGHTS, keywords, preferences, matchingBreakdown, matchingScore, learningScore, engagement, networkScore, mixFeed };
+module.exports = { KEYWORDS, PRACTICE_OPTIONS, SELF_FIELDS, MATCH_WEIGHTS, canRecommend, WEIGHTS, keywords, preferences, matchingBreakdown, matchingScore, learningScore, courseTags, engagement, networkScore, mixFeed };

@@ -126,6 +126,14 @@ export function courseAgreement(input, { draft = false } = {}) {
     }
     return agreement;
 }
+// The topics Explore uses to match a course with learners' interests. The database rules check each word.
+export function courseKeywords(input) {
+    const keywords = Object.values(input?.keywords || {});
+    if (keywords.length > 3 || new Set(keywords).size !== keywords.length || keywords.some(tag => typeof tag !== "string" || !tag)) {
+        throw new Error("Choose up to three different learning keywords.");
+    }
+    return keywords;
+}
 export function validateCourse(input, { draft = false } = {}) {
     const course = {};
     for (const [key, max] of [["title", 120], ["summary", 500], ["whatYouLearn", 1200], ["curriculum", 5000], ["schedule", 300], ["teacherName", 100]]) {
@@ -179,8 +187,9 @@ export function validateCourse(input, { draft = false } = {}) {
     if (input.faqCustomized != null && typeof input.faqCustomized !== "boolean") throw new Error("Choose a valid FAQ configuration.");
     if (input.faq != null && input.faqCustomized !== true) throw new Error("Enable custom FAQs before saving FAQ entries.");
     const faq = courseFaq(input, { draft });
+    const keywords = courseKeywords(input);
     return {
-        ...course, category: input.category, type: input.type, price: input.price, originalPrice: input.originalPrice,
+        ...course, category: input.category, keywords: keywords.length ? keywords : null, type: input.type, price: input.price, originalPrice: input.originalPrice,
         coverURL, previewURL, previewPath, previewType, scheduleDays, startTime, endTime, startDate, mode, maxStudents,
         agreementEnabled: agreement !== null,
         sessionCount: agreement?.sessionCount || 0, sessionDurationMinutes: agreement?.sessionDurationMinutes || 0,
@@ -203,7 +212,7 @@ export function selectCourses(courses, filters = {}, stats = {}) {
     return Object.entries(courses).map(([id, course]) => ({ ...course, id })).filter(course => course.published && !course.archived &&
         (!filters.teacher || course.teacherId === filters.teacher) &&
         (!filters.category || course.category === filters.category) && (!filters.type || course.type === filters.type) &&
-        (!search || `${course.title} ${course.teacherName} ${course.summary}`.toLocaleLowerCase().includes(search)) &&
+        (!search || `${course.title} ${course.teacherName} ${course.summary} ${Object.values(course.keywords || {}).join(" ")}`.toLocaleLowerCase().includes(search)) &&
         (filters.minPrice == null || course.price >= filters.minPrice) && (filters.maxPrice == null || course.price <= filters.maxPrice) &&
         (!filters.rating || (stats[course.id]?.rating || 0) >= Number(filters.rating)))
         .sort((a, b) => filters.sort === "price-low" ? a.price - b.price : filters.sort === "price-high" ? b.price - a.price :
