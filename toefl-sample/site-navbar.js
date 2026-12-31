@@ -187,6 +187,7 @@
   <div class="qcnav-actions">
     ${marketplaceActions}
     <a class="qcnav-upgrade" href="index.html#upgrade">${marketplacePage || pageKey === "message" ? '<i data-lucide="crown"></i>' : ""}<span data-i18n>Upgrade</span></a>
+    <a class="qcnav-icon-btn qcnav-notify-btn qcnav-message-btn${cls("message")}" href="message.html" data-message-link="Messages" aria-label="Messages"${cur("message")}><i data-lucide="message-circle"></i><span class="qcnav-badge" data-message-badge aria-hidden="true" hidden></span></a>
     <div class="qcnav-settings-menu">
       <button class="qcnav-icon-btn qcnav-settings-btn" id="qcnavSettingsBtn" type="button" aria-label="Settings" data-i18n-attr="aria-label" aria-haspopup="true" aria-expanded="false" aria-controls="qcnavSettingsPanel"><i data-lucide="settings"></i></button>
       <section class="qcnav-account-panel qcnav-settings-panel" id="qcnavSettingsPanel" aria-label="Settings" data-i18n-attr="aria-label" hidden>
