@@ -3,6 +3,7 @@ import { getExploreFeed } from "./js/explore-service.js?v=20261104-learning-setu
 import { GROUPS, CATEGORIES, LEARNING_KEYWORDS, selectPosts, selectPeople, safeMediaURL, relativeTime, imageFrameLayout, imageDisplaySettings, validateMediaFile } from "./js/community-model.js?v=20261228-level-target";
 import { resolveDisplayName } from "./js/account-menu.js?v=20261030-prefs";
 import { db } from "./js/firebase-config.js";
+import { isAdminAccount } from "./js/admin-account.js?v=20261231-admin";
 import { equalTo, limitToLast, onValue, orderByChild, query, ref } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
 
@@ -430,7 +431,7 @@ function personRow(profile, showMessage = false) {
     row.setAttribute("aria-label", `${tr("Message")} ${profile.displayName}`);
     const copy = element("span", "person-copy");
     copy.append(element("strong", "", profile.displayName));
-    copy.append(element("small", "", [profile.level ? tr("Level {level}", { level: profile.level }) : tr("English learner"), profile.nationality].filter(Boolean).join(" \u00b7 ")));
+    copy.append(element("small", "", [isAdminAccount(profile.id) ? tr("Admin") : profile.level ? tr("Level {level}", { level: profile.level }) : tr("English learner"), profile.nationality].filter(Boolean).join(" \u00b7 ")));
     row.append(avatar(profile), copy);
     if (showMessage) row.append(element("span", "secondary-button", tr("Message")));
     else {
@@ -888,7 +889,7 @@ function makePost(post) {
     authorLink.href = `profile.html?uid=${encodeURIComponent(post.authorId)}`;
     if (embeddedProfile) authorLink.target = "_top";
     authorName.append(authorLink);
-    if (!post.practice) authorName.append(element("span", "learner-badge", author.level ? tr("Level {level}", { level: author.level }) : tr("English learner")));
+    if (!post.practice) authorName.append(element("span", "learner-badge", isAdminAccount(post.authorId) ? tr("Admin") : author.level ? tr("Level {level}", { level: author.level }) : tr("English learner")));
     const time = element("time", "post-time", relativeTime(post.createdAt, Date.now(), locale()));
     if (Number.isFinite(post.createdAt)) time.dateTime = new Date(post.createdAt).toISOString();
     if (post.updatedAt) time.append(document.createTextNode(` (${tr("edited")})`));
@@ -1434,7 +1435,7 @@ function renderProfileCard() {
     $("exploreProfileLocation").textContent = location;
     $("exploreProfileLocation").hidden = !location;
     const level = $("exploreProfileLevel");
-    level.replaceChildren(element("span", "", [signedIn && profile.level ? profile.level : "", tr("English Learner")].filter(Boolean).join(" \u2022 ")));
+    level.replaceChildren(element("span", "", isAdminAccount(state.uid) ? tr("Admin") : [signedIn && profile.level ? profile.level : "", tr("English Learner")].filter(Boolean).join(" \u2022 ")));
     level.hidden = false;
     $("exploreProfileLink").href = href;
     $("exploreProfileLink").textContent = tr(signedIn ? "View Profile" : "Sign in");

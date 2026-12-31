@@ -1,7 +1,10 @@
 /* Admin Monitor page. Colours: a = students, b = teachers, c = TOEFL, d = IELTS. */
 .apply-page { --c-a:#00959b; --c-b:#f47230; --c-c:#257de0; --c-d:#f2a600; --c-grid:#e3ebf2; --c-track:#eef3f8; }
 html[data-theme="dark"] .apply-page { --c-a:#1fa5a8; --c-b:#e76624; --c-c:#338ced; --c-d:#d28e05; --c-grid:#2a3e45; --c-track:#20343a; }
+/* All three Monitor pages share one width, and keep room for the scrollbar, so switching tabs moves nothing. */
+html { scrollbar-gutter:stable; }
 .monitor-shell { max-width:1080px; }
+.monitor-shell .apply-head p { max-width:none; }
 .monitor-nav { display:flex; flex-wrap:wrap; gap:8px; }
 .apply-page .monitor-nav .apply-tab { display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
 .apply-page .monitor-nav .apply-tab[aria-current="page"] { border-color:#0b6d7a; background:#0b6d7a; color:#fff; }

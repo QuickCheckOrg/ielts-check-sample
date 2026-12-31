@@ -1,4 +1,5 @@
 import { db } from "./js/firebase-config.js";
+import { isAdminAccount } from "./js/admin-account.js?v=20261231-admin";
 import { subscribeCommunity } from "./js/community.js?v=20261031-post-privacy";
 import { subscribeContacts, requestConnection, acceptConnection, removeConnection } from "./js/messaging.js?v=20261031-social-profile";
 import { onValue, ref, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -137,7 +138,7 @@ function render() {
     const profile = person(targetUid);
     const summary = profileSummary(state.posts, targetUid, own ? Object.fromEntries(Object.entries(contacts).filter(([, contact]) => contact.status === "connected").map(([uid]) => [uid, true])) : connections, contacts);
     text("profileDisplayName", profile.displayName);
-    text("profileLevel", profile.level ? `Level ${profile.level}` : tr("English learner"));
+    text("profileLevel", isAdminAccount(targetUid) ? tr("Admin") : profile.level ? `Level ${profile.level}` : tr("English learner"));
     text("profileLocation", details.location || profile.nationality || tr("Location not shared"));
     text("profileIntro", details.bio || tr("Learning English, one practice session at a time."));
     text("profileBio", details.bio || tr("No bio shared yet."));
